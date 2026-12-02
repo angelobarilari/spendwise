@@ -5,6 +5,7 @@
 - [Product brief](../PROJECT_BRIEF.md)
 - [Implementation guide](./IMPLEMENTATION_GUIDE.md)
 - [Decisions and open questions](./DECISIONS.md)
+- [Financial rules and worked examples](./FINANCIAL_RULES.md)
 - [Roadmap](./ROADMAP.md)
 - [Research and feasibility](./RESEARCH.md)
 

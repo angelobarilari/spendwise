@@ -2,43 +2,35 @@
 
 ## Status and execution rules
 
-This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API, managed persistence, and an offline-sync path; re-estimate after the technical spikes. All implementation phases are pending. Keep unresolved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions are approved and its documentation branch is awaiting PR integration; implementation phases 1 onward are pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
 Reuse the Video Content Analyst baseline where compatible: strict TypeScript/ESM, React/Vite/Tailwind, TypeBox, native `fetch`, Vitest, Testing Library, MSW, Playwright later, ESLint, and Prettier. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Firebase currently documents Node.js 22/20 runtimes; verify support and align local tooling at bootstrap. This product has its own Spendwise monorepo with `frontend/` and `backend/`; do not combine it with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
+This is the engineering roadmap's Phase 0; it is separate from the product brief's “P0” public-calculator release. The product owner approved the rules and worked examples in [DECISIONS.md](./DECISIONS.md) and [FINANCIAL_RULES.md](./FINANCIAL_RULES.md) on 2026-12-02. Phase 0 decisions and documentation are complete on the phase branch; formal integration into `develop` awaits the open PR. Technical and operational verification is scheduled in Phase 1 before real data or production provisioning.
+
 **Objective:** agree on transaction lifecycle, financial semantics, account access, and recovery before implementation.
 **Dependencies:** none.
 
-### Deliverables
+### Completed decisions and deliverables
 
-- [ ] Define source/current balance and when it is updated; specify how actual/paid expenses affect it.
-- [ ] Define the next-income selection policy with multiple, late, irregular, or unconfirmed income.
-- [ ] Approve the transaction state machine: persisted `PENDING`, `CONFIRMED`, `CANCELED`; `OVERDUE` is derived from pending state, due date, and account-local date.
-- [ ] Define expected versus confirmed amounts, effective date, and what the user sees when the actual receipt/payment differs from the plan.
-- [ ] Define confirmation actions for income and expenses: confirm, not yet, reschedule, and cancel pending movement; define correction behavior for confirmed records.
-- [ ] Decide partial-payment handling before representing any partial payment as a fully confirmed transaction.
-- [ ] Define when due reminders appear and how a dismissed/not-yet reminder remains discoverable; P1 uses in-app reminders, not push/email.
-- [ ] Decide whether today and payday count as spending days; specify zero-day and negative-balance outcomes.
-- [ ] Define reserve behavior, expected-income display, and which expenses are “committed but not yet deducted.”
-- [ ] Define recurrence semantics for weekly, biweekly, twice-monthly, monthly, and one-off transactions.
-- [ ] Define how editing/canceling a recurrence affects future versus past occurrences.
-- [ ] Define deterministic currency-minor-unit rounding for daily budgets and projections.
-- [ ] Select Firebase Authentication providers, account recovery, token revocation, account deletion, and data-retention design for P1.
-- [ ] Threat-model cross-account data exposure, ID substitution, session theft/expiry, stale browser state, unsafe logs, and abusive requests; document that every saved record belongs to exactly one verified account.
-- [ ] Define server record ownership, stable IDs, idempotency, entity versions, and conflict resolution before offline writes.
-- [ ] Choose how the UI labels server-confirmed, stale, pending-sync, rejected, and conflicted data.
-- [ ] Review Firebase Functions/Firestore region compatibility, privacy/data-transfer obligations, backup/restore, service availability, billing, and total cost.
-- [ ] Write hand-calculated examples for positive, zero, deficit, and edge-date cases.
+- [x] Approve opening snapshot amount/time/timezone, pre-snapshot historical boundary, explicit same-day acknowledgement, and treatment of older unpaid bills.
+- [x] Approve confirmation behavior for due-today/overdue income, future target selection, day counting, payday-due bills, reserve, deficit, and rounding.
+- [x] Approve partial-payment deferral, explicit corrections, audited compensating reversals, and retry/version-conflict behavior.
+- [x] Approve recurrence anchors, month-end/leap-year handling, occurrence identity, account timezone behavior, and future-only series edits.
+- [x] Approve the online-only P1 boundary and distinguish financial `PENDING` from unsynchronized local writes.
+- [x] Approve authentication/recovery, account deletion/export, active-data deletion target, backup retention, pilot region, budget alerts, and recovery objectives.
+- [x] Add hand-calculated examples and acceptance cases for same-day snapshots, target-date bills, lost-response retries, corrections, reversals, and restore tombstones.
+- [x] Carry account isolation, stale browser data, contracts, safe errors, and raw-API tests into security docs and implementation phases.
 
-### Verification and exit gate
+### Phase 0 exit gate
 
-Product owner approves the examples and language explaining estimates. Unresolved auth, recovery, or conflict decisions block exposing personal financial records.
+Phase 0 product decisions and documentation are approved and complete on this branch. Once the PR is integrated into `develop`, Phase 0 exits. Phase 1 must verify runtime/region/pricing compatibility, privacy and retention obligations, cost alerts, deletion workflows, and backup restoration. No real financial data or production services before the relevant validation gates pass.
 
 ## Phase 1 — Run focused technical spikes
 
-**Objective:** validate date rules, API/database security, and the offline extension before building the full app.
+**Objective:** validate the approved date and account rules, API/database security, privacy/operations constraints, and the localization path before building the full app.
 **Dependencies:** Phase 0 examples.
 
 ### Deliverables
@@ -51,16 +43,21 @@ Product owner approves the examples and language explaining estimates. Unresolve
 - [ ] Validate stable error envelopes for malformed requests, authorization failures, conflicts, rate limits, and backend outages without leaking internals.
 - [ ] Prototype transaction create/edit and due-date confirmation UI for income and expenses, including expected/actual amount differences and all reminder outcomes.
 - [ ] Prototype atomic API transitions for confirm, reschedule, cancel, and correction; verify idempotency, version checks, and account ownership in the Emulator Suite.
+- [ ] Prove same-day opening-snapshot acknowledgement, rejection of pre-snapshot confirmed dates, correction history, and linked compensating reversal behavior.
+- [ ] Simulate a committed confirmation whose response is lost; retry with the same key/payload and verify the balance effect occurs once. Verify same-key/different-payload and stale-version conflicts preserve the user's draft.
 - [ ] Verify `OVERDUE` changes at the user's local date boundary on read, without a scheduled job or persisted overdue state.
+- [ ] Verify travel does not change the saved account timezone and changing that setting preserves existing civil dates.
 - [ ] Test transaction boundaries, stable IDs, duplicate idempotency keys, stale-version conflicts, and recurrence identity.
 - [ ] Optionally prototype Dexie cache/outbox replay with duplicate delivery, API outage, expired auth, and conflict fixtures; this does not block the online MVP.
 - [ ] Test projection behavior with a fixed/injected clock and delayed expected payments.
 - [ ] Prototype Lingui extraction, English catalog, pt-BR switch, plural handling, and production Vite build.
-- [ ] Verify Firebase-supported Node runtime, Functions/Firestore region compatibility, backup/restore options, pricing, and data terms; do not provision production.
+- [ ] Verify Firebase-supported Node runtime, Functions/Firestore region compatibility, São Paulo data-processing terms, exact pricing, and R$ 50/month budget alerts at 50/80/100%; test `minInstances: 0` and load-test the maximum instance limit.
+- [ ] Prototype recent-auth account deletion, immediate access blocking, resumable deletion within 7 days, 14-day backup retention, and deletion-tombstone replay before restored data is accessible.
+- [ ] Restore a synthetic daily backup into an isolated database and measure the approved RPO (≤24 hours) and RTO (≤1 business day); do not provision production.
 
 ### Verification and exit gate
 
-Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors and unsupported cases are documented. Record Firebase Auth provider choices, supported Node runtime, hosting/Firestore region, backup policy, and unresolved security risks.
+Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors and unsupported cases are documented. Confirm the selected Auth providers, supported Node runtime, São Paulo region compatibility, retention/privacy review, budget controls, and successful restore drill. Keep production provisioning blocked until these checks pass.
 
 ## Phase 2 — Establish the project foundation
 
@@ -95,7 +92,7 @@ Clean clone runs `npm ci`, lint, formatting, types, unit/API tests, catalog chec
 - [ ] Implement transaction lifecycle validation: pending, confirmed, canceled, with overdue derived from due date and explicit local `asOfDate`.
 - [ ] Implement current balance from confirmed amounts/effective dates; keep expected income out of available cash while including pending movements in date-based forecasts.
 - [ ] Implement atomic confirmation for income and expense, preserving expected amount and recording actual amount/effective date on the same record.
-- [ ] Implement pending-only reschedule/cancel transitions and explicit, version-checked corrections for confirmed financial data.
+- [ ] Implement pending-only reschedule/cancel transitions and explicit, version-checked corrections and compensating reversals for confirmed financial data; preserve original records and append audit entries.
 - [ ] Implement recurrence occurrence identity/idempotency; confirmation changes one occurrence and series edits preserve past records.
 - [ ] Store money as ISO currency-specific integer minor units; apply deterministic rounding without exceeding available funds.
 - [ ] Add UID-scoped Firestore paths, indexes, repository, and Functions API routes.
@@ -105,7 +102,7 @@ Clean clone runs `npm ci`, lint, formatting, types, unit/API tests, catalog chec
 
 ### Tests and exit gate
 
-Unit tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, status transitions, overdue date boundaries, double-count prevention, currency precision, rounding, recurrence uniqueness, and civil-date edge cases. Emulator integration covers account isolation, idempotent confirmation/rescheduling/cancellation, stale versions, Firestore transaction/index behavior, and import rejection without data loss.
+Unit tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day opening-snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, status transitions, overdue date boundaries, double-count prevention, currency precision, rounding, recurrence uniqueness, timezone changes, and civil-date edge cases. Emulator integration covers account isolation, idempotent confirmation/rescheduling/cancellation/correction/reversal (including lost-response retry), stale versions, Firestore transaction/index behavior, account deletion/tombstone replay, and import rejection without data loss.
 
 ## Phase 4 — Deliver the online product vertical slice
 
@@ -124,13 +121,15 @@ Unit tests cover approved examples, zero eligible days, deficit, delayed income,
 - [ ] Refresh authoritative balance, daily budget, runway, calendar, and forecast after a transition; do not double-count the confirmed transaction.
 - [ ] Implement recurring bills/income, calendar, safe-to-spend dashboard, and projection chart.
 - [ ] Show the next-payment reference date and eligible day count beside the daily budget.
+- [ ] Use “Estimated available per day” / “Estimativa disponível por dia” and display the selected date/day count; explain negative free balance with the approved deficit copy.
+- [ ] Require and persist explicit same-day opening-snapshot acknowledgement on confirmed movements; reject confirmed effective dates before the opening date.
 - [ ] Show a deficit plainly; never display a negative amount as zero without explaining it.
-- [ ] Add authenticated export/import and account deletion flow; keep data out of URLs, logs, analytics, and service-worker caches.
+- [ ] Add authenticated export/import and account deletion flow with recent-auth verification, export offer, immediate access blocking, and resumable deletion; keep data out of URLs, logs, analytics, and service-worker caches.
 - [ ] Use accessible form labels/errors, loading/empty/API-error states, expired-session handling, and mobile layouts.
 
 ### Tests and exit gate
 
-Testing Library covers add/edit dialogs, due reminders, all confirmation outcomes, projections, state transitions, and both locales. Playwright covers sign-in → create pending income/expense → due reminder → confirm/not-yet/reschedule/cancel → reload from API → updated dashboard/calendar. Verify actual-amount changes and a recurring occurrence independently. Test 390/768/1440 CSS-pixel checkpoints, keyboard/focus, zoom, and actual mobile browser.
+Testing Library covers add/edit dialogs, snapshot acknowledgement, due reminders, all confirmation outcomes, corrections/reversals, projections, state transitions, account deletion prompts, and both locales. Playwright covers sign-in → create pending income/expense → due reminder → confirm/not-yet/reschedule/cancel → reload from API → updated dashboard/calendar, plus correcting/voiding a confirmed transaction. Verify actual-amount changes and a recurring occurrence independently. Test 390/768/1440 CSS-pixel checkpoints, keyboard/focus, zoom, and actual mobile browser.
 
 ## Phase 5 — Validate the online MVP with controlled users
 

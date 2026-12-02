@@ -1,37 +1,60 @@
-# Decisions and Open Questions — Spendwise
+# Decisions and Operational Validation — Spendwise
 
-## Recommended baseline
+## Status
 
-- One wallet and an authenticated API-backed MVP; Firebase Functions v2 + Firestore is the source of truth for saved financial records.
-- Firebase Authentication supplies identity; the backend derives ownership from verified ID tokens and direct browser Firestore access is denied.
-- Dexie/IndexedDB is deferred; if added, it is a synchronized cache/outbox, not the authoritative store.
-- Currency is selectable in P1: initially BRL, USD, EUR, and GBP with currency-specific minor-unit precision; no currency conversion. English source messages and pt-BR translation.
-- Persist transaction states as `PENDING`, `CONFIRMED`, and `CANCELED`. Derive the display state `OVERDUE` at read time when a pending due date is before the user's local date; do not run a daily update job.
-- Both income and expense confirmations use the same lifecycle. `Not yet` leaves a transaction pending; reschedule changes its due date; cancel applies only to pending items. Confirmation captures the actual amount/date and recalculates the plan.
-- Expected income may appear in a date-based forecast but never increases current balance or available cash until confirmed. Confirmation updates the original record, not a second transaction.
-- On app entry, surface due items through a dismissible in-app confirmation dialog (at most once per transaction per session) and a persistent “Needs confirmation” area. Push/email reminders are not part of P1.
-- No bank aggregation or analytics of amounts in the first cut.
-- Safe-to-spend rules are proposals; confirm semantics before implementation.
-- Stack details are in [TECH_STACK.md](./TECH_STACK.md); exact versions await bootstrap.
-- Vercel frontend + Firebase Functions/Firestore is the selected hosting direction, subject to security, privacy, backup, region, billing, and cost review.
+The product owner approved the Phase 0 product and operating defaults below on 2026-12-02. The decisions and documentation are finalized on the Phase 0 branch; formal integration into `develop` awaits review/merge of its pull request. These rules are the source of truth for Phase 1 technical spikes and later implementation; do not silently change them. Technical, legal, pricing, and restore validation listed below remains required before using real financial data or provisioning production services.
 
-## Decisions required before finalizing calculations and API
+## Approved product and platform direction
 
-1. Select Firebase Authentication providers, account recovery, token revocation, and account deletion behavior.
-2. How is the target payment selected when several expected or irregular incomes exist?
-3. Does today count as a spending day? Is payday excluded?
-4. Is the reserve fixed or goal-based; how should the daily budget appear when commitments make the balance negative?
-5. What audit information is required when correcting a previously confirmed movement?
-6. How should partial payments be represented? They are out of scope until this decision is made.
-7. Does biweekly recurrence mean fixed days, a 14-day interval, or two dates per month?
-8. How can a series be edited/canceled without rewriting past occurrences?
-9. Decide whether offline mutation support is justified after the online MVP; if so, define order, conflict resolution, and pending-write labels.
-10. Select the Firebase region and verify privacy obligations, backups, restore, billing, and per-product cost controls.
+- Spendwise is a separate monorepo with `frontend/`, `backend/`, and documentation.
+- Use an authenticated API backed by Firebase Functions v2 and Firestore; Firestore is authoritative, and the browser does not access it directly.
+- Firebase Authentication identifies account owners. The backend derives the UID from a verified Firebase ID token and authorizes every operation.
+- The online MVP is the priority. Dexie/IndexedDB and offline write replay are deferred and must not become a second source of truth.
+- Use the Video Content Analyst baseline where compatible: React, Vite, strict TypeScript, Tailwind, TypeBox, native `fetch`, Lingui, Vitest, Testing Library, ESLint, and Prettier.
+- English is the source locale and Brazilian Portuguese is the initial translation through Lingui. Locale, currency, and timezone are independent settings.
+- Expected and confirmed financial movements remain distinct. Income and expense confirmations, due reminders, rescheduling, pending cancellation, actual-amount capture, corrections, and voiding erroneous confirmations are in the planned MVP.
+- Cross-account data isolation is mandatory. A UI route, client UID, or record ID is never authorization.
+- Vercel for the frontend and Firebase for the API, authentication, and database are the planned hosting direction, not a production deployment approval.
 
-## Excluded from MVP
+## Approved financial and account rules
 
-Offline mutation queue, open banking, automatic bank imports, multiple wallets, credit/loans, personalized recommendations, and push/email notifications. P0 calculators need no account/API; Firebase-backed persistent records arrive in P1. In-app due confirmations are part of P1; offline sync is a later gated phase. Each excluded feature requires separate security research, authorization, legal requirements, and budget; never assume an integration is available.
+Detailed calculations and acceptance examples are in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md).
 
-## Localization decision
+| Area | Approved P1 rule |
+| --- | --- |
+| Opening balance | Save the amount, exact UTC snapshot instant, local date/time, and IANA timezone. Block confirmed cash movements with an effective date before the snapshot's local date. A confirmed movement on that same date requires explicit acknowledgement that it happened after the snapshot and is not already reflected in the opening amount. |
+| Historical bills | Do not backfill completed pre-snapshot cash movements. An older unpaid bill may be entered as pending and confirmed when it is actually paid after the snapshot. |
+| Planning horizon | Use the earliest pending income with a date strictly after account-local today, including a scheduled recurring occurrence. Allow another future target date. If none exists, ask for a date. Overdue income stays pending/“Needs confirmation”; it can be a target again only after rescheduling to a future date. |
+| Day counting | Count today and exclude the target date. Include overdue unpaid bills and bills due on the target date. If the selected target is today and there are zero eligible days, hide the daily amount, retain balance/deficit, and ask for a future date. |
+| Reserve and deficit | One earmarked reserve per wallet, subtracted once. With eligible days and negative free balance, show R$ 0.00/day and “R$ X short to cover bills and reserve.” Round down in minor units and leave the remainder in free balance. |
+| Partial receipt/payment | Defer partial-settlement workflow. Confirm the actual amount received/paid and retain the expected amount. If a remainder is still expected, create a separate pending transaction. Label the input “Amount received” or “Amount paid.” |
+| Corrections and voids | Correct a confirmed movement through an explicit, version-checked action and append-only before/after audit (actor UID, server time, optional reason). Void a mistaken/duplicate confirmation through a separate action that adds a linked compensating reversal; preserve the original confirmed record and audit history. A normal cancellation applies only to pending items. |
+| Recurrence | Weekly every 7 account-local civil days; biweekly every 14; twice-monthly on two distinct selected days 1–28; monthly from the original anchor, clamped to month-end and restored in following months. Series edits affect pending occurrences strictly after today. Today's and overdue occurrences must be edited individually. |
+| Timezone | Use the IANA timezone saved on the account for “today,” due/overdue evaluation, and recurrence dates, even while traveling. Changing the account timezone does not rewrite any stored civil dates. |
+| Authentication | Google and email/password for P1. Require verified email for password accounts; provide email password recovery; require recent authentication to delete an account. Revoke sessions and make the backend deny access on compromise or deletion. Public calculators remain usable without an account. |
+| Deletion/retention | Offer export before deletion confirmation. Once confirmed, block account access immediately and start a resumable, idempotent server-side deletion. Remove active account data within 7 days; retain backups for 14 days. Keep deletion tombstones outside restorable backups and apply them before any restored database is reopened. |
+| Conflicts/idempotency | Use idempotency keys and entity versions. Retrying the same key and payload returns the original result, including after a lost response. Reusing the key with a different payload or submitting a stale version returns an explicit conflict. Preserve the user's draft and let them compare with the current version before retrying. |
+| Offline state | P1 writes require API connectivity. On outage, retain the form and show “Change not saved yet.” `PENDING` means a planned financial movement, not an unsynchronized write. Dexie and an outbox are deferred. |
+| Region | Use `southamerica-east1` (São Paulo) for the initial Firestore Standard and Functions v2 deployment, subject to Phase 1 compatibility, cost, and data-processing review before provisioning. |
+| Pilot cost controls | Use emulators in early phases. Use R$ 50/month as the initial pilot budget reference; configure alerts at 50%, 80%, and 100%, `minInstances: 0`, and set the initial maximum instance count after load testing. Review spend at 80% before expanding the pilot. Alerts are not a hard spending cap. |
+| Backup/recovery | Daily backups with 14-day retention. Before real data, restore a synthetic backup in an isolated database and verify balances, transactions, recurrence, account isolation, and deletion tombstones. Initial pilot objectives: no more than 24 hours of data loss (RPO) and recovery within one business day (RTO), subject to a successful restore drill. |
+
+## Phase 0 completion and remaining validation
+
+The product rules and worked examples are approved; no owner product-decision gate remains open. Phase 1 must still:
+
+- [ ] Verify supported Node runtime, Functions/Firestore region compatibility, and exact service pricing.
+- [ ] Review privacy/legal obligations for data residency, account deletion, and the proposed retention periods.
+- [ ] Load-test the pilot instance limit and verify budget alerts; do not treat alerts as spending caps.
+- [ ] Complete an isolated restore drill, including replaying deletion tombstones before restored data is accessible.
+- [ ] Prove the same-day snapshot acknowledgement, idempotent retry, correction, and compensating-reversal rules with emulator tests.
+
+These are implementation/operations checks, not unresolved product choices. Production provisioning and real-user data remain blocked until the relevant checks pass.
+
+## Deferred or excluded from P1
+
+Offline mutation queues, open banking, automatic bank imports, multiple wallets, multiple currencies per account, credit/loans, payment processing, personalized recommendations, and push/email notifications are out of scope. Basic authenticated account export/import and in-app due confirmations remain planned. Each deferred feature needs a separate product, security, and cost review.
+
+## Localization
 
 Author product UI and source messages in English (`en`) and ship Brazilian Portuguese (`pt-BR`) as a selectable translation. Use Lingui for extraction/catalogs/React/Vite integration; use `Intl` for currency, number, and date formatting. Detect `pt-BR` from browser preferences when no choice is saved, fall back to English, and persist the locale preference locally only. Pin compatible Lingui versions at bootstrap. Details and QA are in [LOCALIZATION.md](./LOCALIZATION.md).
