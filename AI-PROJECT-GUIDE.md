@@ -9,7 +9,7 @@ This is the Spendwise implementation entry point. Product scope, financial seman
 - [Implementation guide](./docs/IMPLEMENTATION_GUIDE.md)
 - [Stack](./docs/TECH_STACK.md), [architecture](./docs/ARCHITECTURE.md), and [decisions](./docs/DECISIONS.md)
 - [Roadmap](./docs/ROADMAP.md), [security](./docs/SECURITY.md), and [data model](./docs/DATA_MODEL.md)
-- [Phase 0 decisions](./docs/DECISIONS.md) and [financial rules/examples](./docs/FINANCIAL_RULES.md) — proposed defaults requiring owner sign-off before implementation.
+- [Phase 0 decisions](./docs/DECISIONS.md) and [financial rules/examples](./docs/FINANCIAL_RULES.md) — approved product rules; follow them in Phase 1 spikes and implementation.
 - [Frontend](./docs/FRONTEND.md), [persistence/API contract](./docs/API_CONTRACTS.md), and [localization](./docs/LOCALIZATION.md)
 - [Screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md) — retained visual assets and planned transaction confirmation flow.
 - [Quality](./docs/QUALITY.md), [mocking](./docs/MOCKING.md), [performance](./docs/PERFORMANCE.md), and [test scenarios](./docs/TEST_SCENARIOS.md)

@@ -6,7 +6,7 @@ Planning only. No application, dependency installation, test suite, API, Firebas
 
 ## Reading order
 
-1. [Product brief](../PROJECT_BRIEF.md), [decisions](./DECISIONS.md), and [proposed financial rules](./FINANCIAL_RULES.md).
+1. [Product brief](../PROJECT_BRIEF.md), [approved decisions](./DECISIONS.md), and [financial rules](./FINANCIAL_RULES.md).
 2. [Tech stack](./TECH_STACK.md), [architecture](./ARCHITECTURE.md), [data model](./DATA_MODEL.md), and [storage](./STORAGE.md).
 3. [Localization](./LOCALIZATION.md), [security](./SECURITY.md), and [API/persistence contracts](./API_CONTRACTS.md).
 4. [Test scenarios](./TEST_SCENARIOS.md), [quality](./QUALITY.md), and [roadmap](./ROADMAP.md).
@@ -18,24 +18,23 @@ The roadmap determines when a tool or gate becomes applicable. The API is part o
 
 Reuse the Video Content Analyst conventions where they fit: TypeScript/ESM, React/Vite/Tailwind, TypeBox, native `fetch`, Lingui, Vitest, Testing Library, ESLint, Prettier, and checked-in editor/Git configuration. Use Firebase Functions v2 + Express routing, Firebase Authentication, Firebase Admin, Firestore, and the Emulator Suite for P1. Firebase currently documents Node.js 22/20 runtimes for Firebase Functions; verify and align the runtime before bootstrap. Keep UI data access behind one typed API client.
 
-## Phase 0 approval gate
+## Phase 0 status and Phase 1 gate
 
-- Review every Phase 0 proposal in [DECISIONS.md](./DECISIONS.md) and [FINANCIAL_RULES.md](./FINANCIAL_RULES.md); record owner approval before locking the domain/API contract.
-- Resolve the opening-balance cutoff and same-day history boundary so confirmed transactions cannot be double-counted.
-- Approve the horizon, day-counting, reserve, deficit, partial-payment, correction, and recurrence rules with their worked examples.
-- Approve Firebase Auth providers, recovery, token revocation, deletion/retention, and region/billing/backup constraints before protected data or cloud resources are exposed.
-- Confirm English source copy and the reviewed `pt-BR` catalog workflow in Lingui.
+- Phase 0 rules in [DECISIONS.md](./DECISIONS.md) and [FINANCIAL_RULES.md](./FINANCIAL_RULES.md) were approved on 2026-12-02; do not reopen or alter them without a documented product decision. Their PR must be integrated into `develop` before formal Phase 0 exit.
+- Phase 1 validates same-day snapshot acknowledgement, idempotency after a lost response, correction/reversal, account deletion, budget alerts, and backup restoration with synthetic data/emulators.
+- Verify privacy/legal obligations, Firebase runtime/region/pricing, and backup/restore objectives before production provisioning or real financial data.
+- Confirm English source copy and the reviewed `pt-BR` Lingui catalog workflow during the technical spikes.
 
-Technical spikes may validate an option, but do not silently promote a proposal into a product rule. No application scaffold or financial calculation implementation begins until the owner signs off on the Phase 0 blockers.
+The product decisions are approved; Phase 1 technical spikes may begin on the appropriate phase branch. Phase 2 application bootstrap follows the roadmap after those spikes and Phase 0 documentation is integrated into `develop`. Production services and real user records remain blocked until the relevant security, privacy, cost, and recovery checks pass.
 
 ## Implementation sequence
 
-1. Complete Phase 0 decisions and record owner sign-off.
-2. Run Phase 1 technical spikes for date rules, Functions/Auth/Firestore emulators, localization, and security; record evidence and unresolved risks.
+1. Phase 0 decisions are complete; treat the approved specification as the source of truth.
+2. Run Phase 1 technical spikes for date rules, Functions/Auth/Firestore emulators, localization, security, cost, deletion, and restore; record evidence and any implementation risks.
 3. Bootstrap the independent Spendwise monorepo with `frontend/`, `backend/`, one root npm workspace/lockfile, and the shared quality tooling (Phase 2).
 4. Implement and validate the four public P0 calculators locally, with no account/API dependency.
 5. Implement pure projection, lifecycle, and recurrence functions with explicit account-local date policy and invariant tests.
-6. Add UID-scoped Firestore access and API routes for transaction CRUD, confirmation, reschedule, cancellation, and confirmed-record correction; verify atomicity, idempotency, authorization, indexes, and backup/restore.
+6. Add UID-scoped Firestore access and API routes for transaction CRUD, confirmation, reschedule, cancellation, confirmed-record correction, and compensating reversal; verify atomicity, idempotency, authorization, indexes, and backup/restore.
 7. Build one P1 vertical slice: sign in, add/edit income and expenses, confirm due movements, reload authoritative records, calculate a projection, and explain its assumptions.
 8. Add calendar, daily budget, summaries, accessibility, and online MVP release checks in roadmap order.
 9. Only after user evidence and separate approval, add Dexie cache/outbox and offline conflict handling.

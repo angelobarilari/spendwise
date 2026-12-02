@@ -34,7 +34,7 @@ The MVP is online-first and sends reads/writes through the API. Dexie/IndexedDB 
 
 ## Hosting recommendation
 
-Deploy the SPA from its monorepo workspace to Vercel and the API to Firebase Cloud Functions v2. Use Firestore Standard in `southamerica-east1` (São Paulo) as the initial region candidate; Firestore's location cannot be changed after database creation. Confirm Functions region compatibility, data residency obligations, latency, backup/restore, and total cost before provisioning. Firebase Functions requires the Blaze billing plan; free quotas do not cap spending. Budget alerts and usage monitoring are required, and provider-level backups/PITR are separate billable features.
+Deploy the SPA from its monorepo workspace to Vercel and the API to Firebase Cloud Functions v2. São Paulo (`southamerica-east1`) is the approved initial region for Firestore Standard and Functions v2, subject to compatibility and data-processing review before provisioning; Firestore's location cannot be changed after database creation. Firebase Functions requires the Blaze billing plan; free quotas do not cap spending. The initial pilot budget reference is R$ 50/month, with alerts at 50%, 80%, and 100%, `minInstances: 0`, and a load-tested maximum instance count. Alerts do not cap charges. Daily backups with 14-day retention and a tested restore procedure are required before storing real data; provider backups/PITR may cost extra. See [DECISIONS.md](./DECISIONS.md) for approved pilot controls and remaining verification gates.
 
 Keep the frontend and backend in one repository but configure separate Vercel and Firebase deployment targets. No account, project, or cloud resource is provisioned by this plan.
 

@@ -1,10 +1,10 @@
-# Decisions and Open Questions — Spendwise
+# Decisions and Operational Validation — Spendwise
 
 ## Status
 
-Phase 0 is being documented as a set of implementation-ready proposals. Product and platform direction already agreed in prior planning is separated below from financial, privacy, and operations details that still need the owner's sign-off. A proposal is not an approved product rule.
+The product owner approved the Phase 0 product and operating defaults below on 2026-12-02. The decisions and documentation are finalized on the Phase 0 branch; formal integration into `develop` awaits review/merge of its pull request. These rules are the source of truth for Phase 1 technical spikes and later implementation; do not silently change them. Technical, legal, pricing, and restore validation listed below remains required before using real financial data or provisioning production services.
 
-## Previously agreed product and platform direction
+## Approved product and platform direction
 
 - Spendwise is a separate monorepo with `frontend/`, `backend/`, and documentation.
 - Use an authenticated API backed by Firebase Functions v2 and Firestore; Firestore is authoritative, and the browser does not access it directly.
@@ -12,40 +12,44 @@ Phase 0 is being documented as a set of implementation-ready proposals. Product 
 - The online MVP is the priority. Dexie/IndexedDB and offline write replay are deferred and must not become a second source of truth.
 - Use the Video Content Analyst baseline where compatible: React, Vite, strict TypeScript, Tailwind, TypeBox, native `fetch`, Lingui, Vitest, Testing Library, ESLint, and Prettier.
 - English is the source locale and Brazilian Portuguese is the initial translation through Lingui. Locale, currency, and timezone are independent settings.
-- Expected and confirmed financial movements must remain distinct. Income and expense confirmations, due reminders, rescheduling, cancellation of pending items, and actual-amount capture are in the planned MVP.
+- Expected and confirmed financial movements remain distinct. Income and expense confirmations, due reminders, rescheduling, pending cancellation, actual-amount capture, corrections, and voiding erroneous confirmations are in the planned MVP.
 - Cross-account data isolation is mandatory. A UI route, client UID, or record ID is never authorization.
-- Vercel for the frontend and Firebase for the API, authentication, and database are the planned hosting direction, not a deployment approval.
+- Vercel for the frontend and Firebase for the API, authentication, and database are the planned hosting direction, not a production deployment approval.
 
-## Phase 0 proposals — owner sign-off pending
+## Approved financial and account rules
 
-The detailed rules and worked examples are in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md).
+Detailed calculations and acceptance examples are in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md).
 
-| Area | Recommended P1 default | Approval status |
-| --- | --- | --- |
-| Starting/current balance | Treat the onboarding amount as a timestamped opening snapshot; only movements after tracking begins change it. Do not backfill historical cash movements in the first release. | Pending |
-| Planning horizon | Default to the earliest future pending income; let the user choose another future target date. Overdue expected income is not treated as received or as a future payday. | Pending |
-| Day counting | Count today, exclude the target payday, and conservatively include unpaid bills due on the target date. If no eligible days remain, show no daily budget and ask for a future horizon. | Pending |
-| Reserve and deficit | One earmarked reserve per wallet; subtract it once. Show a negative free balance as a separate deficit and never hide it behind a zero daily budget. | Pending |
-| Partial receipt/payment | No partial-settlement workflow in P1. Confirm the amount actually received/paid; if the remainder is still expected, the user creates a separate pending transaction. | Pending |
-| Corrections | Correct confirmed movements through an explicit, version-checked action with an append-only before/after audit record. Never silently edit or cancel confirmed history. | Pending |
-| Recurrence | Weekly = every 7 civil days; biweekly = every 14; twice-monthly = two selected dates from 1–28; monthly = the original anchor day clamped to the month's last day. Series edits affect future pending occurrences only. | Pending |
-| Authentication | Google and email/password for P1; require email verification for password accounts, support password recovery, revoke refresh tokens on account deletion/compromise, and never permit anonymous access to saved financial records. | Pending |
-| Deletion/retention | Offer account deletion and delete the user's account-owned records server-side. Set the deletion deadline and backup-retention period only after privacy/legal and backup review. | Pending |
-| Conflict handling | Use idempotency keys and entity versions. A repeated key with the same payload returns the original result; a different payload or stale version is an explicit conflict, never last-write-wins. | Pending |
-| Offline state | P1 writes require API connectivity. `PENDING` is a planned financial movement, not an unsynchronized local write. Queue/cache states belong only to a separately approved offline phase. | Pending |
-| Region and cost | Use `southamerica-east1` (São Paulo) as the initial candidate. Confirm Firestore location, Functions compatibility, transfer obligations, backups, and a spending limit before provisioning; budget alerts are not hard caps. | Pending |
+| Area | Approved P1 rule |
+| --- | --- |
+| Opening balance | Save the amount, exact UTC snapshot instant, local date/time, and IANA timezone. Block confirmed cash movements with an effective date before the snapshot's local date. A confirmed movement on that same date requires explicit acknowledgement that it happened after the snapshot and is not already reflected in the opening amount. |
+| Historical bills | Do not backfill completed pre-snapshot cash movements. An older unpaid bill may be entered as pending and confirmed when it is actually paid after the snapshot. |
+| Planning horizon | Use the earliest pending income with a date strictly after account-local today, including a scheduled recurring occurrence. Allow another future target date. If none exists, ask for a date. Overdue income stays pending/“Needs confirmation”; it can be a target again only after rescheduling to a future date. |
+| Day counting | Count today and exclude the target date. Include overdue unpaid bills and bills due on the target date. If the selected target is today and there are zero eligible days, hide the daily amount, retain balance/deficit, and ask for a future date. |
+| Reserve and deficit | One earmarked reserve per wallet, subtracted once. With eligible days and negative free balance, show R$ 0.00/day and “R$ X short to cover bills and reserve.” Round down in minor units and leave the remainder in free balance. |
+| Partial receipt/payment | Defer partial-settlement workflow. Confirm the actual amount received/paid and retain the expected amount. If a remainder is still expected, create a separate pending transaction. Label the input “Amount received” or “Amount paid.” |
+| Corrections and voids | Correct a confirmed movement through an explicit, version-checked action and append-only before/after audit (actor UID, server time, optional reason). Void a mistaken/duplicate confirmation through a separate action that adds a linked compensating reversal; preserve the original confirmed record and audit history. A normal cancellation applies only to pending items. |
+| Recurrence | Weekly every 7 account-local civil days; biweekly every 14; twice-monthly on two distinct selected days 1–28; monthly from the original anchor, clamped to month-end and restored in following months. Series edits affect pending occurrences strictly after today. Today's and overdue occurrences must be edited individually. |
+| Timezone | Use the IANA timezone saved on the account for “today,” due/overdue evaluation, and recurrence dates, even while traveling. Changing the account timezone does not rewrite any stored civil dates. |
+| Authentication | Google and email/password for P1. Require verified email for password accounts; provide email password recovery; require recent authentication to delete an account. Revoke sessions and make the backend deny access on compromise or deletion. Public calculators remain usable without an account. |
+| Deletion/retention | Offer export before deletion confirmation. Once confirmed, block account access immediately and start a resumable, idempotent server-side deletion. Remove active account data within 7 days; retain backups for 14 days. Keep deletion tombstones outside restorable backups and apply them before any restored database is reopened. |
+| Conflicts/idempotency | Use idempotency keys and entity versions. Retrying the same key and payload returns the original result, including after a lost response. Reusing the key with a different payload or submitting a stale version returns an explicit conflict. Preserve the user's draft and let them compare with the current version before retrying. |
+| Offline state | P1 writes require API connectivity. On outage, retain the form and show “Change not saved yet.” `PENDING` means a planned financial movement, not an unsynchronized write. Dexie and an outbox are deferred. |
+| Region | Use `southamerica-east1` (São Paulo) for the initial Firestore Standard and Functions v2 deployment, subject to Phase 1 compatibility, cost, and data-processing review before provisioning. |
+| Pilot cost controls | Use emulators in early phases. Use R$ 50/month as the initial pilot budget reference; configure alerts at 50%, 80%, and 100%, `minInstances: 0`, and set the initial maximum instance count after load testing. Review spend at 80% before expanding the pilot. Alerts are not a hard spending cap. |
+| Backup/recovery | Daily backups with 14-day retention. Before real data, restore a synthetic backup in an isolated database and verify balances, transactions, recurrence, account isolation, and deletion tombstones. Initial pilot objectives: no more than 24 hours of data loss (RPO) and recovery within one business day (RTO), subject to a successful restore drill. |
 
-## Owner approval checklist to close Phase 0
+## Phase 0 completion and remaining validation
 
-- [ ] Approve the opening-balance snapshot and historical-entry boundary, including the treatment of same-day movements already reflected in the snapshot.
-- [ ] Approve target-income selection, day counting, payday-due bills, no-eligible-day display, reserve, and deficit behavior.
-- [ ] Approve partial-payment scope and the audit behavior for corrections to confirmed transactions.
-- [ ] Approve recurrence anchors, month-end clamping, twice-monthly dates, and series-edit rules.
-- [ ] Approve authentication providers, recovery, token revocation, account deletion, and data-retention policy.
-- [ ] Approve the Firebase region candidate, budget controls, and backup/restore expectations before creating cloud resources.
-- [ ] Review the worked examples and user-facing language in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md).
+The product rules and worked examples are approved; no owner product-decision gate remains open. Phase 1 must still:
 
-These are recommended defaults so technical spikes can be scoped; do not treat them as accepted until approved. Unresolved account lifecycle, data-boundary, or calculation choices block exposing real personal financial data.
+- [ ] Verify supported Node runtime, Functions/Firestore region compatibility, and exact service pricing.
+- [ ] Review privacy/legal obligations for data residency, account deletion, and the proposed retention periods.
+- [ ] Load-test the pilot instance limit and verify budget alerts; do not treat alerts as spending caps.
+- [ ] Complete an isolated restore drill, including replaying deletion tombstones before restored data is accessible.
+- [ ] Prove the same-day snapshot acknowledgement, idempotent retry, correction, and compensating-reversal rules with emulator tests.
+
+These are implementation/operations checks, not unresolved product choices. Production provisioning and real-user data remain blocked until the relevant checks pass.
 
 ## Deferred or excluded from P1
 

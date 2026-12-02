@@ -58,19 +58,22 @@ The Transactions screen provides an **Add transaction** modal with Income/Expens
 
 ## Financial calculation rules
 
-Detailed proposed rules and worked examples are in [FINANCIAL_RULES.md](./docs/FINANCIAL_RULES.md). The defaults below are recommendations pending the owner's Phase 0 sign-off.
+Approved rules and worked examples are in [FINANCIAL_RULES.md](./docs/FINANCIAL_RULES.md). Phase 0 is closed; technical and operational validation remains in the roadmap before real financial data or production services are used.
 
 ### Shared conventions
 
 - Store money as integer minor units with precision determined by ISO currency rules; do not assume every currency has two decimal places. Use exact arithmetic and explicit rounding.
 - Initial supported currencies are BRL, USD, EUR, and GBP; no foreign-exchange conversion in the MVP. Confirm currency explicitly during onboarding.
-- Use date-only values for due dates and a defined user timezone for “today”; store audit timestamps separately.
-- Proposed default spending horizon includes today and excludes the selected target date: `[today, targetDate)`. Show the dates and day count; if there are no eligible days, show no daily amount and ask for a future horizon. Conservatively include unpaid bills due on the target date.
-- Proposed current balance = opening-balance snapshot + confirmed income after tracking begins − confirmed expenses after tracking begins. Prior activity is represented by the snapshot; do not count it a second time. Expected income is not available cash.
+- Use date-only values for due/effective dates and the IANA timezone saved on the account for “today,” due/overdue evaluation, and recurrence. Traveling does not change it; changing the account timezone does not rewrite stored civil dates.
+- Save the opening amount, exact UTC snapshot instant, local date/time, and timezone. Reject confirmed cash movements dated before the snapshot's local date. On the same local date, require explicit confirmation that the movement happened after the snapshot and is not included in the opening amount.
+- The approved spending horizon includes today and excludes the selected target date: `[today, targetDate)`. Show dates and day count; if there are no eligible days, show no daily amount, retain balance/deficit, and ask for a future horizon. Conservatively include unpaid bills due on the target date.
+- Current balance = opening snapshot + confirmed income after tracking begins − confirmed expenses after tracking begins, with explicit corrections and linked reversals applied. Prior activity is represented by the snapshot; do not count it a second time. Expected income is not available cash.
 - Persist only `PENDING`, `CONFIRMED`, or `CANCELED`. Derive `OVERDUE` at read time when a pending movement's due date is before the user's local current date; do not run a daily status-update job. A due-today movement remains pending until the user responds.
 - Pending income appears in date-based forecasts but never in current balance or available cash. Pending expenses remain commitments in forecasts. Confirmation replaces the forecast amount with the actual amount; it must not create a second transaction.
 - Confirmation applies to both income and expenses. Let the user confirm the amount actually received/paid (defaulting to the expected amount), keep the expected amount for comparison, and record the effective date. “Not yet” leaves the item pending; reschedule changes its due date; cancel removes a pending item from projections. Confirmed records require an explicit correction flow rather than silent cancellation.
-- Reserves are earmarked cash, not expenses; prevent double subtraction. Do not silently interpret missing financial inputs as zero.
+- Reserves are earmarked cash, not expenses; subtract once. With eligible days and negative free balance, show R$ 0.00/day and “R$ X short to cover bills and reserve.” Do not silently interpret missing financial inputs as zero.
+- A confirmed transaction correction is version-checked and audited. Voiding a mistaken confirmation appends a linked compensating reversal and preserves the original record; it is not a pending cancellation.
+- A due-today income remains pending until explicitly confirmed. Overdue expected income is “Needs confirmation,” not a future target unless rescheduled to a future date.
 
 ### Daily budget
 
@@ -90,14 +93,15 @@ Example: BRL 2,150 balance, BRL 800 commitments, no reserve, and seven days prod
 - **Predictive calendar:** start from actual balance, add expected inflows and subtract unpaid scheduled outflows by date. Distinguish forecast from actual, flag the first negative closing-balance date, and do not imply intraday solvency.
 - Handle overdue unpaid bills explicitly. Avoid double-counting discretionary/essential spending assumptions.
 
-The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) propose policies for date rollover, biweekly/twice-monthly recurrence, month-end, leap years, edits to recurring series, and settled transaction corrections. These proposals need owner approval before dependent implementation.
+The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. Phase 1 must verify these rules with deterministic tests.
 
 ## Product data
 
 - `User/Preferences`: identity, locale, timezone, account lifecycle.
-- `Wallet`: owner, currency, starting-balance snapshot and timestamp; one wallet per user in P1.
+- `Wallet`: owner, currency, opening amount and exact UTC/local snapshot date-time, timezone-at-capture, current IANA timezone; one wallet per user in P1.
 - `Category`: owner, name, transaction type, optional icon.
-- `Transaction`: wallet, category, direction, expected amount, optional confirmed amount, due date, optional effective date, `PENDING`/`CONFIRMED`/`CANCELED` status, confirmation timestamp, and optional recurrence occurrence reference. `OVERDUE` is derived, not stored.
+- `Transaction`: wallet, category, direction, expected amount, optional confirmed amount, due date, optional effective date, `PENDING`/`CONFIRMED`/`CANCELED` status, confirmation timestamp, same-day opening-snapshot acknowledgement when applicable, and optional recurrence occurrence reference. `OVERDUE` is derived, not stored.
+- `TransactionAdjustment`: append-only correction or linked compensating reversal for a confirmed transaction, with before/after values, actor, server timestamp, idempotency identity, and optional reason.
 - `Recurrence`: frequency, interval, anchor/next date, optional end date, and stable occurrence identity.
 - `Reserve`: wallet, `amountMinor`, optional label.
 - `FinancialPlan`: wallet, horizon or next expected income reference, optional essential-spending assumptions.
@@ -151,7 +155,7 @@ The earlier 10–15-day estimate is not a delivery commitment and must be re-est
 - Integration-test Firebase Auth token verification, ownership, idempotent confirmation/rescheduling/cancellation, Firestore transactions/indexes, draft import, export, deletion, and failure states using the Firebase Emulator Suite.
 - Firebase Admin bypasses Firestore Security Rules: deny direct client Firestore access and enforce authorization in every API handler.
 - Minimize collection; use TLS, secret management, least privilege, redacted logs, backups, restore drills, and defined retention/deletion. Review applicable LGPD/GDPR obligations.
-- Open decisions: Phase 0 owner sign-off listed in [DECISIONS.md](./docs/DECISIONS.md), plus trademark/domain, verified competitor audit, visual assets/accessibility audit, and whether local draft retention is acceptable. Currency precision follows ISO currency minor-unit rules; confirm exact implementation/test coverage during domain design.
+- Remaining product work includes trademark/domain, verified competitor audit, and visual assets/accessibility audit. Phase 1 validates account deletion/retention, backup restore, budget alerts, region compatibility, and exact currency precision/test coverage before real data or production provisioning.
 - Offline synchronization is deferred; any future Dexie outbox needs idempotency and explicit conflict resolution. Bank access and AI remain out of scope.
 
 Spendwise is a feasible experiment, not a validated business. Start with the smallest public release, learn from usage, then decide whether to build the full authenticated product.
