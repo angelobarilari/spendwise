@@ -8,6 +8,7 @@
 - [Financial rules and worked examples](./FINANCIAL_RULES.md)
 - [Roadmap](./ROADMAP.md)
 - [Research and feasibility](./RESEARCH.md)
+- [Technology decisions and Jungle Gaming comparison](./TECHNOLOGY_DECISIONS.md)
 
 ## Technical design
 
