@@ -1,23 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  confirmSchema,
-  createTransactionSchema,
-  walletSchema,
-} from "../contracts/src/index.mjs";
+import { confirmSchema, createTransactionSchema, walletSchema } from "../contracts/src/index.mjs";
 
 test("contracts accept leap dates but reject impossible civil dates", () => {
-  assert.equal(walletSchema.safeParse({
-    openingBalanceMinor: 125_000,
-    snapshotLocalDate: "2024-02-29",
-    timeZone: "America/Sao_Paulo",
-  }).success, true);
+  assert.equal(
+    walletSchema.safeParse({
+      openingBalanceMinor: 125_000,
+      snapshotLocalDate: "2024-02-29",
+      timeZone: "America/Sao_Paulo",
+    }).success,
+    true,
+  );
 
-  assert.equal(walletSchema.safeParse({
-    openingBalanceMinor: 125_000,
-    snapshotLocalDate: "2026-02-29",
-    timeZone: "America/Sao_Paulo",
-  }).success, false);
+  assert.equal(
+    walletSchema.safeParse({
+      openingBalanceMinor: 125_000,
+      snapshotLocalDate: "2026-02-29",
+      timeZone: "America/Sao_Paulo",
+    }).success,
+    false,
+  );
 });
 
 test("transaction contracts reject invalid dates, unsafe amounts, and unrecognized fields", () => {
@@ -28,9 +30,21 @@ test("transaction contracts reject invalid dates, unsafe amounts, and unrecogniz
     dueDate: "2026-12-15",
   };
   assert.equal(createTransactionSchema.safeParse(valid).success, true);
-  assert.equal(createTransactionSchema.safeParse({ ...valid, dueDate: "2026-02-30" }).success, false);
-  assert.equal(createTransactionSchema.safeParse({ ...valid, expectedAmountMinor: Number.MAX_SAFE_INTEGER + 1 }).success, false);
-  assert.equal(createTransactionSchema.safeParse({ ...valid, ownerUid: "another-user" }).success, false);
+  assert.equal(
+    createTransactionSchema.safeParse({ ...valid, dueDate: "2026-02-30" }).success,
+    false,
+  );
+  assert.equal(
+    createTransactionSchema.safeParse({
+      ...valid,
+      expectedAmountMinor: Number.MAX_SAFE_INTEGER + 1,
+    }).success,
+    false,
+  );
+  assert.equal(
+    createTransactionSchema.safeParse({ ...valid, ownerUid: "another-user" }).success,
+    false,
+  );
 });
 
 test("confirmation contracts require safe positive actual amounts and explicit snapshot acknowledgement", () => {
@@ -44,5 +58,8 @@ test("confirmation contracts require safe positive actual amounts and explicit s
   assert.equal(confirmSchema.safeParse(valid).success, true);
   assert.equal(confirmSchema.safeParse({ ...valid, actualAmountMinor: 0 }).success, false);
   assert.equal(confirmSchema.safeParse({ ...valid, effectiveDate: "2026-02-30" }).success, false);
-  assert.equal(confirmSchema.safeParse({ ...valid, sameDaySnapshotAcknowledged: "yes" }).success, false);
+  assert.equal(
+    confirmSchema.safeParse({ ...valid, sameDaySnapshotAcknowledged: "yes" }).success,
+    false,
+  );
 });

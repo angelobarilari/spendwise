@@ -20,9 +20,10 @@ describe("private account cache", () => {
     const key = privateQueryKey("alice", "transactions");
     const query = client.fetchQuery({
       queryKey: key,
-      queryFn: () => new Promise<string>((resolve) => {
-        resolveResponse = resolve;
-      }),
+      queryFn: () =>
+        new Promise<string>((resolve) => {
+          resolveResponse = resolve;
+        }),
     });
     await Promise.resolve();
 

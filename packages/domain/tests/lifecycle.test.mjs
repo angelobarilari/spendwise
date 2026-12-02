@@ -24,8 +24,14 @@ test("monthly recurrence clamps February without drifting the original anchor", 
     count: 3,
   });
 
-  assert.deepEqual(normalYear.map(({ date }) => date), ["2026-01-31", "2026-02-28", "2026-03-31"]);
-  assert.deepEqual(leapYear.map(({ date }) => date), ["2024-01-31", "2024-02-29", "2024-03-31"]);
+  assert.deepEqual(
+    normalYear.map(({ date }) => date),
+    ["2026-01-31", "2026-02-28", "2026-03-31"],
+  );
+  assert.deepEqual(
+    leapYear.map(({ date }) => date),
+    ["2024-01-31", "2024-02-29", "2024-03-31"],
+  );
   assert.equal(normalYear[1].occurrenceId, "rent-series:2026-02-28");
   assert.equal(
     generateRecurrenceOccurrences({
@@ -120,9 +126,7 @@ test("confirmation enforces opening snapshot boundary and preserves expected amo
     () => assertEffectiveDateAllowed("2026-12-15", "2026-12-15"),
     /requires opening snapshot acknowledgement/,
   );
-  assert.doesNotThrow(() =>
-    assertEffectiveDateAllowed("2026-12-15", "2026-12-15", true),
-  );
+  assert.doesNotThrow(() => assertEffectiveDateAllowed("2026-12-15", "2026-12-15", true));
 
   const confirmed = confirmPendingMovement(
     pending,

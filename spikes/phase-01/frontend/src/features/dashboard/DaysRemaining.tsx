@@ -11,5 +11,7 @@ export function DaysRemaining({ days }: DaysRemainingProps) {
     id: "days-remaining",
     message: "{days, plural, one {# day remaining} other {# days remaining}}",
   });
-  return <p>{i18n._({ ...message, values: { days } })}</p>;
+  return (
+    <p className="text-sm font-medium text-slate-700">{i18n._({ ...message, values: { days } })}</p>
+  );
 }

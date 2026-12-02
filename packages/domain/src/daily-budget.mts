@@ -55,10 +55,7 @@ export function calculateDailyBudget(input: DailyBudgetInput): DailyBudgetResult
     if (!["PENDING", "CONFIRMED", "CANCELED"].includes(expense.status)) {
       throw new RangeError("expense.status must be a supported transaction status");
     }
-    if (
-      expense.status === "PENDING" &&
-      expense.dueDate <= input.targetDate
-    ) {
+    if (expense.status === "PENDING" && expense.dueDate <= input.targetDate) {
       commitments += BigInt(expense.amountMinor);
     }
   }

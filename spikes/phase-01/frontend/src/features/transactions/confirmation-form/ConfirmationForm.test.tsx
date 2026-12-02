@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { renderWithI18n } from "../test/render";
+import { renderWithI18n } from "../../../test/render";
 import { ConfirmationForm } from "./ConfirmationForm";
 
 describe("ConfirmationForm", () => {
@@ -22,9 +22,7 @@ describe("ConfirmationForm", () => {
       "Reload and compare the current transaction.",
     );
     expect(amount).toHaveValue(48000);
-    expect(onConfirm).toHaveBeenCalledWith(
-      expect.objectContaining({ actualAmountMinor: 48000 }),
-    );
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ actualAmountMinor: 48000 }));
   });
 
   it("does not submit an invalid amount", async () => {

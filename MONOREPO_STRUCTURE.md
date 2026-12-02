@@ -14,6 +14,7 @@ spendwise/
       components/
         ui/                   # Reusable accessible primitives
         layout/               # App shells and shared navigation
+      hooks/                  # Generic React hooks shared across features
       lib/
         http/                 # Typed fetch adapter
         query/                # QueryClient and app-wide query defaults
@@ -44,11 +45,23 @@ Group UI and client behavior by product capability, such as `auth`, `transaction
 features/transactions/
   api/                        # Calls through the shared HTTP adapter
   components/                 # Transaction-specific UI
+    transaction-form/
+      TransactionForm.tsx
+      TransactionForm.test.tsx
   hooks/                      # Query/mutation hooks and feature query keys
+  schemas/                    # Feature-only form schemas, when needed
+  types/                      # Feature-only UI/view types, when needed
   utils/                      # Presentation-only helpers, not financial rules
+  query-keys.ts                # Feature query-key factory, when needed
 ```
 
-Routes own URL parsing and page composition; features own their screens, API calls, and interaction state. Feature modules must not import route modules. Put generic, domain-independent controls in `components/ui`; shared app shells belong in `components/layout`. Keep finance-specific cards, dialogs, and forms inside their feature until real reuse justifies promotion.
+Create only the feature folders a capability actually needs; this is a menu, not a required template. `api/` calls the shared HTTP adapter, `hooks/` owns feature queries/mutations, `schemas/` contains feature-only form validation, and `types/` contains feature-only view types. Infer transport DTOs from `packages/contracts/` rather than duplicating them in feature types. Keep financial rules in `packages/domain/`; feature `utils/` is for presentation-only helpers.
+
+Routes own URL parsing and page composition; features own their screens, API calls, and interaction state. Feature modules must not import route modules. Put generic, domain-independent controls in `components/ui`; shared app shells belong in `components/layout`. Feature code must use shared UI wrappers consistently; implementations that directly wrap native controls or Radix primitives stay inside `components/ui`.
+
+Give each behavior-bearing feature component its own kebab-case folder when it has meaningful logic or focused tests, with the component and test together (for example, `components/transaction-form/TransactionForm.tsx` and `TransactionForm.test.tsx`). Small, purely presentational pieces may stay with their parent component. Do not create a folder for every trivial JSX fragment or create a separate test-only tree.
+
+Generic React hooks shared by multiple features belong in `frontend/src/hooks/`, not inside an arbitrary feature. A `useMediaQuery` hook is a useful shared pattern only when JavaScript must make a responsive behavior decision (for example, choosing a dialog versus a mobile sheet). Prefer Tailwind/CSS responsive utilities for visual layout; do not mirror breakpoints in JavaScript without a behavioral need. If implemented, use `window.matchMedia` with `useSyncExternalStore` and clean up its change listener.
 
 ## Backend feature organization
 
@@ -64,6 +77,6 @@ Keep HTTP handlers and use cases near the backend feature they serve. A feature 
 
 ## Testing placement
 
-Co-locate focused unit/component tests with their feature or package. Keep Firebase Emulator integration tests in the backend test boundary and end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production Firebase projects.
+Co-locate focused unit/component tests with their feature or package, beside the implementation they exercise. Keep Firebase Emulator integration tests in the backend test boundary and end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production Firebase projects.
 
 The `frontend/` and `backend/` directories are planning placeholders until Phase 2. P0 calculators run locally in the frontend without an account or API. P1 adds Firebase Authentication, the Functions API, and Firestore as the backend-owned source of truth. Keep development and production Firebase projects separate.

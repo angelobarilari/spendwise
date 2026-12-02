@@ -5,18 +5,21 @@
 - Strict TypeScript and ESM; files/directories in `kebab-case`, React components in `PascalCase`.
 - Use TanStack Router for route/search state and TanStack Query for remote API state; keep sensitive financial values out of URLs and include verified UID in private query keys.
 - Shared request/response schemas live in `packages/contracts/` and use Zod 4; derive TypeScript types from schemas and generate OpenAPI rather than maintaining duplicate contracts.
-- Use React Hook Form + Zod resolver for complex forms, selected accessible shadcn/Radix primitives, Tailwind CSS 4, and Lucide React consistently; avoid installing unused components.
+- Use React Hook Form + Zod resolver for complex forms, selected accessible shadcn/Radix primitives, Tailwind CSS 4, and Lucide React consistently; avoid installing unused components. Prefer Tailwind utility classes in markup and reusable primitives in `components/ui/`; feature code uses shared Label/Input/Select/Checkbox wrappers rather than mixing native controls and direct primitive imports. Reserve authored CSS for global foundations or cases utilities cannot reasonably express.
 - Use one typed native `fetch` adapter. Do not add Axios, Socket.IO, Zustand, or a second validation library without a recorded requirement and decision.
 - Pure cash-flow and recurrence rules; ISO currency-specific integer minor units, never floating-point currency.
 - Explicit forecast/actual types; no silent fallbacks in calculations or persistence.
 - Keep `frontend/` and `backend/` in this product's single monorepo; other products have their own repositories.
-- Use feature-oriented folders: thin routes compose feature screens; feature-owned components, hooks, and API calls stay together. Generic accessible primitives and app layouts live in separate shared folders.
+- Use feature-oriented folders: thin routes compose feature screens; features own their API calls, components, hooks, schemas, types, and utilities as needed. Create only folders with real responsibilities. Keep feature-local form schemas separate from shared transport contracts in `packages/contracts/`, and never duplicate inferred DTOs or financial rules in feature types/utilities.
+- Put generic, domain-independent accessible primitives and wrappers in `components/ui/`; keep app shells/navigation in `components/layout/`. Feature code uses the shared controls consistently; raw native controls and direct Radix composition stay inside the shared UI primitives. Use Tailwind utilities for component styling and reserve authored CSS for global foundations or cases utilities cannot express.
+- Give each behavior-bearing feature component its own kebab-case folder when it has meaningful logic or focused tests, with implementation and test colocated (for example, `transaction-form/TransactionForm.tsx` and `TransactionForm.test.tsx`). Small presentational components may stay with their parent; never create test-only trees or folders for trivial JSX fragments.
+- Put generic React hooks shared across features in `frontend/src/hooks/`. Prefer CSS/Tailwind responsive utilities; add a shared `useMediaQuery` hook only when JavaScript behavior must depend on viewport size, and use `matchMedia` with `useSyncExternalStore` and listener cleanup.
 - Keep shared Zod transport contracts in `packages/contracts/` and pure, deterministic money/date/projection/recurrence logic in `packages/domain/`; neither package may depend on React or Firebase.
 - Backend feature routes orchestrate use cases; authentication middleware and Firebase Admin setup are cross-cutting. Add repositories or extra controllers only when they clarify a real boundary.
 - Co-locate unit/component tests with their feature/package; keep emulator integration tests in the backend boundary and Playwright flows in `tests/e2e/`.
 - Group code and tests by implemented module; create only folders/layers that have actual work to own.
 - Prefer native APIs when sufficient; new dependencies need demonstrated need.
-- ESLint checks; Prettier formats separately; lockfile is required.
+- Biome checks JavaScript/TypeScript lint rules; Prettier formats separately; lockfile is required.
 - Check in `.editorconfig`, `.gitattributes`, and Prettier settings for consistent UTF-8/LF.
 - Use Conventional Commits; fixtures are synthetic and contain no secrets.
 - Distinguish estimates from facts in UI, documents, and metrics.

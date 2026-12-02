@@ -1,8 +1,5 @@
 import { assertCivilDate, type CivilDate } from "./civil-date.mjs";
-import {
-  assertMinorUnits,
-  assertNonNegativeMinorUnits,
-} from "./money.mjs";
+import { assertMinorUnits, assertNonNegativeMinorUnits } from "./money.mjs";
 
 export type TransactionStatus = "PENDING" | "CONFIRMED" | "CANCELED";
 export type TransactionDisplayStatus = TransactionStatus | "OVERDUE";

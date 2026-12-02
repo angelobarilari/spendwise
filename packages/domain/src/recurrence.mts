@@ -31,7 +31,9 @@ function dateInMonth(month: Temporal.PlainYearMonth, day: number): CivilDate {
   return date;
 }
 
-function assertTwiceMonthlyDays(days: readonly [number, number] | undefined): asserts days is readonly [number, number] {
+function assertTwiceMonthlyDays(
+  days: readonly [number, number] | undefined,
+): asserts days is readonly [number, number] {
   if (
     days === undefined ||
     !Number.isInteger(days[0]) ||
@@ -40,7 +42,9 @@ function assertTwiceMonthlyDays(days: readonly [number, number] | undefined): as
     days[1] > 28 ||
     days[0] >= days[1]
   ) {
-    throw new RangeError("twiceMonthlyDays must contain two distinct ascending day numbers from 1 to 28");
+    throw new RangeError(
+      "twiceMonthlyDays must contain two distinct ascending day numbers from 1 to 28",
+    );
   }
 }
 

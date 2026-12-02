@@ -2,7 +2,7 @@
 
 ## Status and baseline
 
-This is a planned quality contract, not evidence that an application, dependency, test, hook, or CI workflow exists. Use strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form for complex forms, Lingui, Vitest, Testing Library, ESLint, and Prettier. P0 calculators need no backend; P1 Firebase Functions/Auth/Firestore Emulator Suite tests and any later Dexie/outbox tests are project-specific. MSW is for isolated HTTP-boundary tests, not authorization proof. Pin the newest Firebase-supported Node runtime at bootstrap.
+The Phase 1 spike has an automated quality gate; the production application and root workspace are not yet bootstrapped. Use strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form for complex forms, Lingui, Biome for linting, Prettier for formatting, Vitest, and Testing Library. Biome is used for the spike because its TypeScript parser supports the pinned TypeScript 7 release while the available typescript-eslint peer range does not; TypeScript typechecking remains a separate check. P0 calculators need no backend; P1 Firebase Functions/Auth/Firestore Emulator Suite tests and any later Dexie/outbox tests are project-specific. MSW is for isolated HTTP-boundary tests, not authorization proof. Pin the newest Firebase-supported Node runtime at bootstrap.
 
 ## Command contract
 
@@ -12,7 +12,7 @@ The foundation command set is `lint`, `format:check`, `typecheck`, `test`, and `
 
 ## Quality gates by phase
 
-1. Foundation: clean install, formatting check, ESLint without warnings, strict typecheck, generated OpenAPI drift check from shared Zod contracts, Lingui extraction/compile/catalog checks, unit tests, and build.
+1. Foundation: clean install, formatting check, Biome lint without warnings, strict typecheck, generated OpenAPI drift check from shared Zod contracts, Lingui extraction/compile/catalog checks, unit tests, and build.
 2. Domain: currency precision, date boundaries, recurrence identity, `PENDING`/`CONFIRMED`/`CANCELED` transitions, derived overdue state, expected/actual amount separation, safe-to-spend, and daily-budget invariants.
 3. P1 API/Auth/Firestore: account isolation, shared Zod runtime validation, atomic confirmation/reschedule/cancel/correction/reversal, idempotency, version conflicts, and authenticated export/import.
 4. Product flow: calculator, add/edit transaction dialogs, due reminders, confirmation outcomes, and authenticated wallet/projection workflows in Testing Library and Playwright with synthetic data; add targeted visual regression for stable key screens at fixed desktop/mobile viewports.
@@ -35,10 +35,10 @@ Tests use deterministic synthetic data and do not call banks, payment providers,
 
 ## Formatting and repository configuration
 
-`.editorconfig`, `.gitattributes`, `.prettierrc.json`, `.prettierignore`, and `.gitignore` are checked in as project configuration. Use LF, UTF-8, two spaces, and the shared formatter settings. Prettier is separate from ESLint. CI checks formatting without changing files.
+`.editorconfig`, `.gitattributes`, `.prettierrc.json`, `.prettierignore`, `.gitignore`, and the root `biome.json` are checked in as project configuration. Use LF, UTF-8, two spaces, and the shared formatter settings. Biome lints; Prettier formats separately. CI checks formatting without changing files.
 
 ## Hooks and CI
 
-Husky/lint-staged/commitlint are optional until a collaborative Git workflow exists. If adopted, use local executables, fail explicitly, and keep auto-fixes out of CI. Start CI with clean install, lint, formatting, types, unit tests, catalog checks, and build. Add browser and storage integration jobs when those layers exist.
+Husky runs the Phase 1 lint and format checks before each local commit. It uses repository-local tools, does not auto-fix files, and fails explicitly. CI independently runs the full Phase 1 check from its nested workspace; CI is authoritative if hooks are unavailable or bypassed. Do not add lint-staged or commitlint without a demonstrated need. Add browser and storage integration jobs when those layers exist.
 
 No coverage percentage, CI result, hook, deployment, or test run is claimed until it is implemented and executed.

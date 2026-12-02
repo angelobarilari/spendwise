@@ -120,7 +120,7 @@ Enforce ownership in the backend. Use idempotency for retried writes and recurre
 - Native `fetch` behind one typed API client; Axios and Socket.IO are not part of P1 because the API does not need another transport or persistent realtime connection.
 - Dexie/IndexedDB may be added after the online MVP as a local cache/outbox; it is not the source of truth and does not enable offline writes in P1.
 - Lingui for English source (`en`) and Brazilian Portuguese (`pt-BR`); `Intl` formats currency, numbers, and dates. Locale, currency, and timezone are independent.
-- Vitest, Testing Library, MSW, Firebase Emulator Suite, ESLint, Prettier, and Playwright after the main flow.
+- Biome for linting, Prettier for formatting, Vitest, Testing Library, MSW, Firebase Emulator Suite, and Playwright after the main flow.
 - Lighthouse for measured public-page performance/accessibility audits. Static prerendering is limited to public routes and conditional on a safe Phase 1 spike.
 - Vercel for the frontend; Firebase for Functions, Authentication, and Firestore. Use separate Firebase projects per product and environment.
 - Firebase Functions currently documents Node.js 22 and 20 runtimes; target the newest Firebase-supported runtime, verify again at bootstrap, and do not assume the Video Content Analyst Node.js 26 runtime is deployable here.

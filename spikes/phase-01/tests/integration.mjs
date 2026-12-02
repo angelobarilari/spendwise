@@ -48,7 +48,9 @@ async function createUser(verified) {
   const verifiedUser = await signinResponse.json();
   assert.equal(typeof verifiedUser.idToken, "string");
   assert.equal(verifiedUser.idToken.split(".").length, 3);
-  const claims = JSON.parse(Buffer.from(verifiedUser.idToken.split(".")[1], "base64url").toString("utf8"));
+  const claims = JSON.parse(
+    Buffer.from(verifiedUser.idToken.split(".")[1], "base64url").toString("utf8"),
+  );
   assert.equal(claims.email_verified, true);
   return verifiedUser;
 }
@@ -118,13 +120,17 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
   });
   assert.equal(duplicateWallet.status, 409);
 
-  const invalidCreate = await postJson(`${functionBase}/transactions`, {
-    idempotencyKey: "invalid-create-key",
-    direction: "EXPENSE",
-    expectedAmountMinor: 1200,
-    dueDate: "2026-02-01",
-    uid: bob.localId,
-  }, aliceToken);
+  const invalidCreate = await postJson(
+    `${functionBase}/transactions`,
+    {
+      idempotencyKey: "invalid-create-key",
+      direction: "EXPENSE",
+      expectedAmountMinor: 1200,
+      dueDate: "2026-02-01",
+      uid: bob.localId,
+    },
+    aliceToken,
+  );
   assert.equal(invalidCreate.response.status, 400);
   assert.deepEqual(Object.keys(invalidCreate.body.error).sort(), ["code", "message"]);
   assert.equal(invalidCreate.body.error.code, "invalid_request");
@@ -136,11 +142,15 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
     expectedAmountMinor: 1200,
     dueDate: "2026-02-01",
   };
-  const impossibleDate = await postJson(`${functionBase}/transactions`, {
-    ...createBody,
-    idempotencyKey: "invalid-date-create",
-    dueDate: "2026-02-30",
-  }, aliceToken);
+  const impossibleDate = await postJson(
+    `${functionBase}/transactions`,
+    {
+      ...createBody,
+      idempotencyKey: "invalid-date-create",
+      dueDate: "2026-02-30",
+    },
+    aliceToken,
+  );
   assert.equal(impossibleDate.response.status, 400);
   assert.equal(impossibleDate.body.error.code, "invalid_request");
 
@@ -164,26 +174,38 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
   const replayedCreate = await postJson(`${functionBase}/transactions`, createBody, aliceToken);
   assert.equal(replayedCreate.response.status, 201);
   assert.equal(replayedCreate.body.id, created.body.id);
-  const reusedCreateKey = await postJson(`${functionBase}/transactions`, {
-    ...createBody,
-    expectedAmountMinor: 1300,
-  }, aliceToken);
+  const reusedCreateKey = await postJson(
+    `${functionBase}/transactions`,
+    {
+      ...createBody,
+      expectedAmountMinor: 1300,
+    },
+    aliceToken,
+  );
   assert.equal(reusedCreateKey.response.status, 409);
   assert.equal(reusedCreateKey.body.error.code, "idempotency_key_reused");
 
-  const pendingIncome = await postJson(`${functionBase}/transactions`, {
-    idempotencyKey: "create-income-001",
-    direction: "INCOME",
-    expectedAmountMinor: 5000,
-    dueDate: "2026-03-01",
-  }, aliceToken);
+  const pendingIncome = await postJson(
+    `${functionBase}/transactions`,
+    {
+      idempotencyKey: "create-income-001",
+      direction: "INCOME",
+      expectedAmountMinor: 5000,
+      dueDate: "2026-03-01",
+    },
+    aliceToken,
+  );
   assert.equal(pendingIncome.response.status, 201);
-  const editablePending = await postJson(`${functionBase}/transactions`, {
-    idempotencyKey: "create-editable-income-001",
-    direction: "INCOME",
-    expectedAmountMinor: 5000,
-    dueDate: "2026-03-01",
-  }, aliceToken);
+  const editablePending = await postJson(
+    `${functionBase}/transactions`,
+    {
+      idempotencyKey: "create-editable-income-001",
+      direction: "INCOME",
+      expectedAmountMinor: 5000,
+      dueDate: "2026-03-01",
+    },
+    aliceToken,
+  );
   assert.equal(editablePending.response.status, 201);
   const updateBody = {
     idempotencyKey: "edit-income-001",
@@ -321,11 +343,15 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
   assert.equal(missingSnapshotAcknowledgement.response.status, 409);
   assert.equal(missingSnapshotAcknowledgement.body.error.code, "snapshot_confirmation_required");
 
-  const beforeSnapshot = await postJson(`${functionBase}/transactions/${created.body.id}/confirm`, {
-    ...confirmation,
-    effectiveDate: "2025-12-31",
-    sameDaySnapshotAcknowledged: true,
-  }, aliceToken);
+  const beforeSnapshot = await postJson(
+    `${functionBase}/transactions/${created.body.id}/confirm`,
+    {
+      ...confirmation,
+      effectiveDate: "2025-12-31",
+      sameDaySnapshotAcknowledged: true,
+    },
+    aliceToken,
+  );
   assert.equal(beforeSnapshot.response.status, 409);
   assert.equal(beforeSnapshot.body.error.code, "before_opening_snapshot");
 
@@ -348,10 +374,14 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
   );
   assert.equal(confirmationReplay.response.status, 200);
   assert.equal(confirmationReplay.body.version, 2);
-  const changedConfirmationReplay = await postJson(`${functionBase}/transactions/${created.body.id}/confirm`, {
-    ...confirmedBody,
-    actualAmountMinor: 1100,
-  }, aliceToken);
+  const changedConfirmationReplay = await postJson(
+    `${functionBase}/transactions/${created.body.id}/confirm`,
+    {
+      ...confirmedBody,
+      actualAmountMinor: 1100,
+    },
+    aliceToken,
+  );
   assert.equal(changedConfirmationReplay.response.status, 409);
   assert.equal(changedConfirmationReplay.body.error.code, "idempotency_key_reused");
   const cancelConfirmed = await postJson(
@@ -383,11 +413,15 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
   assert.equal(corrected.response.status, 200);
   assert.equal(corrected.body.version, 3);
   assert.equal(corrected.body.expectedAmountMinor, 1200);
-  const staleCorrection = await postJson(`${functionBase}/transactions/${created.body.id}/correct`, {
-    ...correctionBody,
-    idempotencyKey: "correct-expense-stale",
-    actualAmountMinor: 1050,
-  }, aliceToken);
+  const staleCorrection = await postJson(
+    `${functionBase}/transactions/${created.body.id}/correct`,
+    {
+      ...correctionBody,
+      idempotencyKey: "correct-expense-stale",
+      actualAmountMinor: 1050,
+    },
+    aliceToken,
+  );
   assert.equal(staleCorrection.response.status, 409);
   assert.equal(staleCorrection.body.error.code, "version_conflict");
 
@@ -401,11 +435,19 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
     expectedVersion: 3,
     reason: "Confirmed in error",
   };
-  const voided = await postJson(`${functionBase}/transactions/${created.body.id}/void`, voidBody, aliceToken);
+  const voided = await postJson(
+    `${functionBase}/transactions/${created.body.id}/void`,
+    voidBody,
+    aliceToken,
+  );
   assert.equal(voided.response.status, 200);
   assert.equal(voided.body.status, "VOIDED");
   assert.equal(voided.body.version, 4);
-  const voidReplay = await postJson(`${functionBase}/transactions/${created.body.id}/void`, voidBody, aliceToken);
+  const voidReplay = await postJson(
+    `${functionBase}/transactions/${created.body.id}/void`,
+    voidBody,
+    aliceToken,
+  );
   assert.equal(voidReplay.response.status, 200);
   assert.equal(voidReplay.body.version, 4);
 
@@ -419,7 +461,10 @@ test("Auth, Functions, Firestore isolation, idempotency, lifecycle, and OpenAPI 
   });
   assert.equal(auditResponse.status, 200);
   const audit = await auditResponse.json();
-  assert.deepEqual(audit.entries.map((entry) => entry.type), ["CORRECTION", "REVERSAL"]);
+  assert.deepEqual(
+    audit.entries.map((entry) => entry.type),
+    ["CORRECTION", "REVERSAL"],
+  );
   assert.equal(audit.entries[0].actorUid, alice.localId);
   assert.deepEqual(audit.entries[0].before, {
     actualAmountMinor: 1000,

@@ -1,9 +1,4 @@
-import {
-  addCivilDays,
-  assertCivilDate,
-  maxCivilDate,
-  type CivilDate,
-} from "./civil-date.mjs";
+import { addCivilDays, assertCivilDate, maxCivilDate, type CivilDate } from "./civil-date.mjs";
 import {
   calculateDailyBudget,
   type DailyBudgetInput,
@@ -41,10 +36,7 @@ export interface PaymentDelayResult {
   readonly delayedIncomeIsForecastOnly: true;
 }
 
-function makeBudgetInput(
-  input: PaymentDelayInput,
-  targetDate: CivilDate,
-): DailyBudgetInput {
+function makeBudgetInput(input: PaymentDelayInput, targetDate: CivilDate): DailyBudgetInput {
   return {
     currency: input.currency,
     currentBalanceMinor: input.currentBalanceMinor,
@@ -101,8 +93,7 @@ export function calculatePaymentDelay(input: PaymentDelayInput): PaymentDelayRes
   const orderedEventDates = [...eventDates].sort();
   let closingBalance = BigInt(input.currentBalanceMinor);
   const reserve = BigInt(input.reserveMinor);
-  let firstShortfallDate: CivilDate | null =
-    closingBalance < reserve ? input.today : null;
+  let firstShortfallDate: CivilDate | null = closingBalance < reserve ? input.today : null;
 
   for (const eventDate of orderedEventDates) {
     closingBalance -= expensesByDate.get(eventDate) ?? 0n;

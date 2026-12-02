@@ -4,7 +4,7 @@
 
 This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions and documentation are merged into `develop`; Phase 1 technical spikes are in progress and later phases remain pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
-Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Vitest, Testing Library, MSW, Playwright, ESLint, and Prettier. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
+Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
@@ -41,6 +41,7 @@ Phase 0 product decisions and documentation are approved and merged into `develo
 - [x] Prototype Functions v2 + Express, shared Zod contracts, Firebase Auth token verification, and Firestore with the Emulator Suite for P1.
 - [x] Prototype Zod 4 shared schemas and `@asteasolutions/zod-to-openapi` against the Firebase-supported Node 22 runtime; verify frontend/backend package sharing and generated OpenAPI output.
 - [x] Prototype TanStack Router search validation, TanStack Query UID-scoped cache cleanup, React Hook Form + Zod resolver, and selected shadcn/Radix primitives.
+- [x] Verify Tailwind utility-first component styling with shared accessible Button, Checkbox, Input, Label, and Select primitives; keep authored CSS limited to the Tailwind entry/global foundations.
 - [x] Evaluate public-only static prerender safety and benefit; defer custom prerendering because the current prototype has no public SEO content or measurable benefit, and keep private data runtime-only.
 - [x] Test account sign-in, token revocation, CORS/origin handling, and owner isolation with synthetic identities.
 - [x] Use two independent Firebase identities to test owner-only reads/writes for implemented wallet and transaction routes, including cross-account edits and guessed IDs; Firestore direct access is denied.
@@ -86,7 +87,7 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 - [x] Defer public-route prerendering because the current prototype has no SEO requirement or measurable benefit; keep all private routes and financial inputs/results runtime-only.
 - [ ] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
 - [ ] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
-- [ ] Configure ESLint + typescript-eslint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
+- [ ] Configure Biome lint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
 - [ ] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
 - [ ] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
 - [ ] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.

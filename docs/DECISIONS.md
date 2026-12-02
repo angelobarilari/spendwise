@@ -10,7 +10,7 @@ The product owner approved the Phase 0 product and operating defaults below on 2
 - Use an authenticated API backed by Firebase Functions v2 and Firestore; Firestore is authoritative, and the browser does not access it directly.
 - Firebase Authentication identifies account owners. The backend derives the UID from a verified Firebase ID token and authorizes every operation.
 - The online MVP is the priority. Dexie/IndexedDB and offline write replay are deferred and must not become a second source of truth.
-- Use the Video Content Analyst baseline where compatible, enriched by the reviewed Jungle Gaming patterns: React, Vite, strict TypeScript, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Vitest, Testing Library, ESLint, and Prettier.
+- Use the Video Content Analyst baseline where compatible, enriched by the reviewed Jungle Gaming patterns: React, Vite, strict TypeScript, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Biome for linting, Prettier for formatting, and Vitest/Testing Library.
 - English is the source locale and Brazilian Portuguese is the initial translation through Lingui. Locale, currency, and timezone are independent settings.
 - Expected and confirmed financial movements remain distinct. Income and expense confirmations, due reminders, rescheduling, pending cancellation, actual-amount capture, corrections, and voiding erroneous confirmations are in the planned MVP.
 - Cross-account data isolation is mandatory. A UI route, client UID, or record ID is never authorization.

@@ -1,4 +1,9 @@
-import { assertCurrencyCode, assertNonNegativeMinorUnits, toSafeMinorUnits, type CurrencyCode } from "./money.mjs";
+import {
+  assertCurrencyCode,
+  assertNonNegativeMinorUnits,
+  toSafeMinorUnits,
+  type CurrencyCode,
+} from "./money.mjs";
 
 export interface FinancialRunwayInput {
   readonly currency: CurrencyCode;
@@ -21,7 +26,10 @@ export function calculateFinancialRunway(input: FinancialRunwayInput): Financial
 
   if (input.monthlyEssentialExpensesMinor === null || input.monthlyEssentialExpensesMinor === 0) {
     if (input.monthlyEssentialExpensesMinor === 0) {
-      assertNonNegativeMinorUnits(input.monthlyEssentialExpensesMinor, "monthlyEssentialExpensesMinor");
+      assertNonNegativeMinorUnits(
+        input.monthlyEssentialExpensesMinor,
+        "monthlyEssentialExpensesMinor",
+      );
     }
     return {
       currency: input.currency,

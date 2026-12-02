@@ -24,7 +24,7 @@ This is the approved direction for the Spendwise foundation, informed by the Jun
 | Browser cache | TanStack Query in-memory cache; IndexedDB/Dexie only if separately approved later | Remote state is never a second authority; no offline write outbox in P1 |
 | Localization | Lingui + ICU catalogs | English source (`en`) and Brazilian Portuguese (`pt-BR`) |
 | Tests | Vitest, Testing Library, MSW, Firebase Emulator Suite, Playwright | Unit/domain, client HTTP, backend authorization/integration, and browser flows |
-| Quality/audits | ESLint + typescript-eslint, Prettier, EditorConfig, Lighthouse | Formatting/lint/type/test gates and measured public-page performance/accessibility audits |
+| Quality/audits | Biome lint, Prettier, EditorConfig, Lighthouse | Formatting/lint/type/test gates and measured public-page performance/accessibility audits |
 | Hosting | Vercel for the SPA; Firebase Functions and Firestore on Google Cloud | Separate Firebase projects per product and environment; evaluate region, backups, privacy, and cost |
 
 ## API, authentication, and data ownership
@@ -53,7 +53,7 @@ The MVP is online-first and sends reads/writes through the API. TanStack Query m
 
 ## UI component system
 
-Use selected shadcn/ui components backed by Radix UI primitives, customized to Spendwise design tokens. Adopt accessible dialogs, mobile sheets, popovers, selects, and tooltips when needed; do not generate a broad component library speculatively. Use Tailwind CSS 4 with the official Vite plugin and Lucide React consistently. Validate keyboard/focus behavior, labels, contrast, reduced motion, and responsive layouts for each adopted primitive.
+Use Tailwind utility classes in component markup and shared generic controls from `components/ui/`; feature code must not mix native labels/inputs with direct Radix imports. Keep authored CSS to framework imports, global tokens/base styles, and cases utilities cannot reasonably express. Do not style components through semantic CSS selectors such as `.card` or `.page-shell`. Use selected shadcn/ui patterns backed by Radix UI primitives, customized to Spendwise design tokens. Adopt accessible dialogs, mobile sheets, popovers, selects, and tooltips when needed; do not generate a broad component library speculatively. Use Tailwind CSS 4 with the official Vite plugin and Lucide React consistently. Validate keyboard/focus behavior, labels, contrast, reduced motion, and responsive layouts for each adopted primitive.
 
 ## Realtime and public prerender
 

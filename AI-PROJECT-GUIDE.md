@@ -26,7 +26,7 @@ This is the Spendwise implementation entry point. Product scope, financial seman
 - Dexie/IndexedDB is deferred for a possible cache/outbox; it is not authoritative.
 - Vercel hosts the frontend; Firebase hosts the API and Firestore. Use separate Firebase projects per product/environment and review billing, region, backups, and restore.
 - Lingui for English source messages and pt-BR; `Intl` formats localized currency/dates.
-- Vitest, Testing Library, ESLint, Prettier, EditorConfig; Playwright as the roadmap requires.
+- Biome for linting, Prettier for formatting, EditorConfig, Vitest, and Testing Library; Playwright as the roadmap requires.
 - MSW for client HTTP-boundary tests; Firebase Emulator Suite for backend authorization; Lighthouse for measured public-route audits.
 - Store financial amounts as ISO currency-specific integer minor units; distinguish forecast from confirmed actuals and use local civil dates.
 - Organize UI code by feature: routes stay thin, domain-specific components/hooks/API calls remain inside their feature, and only generic accessible controls/layouts are shared. Do not create empty folder templates or extra controller/repository layers without a real responsibility.
