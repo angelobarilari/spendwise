@@ -32,7 +32,7 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 
 ## CI status
 
-This repository currently runs a dependency-free Markdown link check. The application job activates when the root npm lockfile exists and runs `npm ci` plus `npm run check`. Phase 2 must make that command cover formatting, lint, typecheck, unit/API tests, catalog validation, emulator authorization tests, and build; release phases add end-to-end and security checks.
+This repository currently runs a dependency-free Markdown link check. The required application job passes with an explicit “not bootstrapped” result until the root npm lockfile exists, then runs `npm ci` plus `npm run check`; both job contexts are required on protected branches. Phase 2 must make that command cover formatting, lint, typecheck, unit/API tests, catalog validation, emulator authorization tests, and build; release phases add end-to-end and security checks.
 
 ## Instructions for AI contributors
 
