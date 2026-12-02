@@ -78,7 +78,7 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 - [ ] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
 - [ ] Document clean-clone setup, emulator workflow, synthetic test data, and secret handling.
 - [ ] Follow [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md): one branch per roadmap phase, PR into `develop`, then a CI-checked `develop` → `main` promotion; require PRs and CI on both protected branches.
-- [ ] Configure CI for the docs/contract check now and, once the app exists, require lockfile-based install plus formatting, lint, typecheck, unit/API, catalog, emulator authorization, and build checks.
+- [ ] Configure CI with required documentation/contract and application-check jobs; the app job explicitly reports “not bootstrapped” until its lockfile exists, then runs the full lockfile-based check suite.
 
 ### Tests and exit gate
 
