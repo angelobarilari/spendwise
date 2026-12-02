@@ -17,6 +17,7 @@
 - Keep shared Zod transport contracts in `packages/contracts/` and pure, deterministic money/date/projection/recurrence logic in `packages/domain/`; neither package may depend on React or Firebase.
 - Backend feature routes orchestrate use cases; authentication middleware and Firebase Admin setup are cross-cutting. Add repositories or extra controllers only when they clarify a real boundary.
 - Co-locate unit/component tests with their feature/package; keep emulator integration tests in the backend boundary and Playwright flows in `tests/e2e/`.
+- Write active project tests in TypeScript/TSX, including tests run by Node's built-in test runner; keep test TypeScript typechecked before execution. The archived Phase 1 spike may retain its independent test setup.
 - Group code and tests by implemented module; create only folders/layers that have actual work to own.
 - Prefer native APIs when sufficient; new dependencies need demonstrated need.
 - Biome checks JavaScript/TypeScript lint rules; Prettier formats separately; lockfile is required.

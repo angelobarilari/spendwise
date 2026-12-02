@@ -1,0 +1,158 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "A simple way to know what you can spend, plan for your next income, and keep your finances in control."
+msgstr "Uma forma simples de saber quanto pode gastar, planejar sua próxima renda e manter suas finanças sob controle."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Available to spend each day"
+msgstr "Disponível para gastar por dia"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Avoid surprises"
+msgstr "Evite surpresas"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+msgid "Back to home"
+msgstr "Voltar ao início"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+msgid "Calculator setup will be added in the next implementation phase."
+msgstr "A configuração das calculadoras será adicionada na próxima fase de implementação."
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Can I afford it?"
+msgstr "Posso comprar?"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+msgid "Choose a calculator to explore a financial decision using your own assumptions."
+msgstr "Escolha uma calculadora para explorar uma decisão financeira usando suas próprias estimativas."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Create a free account"
+msgstr "Crie uma conta gratuita"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Create account"
+msgstr "Criar conta"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Daily budget"
+msgstr "Orçamento diário"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+msgid "Estimate a daily amount until your next income."
+msgstr "Estime um valor diário até sua próxima renda."
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+msgid "Estimate how long your balance could last."
+msgstr "Estime por quanto tempo seu saldo pode durar."
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+msgid "Explore the effect of a delayed payment."
+msgstr "Explore o efeito de um pagamento atrasado."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Explore tools"
+msgstr "Explorar ferramentas"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Financial clarity, one day at a time"
+msgstr "Mais clareza financeira, um dia de cada vez"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Financial runway"
+msgstr "Autonomia financeira"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Free financial tools"
+msgstr "Ferramentas financeiras gratuitas"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Free tools"
+msgstr "Ferramentas gratuitas"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Get started"
+msgstr "Começar"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "How long can my money last?"
+msgstr "Por quanto tempo meu dinheiro pode durar?"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "How much can I spend until my next income?"
+msgstr "Quanto posso gastar até minha próxima renda?"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "In 14 days"
+msgstr "Em 14 dias"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Make better choices"
+msgstr "Faça escolhas melhores"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Next income"
+msgstr "Próxima renda"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Payment delay"
+msgstr "Atraso no pagamento"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Plan ahead"
+msgstr "Planeje-se"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Plan your money with confidence."
+msgstr "Planeje seu dinheiro com confiança."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Preview"
+msgstr "Prévia"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Quick calculations to help you make smarter financial decisions."
+msgstr "Cálculos rápidos para ajudar você a tomar decisões financeiras melhores."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Ready to feel more in control?"
+msgstr "Pronto para ter mais controle?"
+
+#: src/features/calculators/components/tools-page/ToolsPage.tsx
+msgid "See how a planned purchase changes your budget."
+msgstr "Veja como uma compra planejada altera seu orçamento."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "See the impact of a purchase on your plan."
+msgstr "Veja o impacto de uma compra no seu planejamento."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Spendwise helps you plan. It does not provide financial advice."
+msgstr "O Spendwise ajuda você a se planejar. Ele não oferece aconselhamento financeiro."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Start with the free tools or create an account to save your plan."
+msgstr "Comece pelas ferramentas gratuitas ou crie uma conta para salvar seu planejamento."
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Try the free tools"
+msgstr "Experimente as ferramentas gratuitas"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "What happens if my income is late?"
+msgstr "O que acontece se minha renda atrasar?"
+
+#: src/features/landing/components/landing-page/LandingPage.tsx
+msgid "Your daily budget"
+msgstr "Seu orçamento diário"

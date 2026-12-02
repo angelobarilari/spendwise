@@ -9,11 +9,16 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 LINK_PATTERN = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+IGNORED_DIRECTORIES = {".git", "node_modules", ".build", "dist", "coverage"}
 
 
 def main() -> int:
     errors = []
-    markdown_files = sorted(ROOT.rglob("*.md"))
+    markdown_files = sorted(
+        path
+        for path in ROOT.rglob("*.md")
+        if not any(part in IGNORED_DIRECTORIES for part in path.relative_to(ROOT).parts)
+    )
 
     for markdown_file in markdown_files:
         inside_fence = False

@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 
-cd "$(git rev-parse --show-toplevel)/spikes/phase-01" || exit 1
-npm run quality
+cd "$(git rev-parse --show-toplevel)" || exit 1
+npm run lint && npm run format:check

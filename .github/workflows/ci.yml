@@ -52,9 +52,18 @@ jobs:
       - name: Install dependencies
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         run: npm ci
+      - name: Set up Java
+        if: needs.documentation-and-contracts.outputs.has_app == 'true'
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Playwright browser
+        if: needs.documentation-and-contracts.outputs.has_app == 'true'
+        run: npx playwright install --with-deps chromium
       - name: Run required project checks
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
-        run: npm run check
+        run: npm run check:ci
       - name: Confirm application workspace is not bootstrapped yet
         if: needs.documentation-and-contracts.outputs.has_app != 'true'
         run: echo "Application workspace not bootstrapped; application checks will activate when package-lock.json is added."

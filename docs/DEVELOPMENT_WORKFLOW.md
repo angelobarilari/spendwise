@@ -34,7 +34,13 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 
 ## CI status
 
-CI runs the dependency-free Markdown link check and a Phase 1 job that uses Node 22 and Java 21, installs the separate `packages/domain/` and `spikes/phase-01/` lockfiles with `npm ci`, then runs the spike's full `npm run check`. The separate root application job remains explicitly gated on the root npm lockfile, which is not yet part of the repository. The Phase 1 check includes Biome lint, Prettier format verification, type checks, tests, emulator authorization tests, Lingui compilation, and build. Phase 2 must consolidate these checks into the bootstrapped root workspace; release phases add end-to-end and security checks.
+CI runs the dependency-free Markdown link check plus the consolidated root-workspace gate when `package-lock.json` exists. The root job installs with Node 22, sets up Java 21 and Playwright Chromium, then runs `npm run check:ci`: Biome lint, Prettier verification, generated OpenAPI drift, type checks, unit/component tests, Firebase Emulator tests, builds, and desktop/mobile Playwright tests. The archived Phase 1 spike retains its independent manifests and lockfile as compatibility evidence. CI is authoritative if local Git hooks are unavailable or bypassed.
+
+## Local foundation setup
+
+From a clean clone, use Node.js 22 and Java 21 or later, then run `npm ci` at the repository root. Build shared workspaces with `npm run build`; start the Firebase Auth, Firestore, and Functions emulators with `npm run emulators` and the Vite app separately with `npm run dev`. The only configured Firebase project is the safe `demo-spendwise` emulator ID; never replace it with production credentials for local tests. The frontend Vite server proxies `/api` calls to the Functions emulator.
+
+Synthetic demo data can only be seeded when `FIRESTORE_EMULATOR_HOST` is set and `GCLOUD_PROJECT` starts with `demo-`. Keep credentials in ignored `.env` files; `.env.example` contains placeholders only. Run `npm run check` for routine local verification and `npm run check:ci` for the emulator and browser E2E gates. Generate shared API documentation with `npm run contracts:generate`; `npm run contracts:check` fails when the checked-in OpenAPI artifact drifts.
 
 ## Instructions for AI contributors
 

@@ -1,5 +1,6 @@
 {
   "name": "@spendwise/domain",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "types": "./.build/index.d.mts",
@@ -11,5 +12,9 @@
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "npm run build && tsc --project tsconfig.tests.json && node --test test-build/*.test.js"
   }
 }

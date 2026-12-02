@@ -8,6 +8,8 @@ import {
   deriveDisplayStatus,
   futureOccurrences,
   generateRecurrenceOccurrences,
+  type PendingMovement,
+  type TransactionVersion,
 } from "../.build/index.mjs";
 
 test("monthly recurrence clamps February without drifting the original anchor", () => {
@@ -110,7 +112,7 @@ test("overdue is derived only after the due date and confirmed items never becom
 });
 
 test("confirmation enforces opening snapshot boundary and preserves expected amount", () => {
-  const pending = {
+  const pending: PendingMovement = {
     status: "PENDING",
     direction: "INCOME",
     expectedAmountMinor: 50_000,
@@ -144,7 +146,7 @@ test("confirmation enforces opening snapshot boundary and preserves expected amo
 });
 
 test("version conflicts are explicit and only confirmed movements change cash", () => {
-  const current = { status: "CONFIRMED", version: 4 };
+  const current: TransactionVersion = { status: "CONFIRMED", version: 4 };
   assert.doesNotThrow(() => assertExpectedVersion(current, 4));
   assert.throws(() => assertExpectedVersion(current, 3), /version conflict/);
 

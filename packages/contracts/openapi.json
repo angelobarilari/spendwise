@@ -1,0 +1,494 @@
+{
+  "openapi": "3.0.0",
+  "info": { "title": "Spendwise API", "version": "1.0.0" },
+  "components": {
+    "schemas": {
+      "Wallet": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "openingBalanceMinor": { "type": "integer" },
+          "snapshotLocalDate": { "type": "string" },
+          "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+        },
+        "required": [
+          "id",
+          "name",
+          "currency",
+          "openingBalanceMinor",
+          "snapshotLocalDate",
+          "timeZone",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "CreateTransaction": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "type": { "type": "string", "enum": ["income", "expense"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "dueDate": { "type": "string" },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+        },
+        "required": [
+          "id",
+          "type",
+          "description",
+          "expectedAmountMinor",
+          "currency",
+          "dueDate",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "ConfirmTransaction": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "actualAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "effectiveDate": { "type": "string" },
+          "sameDaySnapshotAcknowledged": { "type": "boolean" },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+        },
+        "required": [
+          "expectedVersion",
+          "actualAmountMinor",
+          "effectiveDate",
+          "sameDaySnapshotAcknowledged",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "AccountExport": {
+        "type": "object",
+        "properties": {
+          "formatVersion": { "type": "number", "enum": [1] },
+          "wallet": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+              "openingBalanceMinor": { "type": "integer" },
+              "snapshotLocalDate": { "type": "string" },
+              "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+            },
+            "required": [
+              "id",
+              "name",
+              "currency",
+              "openingBalanceMinor",
+              "snapshotLocalDate",
+              "timeZone",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "format": "uuid" },
+                "type": { "type": "string", "enum": ["income", "expense"] },
+                "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "expectedAmountMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                "dueDate": { "type": "string" },
+                "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                "confirmedAmountMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "effectiveDate": { "type": "string" },
+                "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+              },
+              "required": [
+                "id",
+                "type",
+                "description",
+                "expectedAmountMinor",
+                "currency",
+                "dueDate",
+                "status",
+                "version"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 400
+          },
+          "exportedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["formatVersion", "wallet", "transactions", "exportedAt"],
+        "additionalProperties": false
+      },
+      "AccountImport": {
+        "type": "object",
+        "properties": {
+          "formatVersion": { "type": "number", "enum": [1] },
+          "wallet": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+              "openingBalanceMinor": { "type": "integer" },
+              "snapshotLocalDate": { "type": "string" },
+              "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+            },
+            "required": [
+              "id",
+              "name",
+              "currency",
+              "openingBalanceMinor",
+              "snapshotLocalDate",
+              "timeZone",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "format": "uuid" },
+                "type": { "type": "string", "enum": ["income", "expense"] },
+                "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "expectedAmountMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                "dueDate": { "type": "string" },
+                "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                "confirmedAmountMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "effectiveDate": { "type": "string" },
+                "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+              },
+              "required": [
+                "id",
+                "type",
+                "description",
+                "expectedAmountMinor",
+                "currency",
+                "dueDate",
+                "status",
+                "version"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 400
+          },
+          "confirmImport": { "type": "boolean", "enum": [true] }
+        },
+        "required": ["formatVersion", "wallet", "transactions", "confirmImport"],
+        "additionalProperties": false
+      },
+      "AccountImportResult": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["imported"] },
+          "importedTransactions": { "type": "integer", "minimum": 0, "maximum": 400 }
+        },
+        "required": ["status", "importedTransactions"],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {},
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  },
+  "paths": {
+    "/api/v1/health": { "get": { "responses": { "200": { "description": "API health status" } } } },
+    "/api/v1/account/export": {
+      "get": {
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Authenticated account export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "formatVersion": { "type": "number", "enum": [1] },
+                    "wallet": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string", "format": "uuid" },
+                        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                        "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                        "openingBalanceMinor": { "type": "integer" },
+                        "snapshotLocalDate": { "type": "string" },
+                        "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                        "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "currency",
+                        "openingBalanceMinor",
+                        "snapshotLocalDate",
+                        "timeZone",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "transactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "format": "uuid" },
+                          "type": { "type": "string", "enum": ["income", "expense"] },
+                          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                          "expectedAmountMinor": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                          "dueDate": { "type": "string" },
+                          "status": {
+                            "type": "string",
+                            "enum": ["PENDING", "CONFIRMED", "CANCELED"]
+                          },
+                          "confirmedAmountMinor": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "effectiveDate": { "type": "string" },
+                          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "description",
+                          "expectedAmountMinor",
+                          "currency",
+                          "dueDate",
+                          "status",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 400
+                    },
+                    "exportedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": ["formatVersion", "wallet", "transactions", "exportedAt"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/v1/account/import": {
+      "post": {
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "formatVersion": { "type": "number", "enum": [1] },
+                  "wallet": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "format": "uuid" },
+                      "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                      "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                      "openingBalanceMinor": { "type": "integer" },
+                      "snapshotLocalDate": { "type": "string" },
+                      "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                      "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "currency",
+                      "openingBalanceMinor",
+                      "snapshotLocalDate",
+                      "timeZone",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "transactions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string", "format": "uuid" },
+                        "type": { "type": "string", "enum": ["income", "expense"] },
+                        "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                        "expectedAmountMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                        "dueDate": { "type": "string" },
+                        "status": {
+                          "type": "string",
+                          "enum": ["PENDING", "CONFIRMED", "CANCELED"]
+                        },
+                        "confirmedAmountMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "effectiveDate": { "type": "string" },
+                        "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "description",
+                        "expectedAmountMinor",
+                        "currency",
+                        "dueDate",
+                        "status",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 400
+                  },
+                  "confirmImport": { "type": "boolean", "enum": [true] }
+                },
+                "required": ["formatVersion", "wallet", "transactions", "confirmImport"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated account data imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["imported"] },
+                    "importedTransactions": { "type": "integer", "minimum": 0, "maximum": 400 }
+                  },
+                  "required": ["status", "importedTransactions"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid import data" },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Account already contains data" }
+        }
+      }
+    },
+    "/api/v1/transactions": {
+      "post": {
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "format": "uuid" },
+                  "type": { "type": "string", "enum": ["income", "expense"] },
+                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "expectedAmountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                  "dueDate": { "type": "string" },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "description",
+                  "expectedAmountMinor",
+                  "currency",
+                  "dueDate",
+                  "idempotencyKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Transaction created" },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}/confirm": {
+      "post": {
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "actualAmountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "effectiveDate": { "type": "string" },
+                  "sameDaySnapshotAcknowledged": { "type": "boolean" },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+                },
+                "required": [
+                  "expectedVersion",
+                  "actualAmountMinor",
+                  "effectiveDate",
+                  "sameDaySnapshotAcknowledged",
+                  "idempotencyKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Transaction confirmed" },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version conflict" }
+        }
+      }
+    }
+  }
+}
