@@ -1,0 +1,49 @@
+# Architecture — Spendwise
+
+## Product and data boundary
+
+Spendwise is an authenticated web app backed by a Firebase Cloud Functions v2 HTTP API and Cloud Firestore. Firebase Authentication identifies the account; the API verifies its ID token and derives the owner UID. Firestore is authoritative. The browser never accesses Firestore directly.
+
+The MVP does not connect to banks, verify balances against institutions, or send financial data to third parties. Public calculator inputs can remain ephemeral; account-owned records require authentication. Projections are estimates from user input, not financial advice or a guarantee.
+
+## Module responsibilities
+
+| Module | Responsibility |
+| --- | --- |
+| `transactions` | Inflows, expenses, categories, recurrence, transaction lifecycle and confirmations |
+| `cash-flow` | Date-ordered income and commitments |
+| `spendwise` | Safe-to-spend and daily-budget calculations |
+| `calendar` | Actual and forecast events, with recurring occurrence identity |
+| `api` | Typed `fetch` client, session/error handling, and request cancellation |
+| `domain` | Pure projection, recurrence, date, and money rules |
+| `backend` | Firebase Functions v2 HTTP entry point, Express routing, TypeBox validation, Firebase Auth token verification, and application services |
+| `persistence` | Firestore Admin SDK, UID-scoped document paths, transactions, and required index definitions |
+| `offline` | Future Dexie cache, sync cursor, pending mutation outbox, and conflict states; not part of the online MVP |
+| `reports` | Derived summaries that do not become a second source of truth |
+| `app` | Startup, navigation, locale selection, and accessible presentation |
+
+Implement modules in roadmap order; the offline sync module is a later phase, not a reason to postpone the authenticated API source of truth.
+
+## Projection data flow
+
+UI command → client-side validation/preview → Firebase ID token → typed API request → Functions runtime validation and token verification → UID ownership check → domain validation/calculation → Firestore read/write or transaction → authoritative response/version → update UI.
+
+The projection service receives an explicit wallet snapshot, reference date, and day-inclusion policy. The client can calculate a preview, but the server repeats critical validation and owns persisted records. Dashboard totals are derived; do not persist a second authoritative-looking balance.
+
+Current proposed formula: safe-to-spend = current balance − committed expenses not yet deducted and due before the next income − reserve. Daily budget = `max(0, safe-to-spend)` divided by eligible days, with rounding that never exceeds the total. Show a negative balance as a deficit rather than truncating it. Finalize payday inclusion, same-day events, irregular income, and forecast display semantics before implementation.
+
+Transaction lifecycle is `PENDING` → `CONFIRMED` or `CANCELED`. `OVERDUE` is derived for a pending item whose due date is earlier than the account's local `asOfDate`; the API computes it while reading and no scheduled job updates every transaction. Pending income participates only in dated forecasts, never in current balance; pending expenses remain commitments. Confirmation atomically stores actual amount/effective date on the same record, then projections use the actual values. Rescheduling and cancellation are pending-only actions; correcting a confirmed transaction is an explicit version-checked operation.
+
+## Offline and recovery flow
+
+Offline cache/outbox is a later phase. If enabled, save proposed mutations with stable IDs in Dexie and label them **Pending sync**, not server-saved. Reconnection replays through the same authenticated API with idempotency keys and explicit conflict responses. Do not enable the Firebase client Firestore SDK's persistence as a shortcut around the API boundary.
+
+The server rejects stale edits with a conflict response rather than silently applying last-write-wins. The UI retains the pending local version, shows the server version, and requires a deliberate resolution. Authentication expiry pauses replay until reauthentication; it must not clear the outbox. A pending action can still be lost if the browser profile is erased before acknowledgement.
+
+## Recurrence and persistence
+
+Each recurring occurrence needs a stable identity to prevent duplicates after refresh or edit. Recurrence creates dated instances rather than silently mutating history; each occurrence is confirmed independently. Store expected and confirmed amounts as integer minor units and due/effective dates as civil dates. Store account data under `/users/{uid}/...`; the API checks the verified UID on every read/write. Use Firestore transactions for confirmation/reschedule/cancel and reviewed indexes for query patterns; derive projections rather than persisting a second authoritative balance. Dexie, if later added, holds a cache, sync cursor, and pending outbox only.
+
+## Privacy and future extension
+
+Every query and sync cursor is scoped to the authenticated account. Do not put balances, amounts, dates, or notes in URLs, logs, telemetry, or service-worker HTTP caches. Authenticated export/import is separate from provider-level database backups. See [API contracts](./API_CONTRACTS.md), [storage](./STORAGE.md), and [security](./SECURITY.md).

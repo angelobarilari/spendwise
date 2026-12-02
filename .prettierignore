@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+coverage/
+reports/
+.data/
+exports/
+tmp/
+playwright-report/
+test-results/
+package-lock.json

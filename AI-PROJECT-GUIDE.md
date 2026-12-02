@@ -1,0 +1,31 @@
+# Spendwise Project Guide
+
+This is the Spendwise implementation entry point. Product scope, financial semantics, risks, and phase gates remain in the detailed documents. Planning only: no app packages, Firebase projects, tests, or services are initialized.
+
+## Source documents
+
+- [Product brief](./PROJECT_BRIEF.md)
+- [Development workflow](./docs/DEVELOPMENT_WORKFLOW.md) — mandatory phase branches, pull requests, and CI gates.
+- [Implementation guide](./docs/IMPLEMENTATION_GUIDE.md)
+- [Stack](./docs/TECH_STACK.md), [architecture](./docs/ARCHITECTURE.md), and [decisions](./docs/DECISIONS.md)
+- [Roadmap](./docs/ROADMAP.md), [security](./docs/SECURITY.md), and [data model](./docs/DATA_MODEL.md)
+- [Frontend](./docs/FRONTEND.md), [persistence/API contract](./docs/API_CONTRACTS.md), and [localization](./docs/LOCALIZATION.md)
+- [Screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md) — retained visual assets and planned transaction confirmation flow.
+- [Quality](./docs/QUALITY.md), [mocking](./docs/MOCKING.md), [performance](./docs/PERFORMANCE.md), and [test scenarios](./docs/TEST_SCENARIOS.md)
+
+## Stack and initial boundaries
+
+- Monorepo layout: `frontend/` and `backend/` at this product's repository root; the other products have separate repositories.
+- React + Vite + strict TypeScript + Tailwind CSS; Firebase Functions v2 + Express routing + Firebase Admin + Firestore Standard.
+- Firebase Authentication identifies account owners; the backend verifies ID tokens and enforces ownership. The browser does not access Firestore directly.
+- Dexie/IndexedDB is deferred for a possible cache/outbox; it is not authoritative.
+- Vercel hosts the frontend; Firebase hosts the API and Firestore. Use separate Firebase projects per product/environment and review billing, region, backups, and restore.
+- Lingui for English source messages and pt-BR; `Intl` formats localized currency/dates.
+- Vitest, Testing Library, ESLint, Prettier, EditorConfig; Playwright as the roadmap requires.
+- Store financial amounts as ISO currency-specific integer minor units; distinguish forecast from confirmed actuals and use local civil dates.
+
+Install dependencies only at bootstrap and pin versions compatible with Firebase's supported Node runtime. Require Firebase account authentication for saved financial records. Add offline replay only after idempotency, conflict, and account-isolation behavior has been designed and tested. Do not treat user-entered projections as verified account balances.
+
+## Required instructions for AI contributors
+
+Follow [the development workflow](./docs/DEVELOPMENT_WORKFLOW.md) for every roadmap phase: branch from `develop`, isolate one phase per branch, keep frontend/backend/API contracts/docs/tests consistent, run and report the applicable checks, then open a PR to `develop`. Never work directly on `main` or `develop`, bypass CI, or claim unrun checks passed. For private-data changes, prove cross-account API authorization with separate Firebase identities; UI hiding is not authorization.
