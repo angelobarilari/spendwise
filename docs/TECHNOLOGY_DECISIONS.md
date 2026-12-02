@@ -2,7 +2,7 @@
 
 ## Status and comparison basis
 
-These choices come from comparing the actual dependency manifest, implementation patterns, architecture, and quality docs in Jungle Gaming with Spendwise's product and security needs. Jungle Gaming is a useful reference, not a requirement to copy every dependency. Adopted items below are planned for the Spendwise foundation; the Phase 1 spikes must prove compatibility before dependency versions are pinned at Phase 2 bootstrap.
+These choices come from comparing the actual dependency manifest, implementation patterns, architecture, and quality docs in Jungle Gaming with Spendwise's product and security needs. Jungle Gaming is a useful reference, not a requirement to copy every dependency. Phase 1 spikes now provide evidence for date, money, API, and UI decisions. The final application versions and single root lockfile are consolidated during Phase 2 bootstrap.
 
 Jungle Gaming demonstrates TanStack Router with URL search validation, TanStack Query for remote state, Zod schemas, React Hook Form, Axios, Socket.IO/MSW integration, shadcn/ui with Tailwind CSS 4, Vitest, Playwright, and Lighthouse. Spendwise already planned Vitest, Testing Library, MSW, Playwright, Firebase Emulator Suite, ESLint, Prettier, and Lighthouse; keep those tools and adapt their test boundaries to the authenticated API.
 
@@ -15,7 +15,9 @@ The inspected source also uses feature folders (`features/auth`, `catalog`, `car
 | TanStack Router | Use for the SPA route tree, typed route parameters, validated search state, and lazy route loading where useful. | URL state may contain only non-sensitive filters, sorting, and page numbers. Never put balances, transaction amounts/dates, notes, category/merchant details, account/transaction IDs, or tokens in URLs. Route guards are UX, not authorization. |
 | TanStack Query | Use for remote API state, caching, mutation lifecycle, cancellation, invalidation, and refetch after reconnect/foreground. | Firestore/API remains authoritative. Include verified UID and query inputs in private cache keys; clear/cancel private queries on logout/account switch. Do not retry mutations automatically; use server idempotency keys. |
 | Zod 4 shared contracts | Replace TypeBox as the single runtime schema library for frontend/backend request and response contracts, form validation, and inferred TypeScript types. Put shared schemas in `packages/contracts/`. | Validate at both API boundaries; client validation never authorizes or replaces server validation. Do not keep duplicate TypeBox schemas. Prove Firebase Functions/Node compatibility in Phase 1. |
-| OpenAPI | Generate and check in the REST OpenAPI document from the shared schemas using a maintained Zod-compatible generator. | Select and verify the generator against the chosen Zod major version in Phase 1. CI must detect generated-contract drift; document errors, auth, idempotency, and version requirements. |
+| `@js-temporal/polyfill` 0.5.1 | Use Temporal for civil-date validation/arithmetic, account-timezone date derivation, and calendar recurrence. | Use `PlainDate`/`PlainYearMonth` rather than hand-written Gregorian/month-length calculations or millisecond arithmetic. Temporal supplies calendar primitives, not Spendwise's recurrence policy; preserve acceptance tests for anchors, clamping, timezone boundaries, and future-only edits. |
+| Native `Intl` for currency/date display | Use `Intl.NumberFormat` and `Intl.DateTimeFormat`; format integer minor units through an exact decimal string and derive currency fraction digits from `Intl` metadata. | Do not convert money to floating point for display or persist localized strings. The four approved currencies require no FX or complex money arithmetic, so Dinero.js is not justified yet. Reassess if currencies, conversion, allocation, or rounding requirements expand. |
+| OpenAPI | Generate the REST contract from shared schemas with `@asteasolutions/zod-to-openapi`, validated in the Firebase spike. | Check in the generated artifact and add CI drift detection during Phase 2; document errors, auth, idempotency, and version requirements. |
 | React Hook Form + Zod resolver | Use for substantial forms: onboarding/opening balance, Add/Edit transaction, recurrence, account settings, import preview, and deletion confirmation where form state is needed. | Keep calculations in pure domain modules. Use local component state for trivial controls; do not duplicate API/domain state in a form library. |
 | shadcn/ui with Radix UI primitives | Use selected accessible primitives for dialogs, mobile sheets, popovers, selects, tabs, and tooltips, customized to Spendwise design tokens. | Treat shadcn as copied/adapted components, not a fixed visual system. Review focus management, keyboard support, labels, contrast, and mobile behavior. Avoid pulling components that the product does not use. |
 | Tailwind CSS 4 + Vite plugin | Standardize the UI on Tailwind CSS 4 with its official Vite plugin, subject to Node/Vite compatibility at bootstrap. | Keep design tokens and global styles centralized. Avoid mixing a second styling framework. |
@@ -35,7 +37,8 @@ The inspected source also uses feature folders (`features/auth`, `catalog`, `car
 | Socket.IO/MSW binding | Do not add the Jungle Gaming event-mocking bridge. | There is no P1 socket transport to simulate. Model REST and failure scenarios with MSW and verify real authorization/data behavior with Firebase emulators. |
 | Global client store such as Zustand | Do not add one by default. | TanStack Query owns remote state; React/component state is sufficient for local dialogs and drafts. Add another store only for demonstrated cross-route client state not already handled by Router or Query. |
 | Sharp responsive-image pipeline | Defer. | P1 is a finance dashboard with no image-heavy catalog. Add image processing only if selected assets or user-uploaded media create a measured need. |
-| Custom SSR/prerender system | Run a Phase 1 feasibility spike for static public routes only; do not copy Jungle Gaming's custom pipeline by default. | Landing/help pages and public calculators may benefit from SEO, but authenticated routes and financial inputs/results must never be prerendered into public HTML or shared caches. Adopt only if the simpler Vite deployment cannot meet the public-page requirements safely. |
+| Custom SSR/prerender system | Do not add it in Phase 1; keep the static Vite application shell and render product views at runtime. | The prototype has no public SEO content or measurable prerender benefit. Reassess only if public landing/help/calculator pages need SEO or a measured performance gain; authenticated routes and financial inputs/results must never enter static/shared HTML caches. |
+| Dinero.js | Do not add to the current domain package. | Spendwise stores safe integer minor units, has four supported currencies, no FX, and simple deterministic arithmetic. `Intl` already supplies formatting and currency precision. Revisit only when richer currency operations justify a money abstraction. |
 
 ## Shared contracts and frontend conventions
 
@@ -50,12 +53,23 @@ The inspected source also uses feature folders (`features/auth`, `catalog`, `car
 
 ## Phase 1 compatibility spikes
 
-- [ ] Prove Zod 4 schemas can be shared by Vite and the Firebase Functions runtime without pulling browser-only code into the backend.
-- [ ] Generate OpenAPI from a representative Zod contract and validate request/response drift detection in CI.
-- [ ] Prototype TanStack Router search validation and TanStack Query UID-scoped cache cleanup with account switching and expired sessions.
-- [ ] Prototype React Hook Form + Zod resolver on transaction amount/date validation, preserving server errors and drafts.
-- [ ] Verify selected shadcn/Radix components meet Spendwise keyboard, focus, mobile-sheet, and design-token requirements.
-- [ ] Verify Tailwind CSS 4, Vite, TypeScript, and the Firebase-supported Node runtime work together at the pinned versions.
-- [ ] Evaluate static prerender for public-only routes; prove no private financial data, authentication state, or user input enters generated HTML/cache. Skip if it adds complexity without measurable SEO/performance value.
+- [x] Compare Temporal, native `Intl`, and Dinero.js for civil dates, recurrence, currency precision, and exact display; use Temporal plus `Intl` without adding a money library.
+- [x] Replace manual civil-date/month-length calculations in the domain spike with Temporal and verify recurrence anchors, leap years, saved-timezone boundaries, and exact minor-unit formatting.
+- [x] Prove Zod 4 schemas can be shared by Vite and the Firebase Functions runtime without pulling browser-only code into the backend.
+- [x] Generate OpenAPI from a representative Zod contract and verify its output in the Firebase integration spike.
+- [x] Prototype TanStack Router search validation, UID-scoped query-cache cleanup, and protection from late responses; emulator tests also verify revoked tokens.
+- [ ] Add browser-level login/logout and account-switch integration once the authenticated application flow exists.
+- [x] Prototype React Hook Form + Zod resolver on transaction create/edit and confirmation validation; conflicts preserve field drafts.
+- [x] Verify keyboard dismissal and focus return for the selected Radix dialog.
+- [ ] Validate mobile-sheet behavior and design-token integration during Phase 2 UI implementation.
+- [x] Verify Tailwind CSS 4, Vite, TypeScript, and the Firebase-supported Node 22 runtime work together in the Phase 1 spike.
+- [x] Evaluate static prerender safety and benefit; reject custom prerendering for Phase 1 because no public SEO content or measurable benefit currently justifies it.
 
-Do not install packages during documentation or Phase 0 work. Pin actual versions and update the lockfile only during the approved Phase 2 bootstrap after these spikes.
+Phase 1 dependencies are installed only in isolated spike packages. The domain package has its own temporary lockfile so it can resolve Temporal while the repository workspace root is deferred. Do not install dependencies during documentation or Phase 0 work; consolidate and pin the production workspace dependencies in one root lockfile during Phase 2.
+
+## Phase 1 dependency evidence
+
+- The reproducible local setup uses Node 22 and Java 21 for the Emulator Suite. Run `npm ci` from `packages/domain/`, then from `spikes/phase-01/`; run `npm run check` from the spike root.
+- The complete Phase 1 check passes: 17 domain tests, 3 contract tests, 1 Firebase Emulator integration test, 11 frontend tests, TypeScript checks, Lingui compilation, and production build. Vite reports a 661.03 kB JavaScript chunk (204.08 kB gzip) and warns above 500 kB; split or reduce the bundle during Phase 2 if it remains.
+- `npm audit --omit=dev` reports zero vulnerabilities. The complete isolated spike graph reports 14 moderate and 1 high advisory, all through emulator-only `firebase-tools@15.37.0` transitive dependencies, including `tar`. `npm audit fix` cannot resolve them without `--force`; the suggested fix downgrades the CLI to 13.11.2, so that downgrade was not applied. Keep the CLI development-only, rerun the audit after dependency updates, and resolve or explicitly accept the remaining advisories before release.
+- Lingui's `pseudolocale@3.1.0` declares Node `>=24`, while the Functions spike uses Node 22. Lingui extraction/build and frontend tests passed on Node 22, but resolve this engine warning during Phase 2 dependency pinning.
