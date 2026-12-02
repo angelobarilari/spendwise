@@ -26,6 +26,8 @@ All wallet and transaction routes require a verified Firebase account; the publi
 
 Never accept a client-computed balance as authoritative.
 
+The overview uses the selected target income/date and account timezone. It includes overdue unpaid expenses in commitments, excludes expected income from current cash, and labels expected forecast events separately. If the target date leaves zero eligible days, return an explicit no-eligible-days state rather than dividing by zero. Exact response fields are finalized after Phase 0 sign-off.
+
 ## Offline synchronization contract
 
 The offline phase uses the same API and data validation, not a separate database protocol.
@@ -57,9 +59,9 @@ Idempotency-Key: 6c2d...
 }
 ```
 
-For a transaction already received/paid, create it as `CONFIRMED` and include `confirmedAmountMinor` and `effectiveDate`; the server sets `confirmedAt`. A confirmation request defaults the actual amount to `expectedAmountMinor` in the UI but sends the explicitly confirmed value. The response includes persisted `status`, derived `displayStatus` (`OVERDUE` where applicable), authoritative amounts, `version`, and server timestamps. Expected and confirmed amounts remain distinct when they differ.
+For a transaction already received/paid after the wallet's tracking baseline, create it as `CONFIRMED` and include `confirmedAmountMinor` and `effectiveDate`; the server sets `confirmedAt`. Pre-baseline cash movements are represented by the opening balance and must not be counted again. A confirmation request defaults the actual amount to `expectedAmountMinor` in the UI but sends the explicitly confirmed value. The response includes persisted `status`, derived `displayStatus` (`OVERDUE` where applicable), authoritative amounts, `version`, and server timestamps. Expected and confirmed amounts remain distinct when they differ.
 
-Confirmation is a single atomic transition of the existing transaction. A repeated idempotency key returns the original result; stale versions conflict; canceled items cannot be confirmed and confirmed items cannot be canceled. `PATCH` cannot bypass the confirm/reschedule/cancel/correction commands by directly changing lifecycle state. Reschedule/cancel only apply to pending records. Due and overdue are evaluated using the server's current date in the user's account timezone. Exact pagination, retention, correction audit, partial-payment, auth, and sync-batch semantics are finalized before implementation.
+Confirmation is a single atomic transition of the existing transaction. A repeated idempotency key returns the original result; stale versions conflict; canceled items cannot be confirmed and confirmed items cannot be canceled. `PATCH` cannot bypass the confirm/reschedule/cancel/correction commands by directly changing lifecycle state. Reschedule/cancel only apply to pending records. Due and overdue are evaluated using the server's current date in the user's account timezone. The Phase 0 recommendation excludes partial settlements and requires an append-only audit record for confirmed-record corrections; both need owner approval before implementation.
 
 ## Validation and tests
 

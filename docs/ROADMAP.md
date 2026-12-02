@@ -8,33 +8,33 @@ Reuse the Video Content Analyst baseline where compatible: strict TypeScript/ESM
 
 ## Phase 0 — Define financial, account, and sync rules
 
+This is the engineering roadmap's Phase 0; it is separate from the product brief's “P0” public-calculator release. Phase 0 documentation and recommended defaults are drafted in [DECISIONS.md](./DECISIONS.md) and [FINANCIAL_RULES.md](./FINANCIAL_RULES.md). Owner approval is still pending, so the phase exit gate is not yet met.
+
 **Objective:** agree on transaction lifecycle, financial semantics, account access, and recovery before implementation.
 **Dependencies:** none.
 
-### Deliverables
+### Draft deliverables
 
-- [ ] Define source/current balance and when it is updated; specify how actual/paid expenses affect it.
-- [ ] Define the next-income selection policy with multiple, late, irregular, or unconfirmed income.
-- [ ] Approve the transaction state machine: persisted `PENDING`, `CONFIRMED`, `CANCELED`; `OVERDUE` is derived from pending state, due date, and account-local date.
-- [ ] Define expected versus confirmed amounts, effective date, and what the user sees when the actual receipt/payment differs from the plan.
-- [ ] Define confirmation actions for income and expenses: confirm, not yet, reschedule, and cancel pending movement; define correction behavior for confirmed records.
-- [ ] Decide partial-payment handling before representing any partial payment as a fully confirmed transaction.
-- [ ] Define when due reminders appear and how a dismissed/not-yet reminder remains discoverable; P1 uses in-app reminders, not push/email.
-- [ ] Decide whether today and payday count as spending days; specify zero-day and negative-balance outcomes.
-- [ ] Define reserve behavior, expected-income display, and which expenses are “committed but not yet deducted.”
-- [ ] Define recurrence semantics for weekly, biweekly, twice-monthly, monthly, and one-off transactions.
-- [ ] Define how editing/canceling a recurrence affects future versus past occurrences.
-- [ ] Define deterministic currency-minor-unit rounding for daily budgets and projections.
-- [ ] Select Firebase Authentication providers, account recovery, token revocation, account deletion, and data-retention design for P1.
-- [ ] Threat-model cross-account data exposure, ID substitution, session theft/expiry, stale browser state, unsafe logs, and abusive requests; document that every saved record belongs to exactly one verified account.
-- [ ] Define server record ownership, stable IDs, idempotency, entity versions, and conflict resolution before offline writes.
-- [ ] Choose how the UI labels server-confirmed, stale, pending-sync, rejected, and conflicted data.
-- [ ] Review Firebase Functions/Firestore region compatibility, privacy/data-transfer obligations, backup/restore, service availability, billing, and total cost.
-- [ ] Write hand-calculated examples for positive, zero, deficit, and edge-date cases.
+- [x] Record balance, confirmation lifecycle, overdue derivation, next-income horizon, payday/day-count, reserve, deficit, and rounding proposals in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md).
+- [x] Define proposed income/expense confirmation, “Not yet,” reschedule, cancel, correction, and partial-payment scope.
+- [x] Document recurrence anchors, month-end/leap-year handling, per-occurrence identity, and future-only series edits.
+- [x] Record the proposed online-only P1 boundary, account-owned data rules, version/idempotency behavior, and distinction between financial `PENDING` and queued offline writes.
+- [x] Record proposed authentication, recovery, deletion/retention, region, backup, and billing decisions plus the unresolved owner approval items in [DECISIONS.md](./DECISIONS.md).
+- [x] Add hand-calculated positive, deficit, zero-day, delayed-income, actual-amount, and month-end examples.
+- [x] Carry security requirements for account isolation, stale browser data, contracts, safe errors, and raw-API tests into the project security docs and later roadmap gates.
+
+### Remaining owner approval gates
+
+- [ ] Approve the opening-balance snapshot and same-day/historical-entry boundary before locking the balance model.
+- [ ] Approve horizon selection, day counting, reserve/deficit display, and the worked examples.
+- [ ] Approve the partial-payment and confirmed-record correction/audit policies.
+- [ ] Approve recurrence semantics.
+- [ ] Approve authentication/recovery/deletion/retention policies.
+- [ ] Approve the region candidate, billing guardrails, and backup/restore expectations before provisioning cloud resources.
 
 ### Verification and exit gate
 
-Product owner approves the examples and language explaining estimates. Unresolved auth, recovery, or conflict decisions block exposing personal financial records.
+Phase 0 documentation is complete, but the phase remains pending until the owner reviews the proposal checklist in [DECISIONS.md](./DECISIONS.md) and approves the examples and user-facing language. Unresolved balance-boundary, auth, recovery, deletion, or conflict decisions block application bootstrap and any exposure of personal financial records.
 
 ## Phase 1 — Run focused technical spikes
 

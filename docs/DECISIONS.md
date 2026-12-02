@@ -1,37 +1,56 @@
 # Decisions and Open Questions — Spendwise
 
-## Recommended baseline
+## Status
 
-- One wallet and an authenticated API-backed MVP; Firebase Functions v2 + Firestore is the source of truth for saved financial records.
-- Firebase Authentication supplies identity; the backend derives ownership from verified ID tokens and direct browser Firestore access is denied.
-- Dexie/IndexedDB is deferred; if added, it is a synchronized cache/outbox, not the authoritative store.
-- Currency is selectable in P1: initially BRL, USD, EUR, and GBP with currency-specific minor-unit precision; no currency conversion. English source messages and pt-BR translation.
-- Persist transaction states as `PENDING`, `CONFIRMED`, and `CANCELED`. Derive the display state `OVERDUE` at read time when a pending due date is before the user's local date; do not run a daily update job.
-- Both income and expense confirmations use the same lifecycle. `Not yet` leaves a transaction pending; reschedule changes its due date; cancel applies only to pending items. Confirmation captures the actual amount/date and recalculates the plan.
-- Expected income may appear in a date-based forecast but never increases current balance or available cash until confirmed. Confirmation updates the original record, not a second transaction.
-- On app entry, surface due items through a dismissible in-app confirmation dialog (at most once per transaction per session) and a persistent “Needs confirmation” area. Push/email reminders are not part of P1.
-- No bank aggregation or analytics of amounts in the first cut.
-- Safe-to-spend rules are proposals; confirm semantics before implementation.
-- Stack details are in [TECH_STACK.md](./TECH_STACK.md); exact versions await bootstrap.
-- Vercel frontend + Firebase Functions/Firestore is the selected hosting direction, subject to security, privacy, backup, region, billing, and cost review.
+Phase 0 is being documented as a set of implementation-ready proposals. Product and platform direction already agreed in prior planning is separated below from financial, privacy, and operations details that still need the owner's sign-off. A proposal is not an approved product rule.
 
-## Decisions required before finalizing calculations and API
+## Previously agreed product and platform direction
 
-1. Select Firebase Authentication providers, account recovery, token revocation, and account deletion behavior.
-2. How is the target payment selected when several expected or irregular incomes exist?
-3. Does today count as a spending day? Is payday excluded?
-4. Is the reserve fixed or goal-based; how should the daily budget appear when commitments make the balance negative?
-5. What audit information is required when correcting a previously confirmed movement?
-6. How should partial payments be represented? They are out of scope until this decision is made.
-7. Does biweekly recurrence mean fixed days, a 14-day interval, or two dates per month?
-8. How can a series be edited/canceled without rewriting past occurrences?
-9. Decide whether offline mutation support is justified after the online MVP; if so, define order, conflict resolution, and pending-write labels.
-10. Select the Firebase region and verify privacy obligations, backups, restore, billing, and per-product cost controls.
+- Spendwise is a separate monorepo with `frontend/`, `backend/`, and documentation.
+- Use an authenticated API backed by Firebase Functions v2 and Firestore; Firestore is authoritative, and the browser does not access it directly.
+- Firebase Authentication identifies account owners. The backend derives the UID from a verified Firebase ID token and authorizes every operation.
+- The online MVP is the priority. Dexie/IndexedDB and offline write replay are deferred and must not become a second source of truth.
+- Use the Video Content Analyst baseline where compatible: React, Vite, strict TypeScript, Tailwind, TypeBox, native `fetch`, Lingui, Vitest, Testing Library, ESLint, and Prettier.
+- English is the source locale and Brazilian Portuguese is the initial translation through Lingui. Locale, currency, and timezone are independent settings.
+- Expected and confirmed financial movements must remain distinct. Income and expense confirmations, due reminders, rescheduling, cancellation of pending items, and actual-amount capture are in the planned MVP.
+- Cross-account data isolation is mandatory. A UI route, client UID, or record ID is never authorization.
+- Vercel for the frontend and Firebase for the API, authentication, and database are the planned hosting direction, not a deployment approval.
 
-## Excluded from MVP
+## Phase 0 proposals — owner sign-off pending
 
-Offline mutation queue, open banking, automatic bank imports, multiple wallets, credit/loans, personalized recommendations, and push/email notifications. P0 calculators need no account/API; Firebase-backed persistent records arrive in P1. In-app due confirmations are part of P1; offline sync is a later gated phase. Each excluded feature requires separate security research, authorization, legal requirements, and budget; never assume an integration is available.
+The detailed rules and worked examples are in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md).
 
-## Localization decision
+| Area | Recommended P1 default | Approval status |
+| --- | --- | --- |
+| Starting/current balance | Treat the onboarding amount as a timestamped opening snapshot; only movements after tracking begins change it. Do not backfill historical cash movements in the first release. | Pending |
+| Planning horizon | Default to the earliest future pending income; let the user choose another future target date. Overdue expected income is not treated as received or as a future payday. | Pending |
+| Day counting | Count today, exclude the target payday, and conservatively include unpaid bills due on the target date. If no eligible days remain, show no daily budget and ask for a future horizon. | Pending |
+| Reserve and deficit | One earmarked reserve per wallet; subtract it once. Show a negative free balance as a separate deficit and never hide it behind a zero daily budget. | Pending |
+| Partial receipt/payment | No partial-settlement workflow in P1. Confirm the amount actually received/paid; if the remainder is still expected, the user creates a separate pending transaction. | Pending |
+| Corrections | Correct confirmed movements through an explicit, version-checked action with an append-only before/after audit record. Never silently edit or cancel confirmed history. | Pending |
+| Recurrence | Weekly = every 7 civil days; biweekly = every 14; twice-monthly = two selected dates from 1–28; monthly = the original anchor day clamped to the month's last day. Series edits affect future pending occurrences only. | Pending |
+| Authentication | Google and email/password for P1; require email verification for password accounts, support password recovery, revoke refresh tokens on account deletion/compromise, and never permit anonymous access to saved financial records. | Pending |
+| Deletion/retention | Offer account deletion and delete the user's account-owned records server-side. Set the deletion deadline and backup-retention period only after privacy/legal and backup review. | Pending |
+| Conflict handling | Use idempotency keys and entity versions. A repeated key with the same payload returns the original result; a different payload or stale version is an explicit conflict, never last-write-wins. | Pending |
+| Offline state | P1 writes require API connectivity. `PENDING` is a planned financial movement, not an unsynchronized local write. Queue/cache states belong only to a separately approved offline phase. | Pending |
+| Region and cost | Use `southamerica-east1` (São Paulo) as the initial candidate. Confirm Firestore location, Functions compatibility, transfer obligations, backups, and a spending limit before provisioning; budget alerts are not hard caps. | Pending |
+
+## Owner approval checklist to close Phase 0
+
+- [ ] Approve the opening-balance snapshot and historical-entry boundary, including the treatment of same-day movements already reflected in the snapshot.
+- [ ] Approve target-income selection, day counting, payday-due bills, no-eligible-day display, reserve, and deficit behavior.
+- [ ] Approve partial-payment scope and the audit behavior for corrections to confirmed transactions.
+- [ ] Approve recurrence anchors, month-end clamping, twice-monthly dates, and series-edit rules.
+- [ ] Approve authentication providers, recovery, token revocation, account deletion, and data-retention policy.
+- [ ] Approve the Firebase region candidate, budget controls, and backup/restore expectations before creating cloud resources.
+- [ ] Review the worked examples and user-facing language in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md).
+
+These are recommended defaults so technical spikes can be scoped; do not treat them as accepted until approved. Unresolved account lifecycle, data-boundary, or calculation choices block exposing real personal financial data.
+
+## Deferred or excluded from P1
+
+Offline mutation queues, open banking, automatic bank imports, multiple wallets, multiple currencies per account, credit/loans, payment processing, personalized recommendations, and push/email notifications are out of scope. Basic authenticated account export/import and in-app due confirmations remain planned. Each deferred feature needs a separate product, security, and cost review.
+
+## Localization
 
 Author product UI and source messages in English (`en`) and ship Brazilian Portuguese (`pt-BR`) as a selectable translation. Use Lingui for extraction/catalogs/React/Vite integration; use `Intl` for currency, number, and date formatting. Detect `pt-BR` from browser preferences when no choice is saved, fall back to English, and persist the locale preference locally only. Pin compatible Lingui versions at bootstrap. Details and QA are in [LOCALIZATION.md](./LOCALIZATION.md).

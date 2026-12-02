@@ -14,11 +14,11 @@ Use React Router for the planned SPA. Wallet and transaction routes require an a
 
 ## State and UI behavior
 
-Keep forms/dialogs in component state, domain calculations in pure modules, and saved records behind one typed `fetch` API adapter. Derive dashboard/chart data from server records; distinguish forecast and actual in every total. Represent loading, empty, API error, stale-cache, pending-sync, conflict, invalid input, negative safe-to-spend, and success states explicitly. Clearly distinguish server-confirmed changes from local queued changes.
+Keep forms/dialogs in component state, domain calculations in pure modules, and saved records behind one typed `fetch` API adapter. Derive dashboard/chart data from server records; distinguish forecast and actual in every total. For the online MVP, represent loading, empty, API error, saving/saved, conflict, invalid input, negative safe-to-spend, and success states explicitly. Stale-cache and pending-sync states are deferred unless offline support is separately approved; `PENDING` means a planned financial movement, not an unsynchronized write.
 
 ### Add and edit transaction
 
-The central add action opens an **Add transaction** modal with Income/Expense selection, amount, category, date, optional description, and recurrence controls. Let the user choose whether it is planned (`PENDING`) or already received/paid (`CONFIRMED`); confirmed creation records an effective date and actual amount. Use a modal on desktop and a mobile sheet/full-screen dialog on narrow screens. The Edit transaction dialog is prefilled and adapts fields/actions to the persisted state. Editing a pending item changes its expected plan; changing confirmed financial data uses an explicit correction confirmation.
+The central add action opens an **Add transaction** modal with Income/Expense selection, amount, category, date, optional description, and recurrence controls. Let the user choose whether it is planned (`PENDING`) or already received/paid (`CONFIRMED`); confirmed creation records an effective date and actual amount. Do not backfill pre-baseline cash movements into the opening balance. Use a modal on desktop and a mobile sheet/full-screen dialog on narrow screens. The Edit transaction dialog is prefilled and adapts fields/actions to the persisted state. Editing a pending item changes its expected plan; changing confirmed financial data uses an explicit correction confirmation.
 
 ### Due-date confirmation
 
@@ -26,7 +26,7 @@ On or after the due date, pending items appear in a visible Dashboard/Transactio
 
 `OVERDUE` is a derived display state, not a persisted status. Render pending items due today as due today; render pending items with an earlier due date as overdue, using the user's local civil date. This is evaluated when data is read/refreshed, without a daily backend job. In-app reminders are in P1; push/email notifications are not required.
 
-The locale selector changes messages and formatting, not stored values. Show assumptions for the next-income date and day count next to the daily budget. Avoid charts that obscure uncertainty or suggest that forecasts are guaranteed.
+The locale selector changes messages and formatting, not stored values. Show assumptions for the target date and day count next to the daily budget. When no eligible days remain, explain that a future horizon is needed instead of showing a misleading per-day amount. Avoid charts that obscure uncertainty or suggest that forecasts are guaranteed.
 
 ## Accessibility and responsive layout
 
