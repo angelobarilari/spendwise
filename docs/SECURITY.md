@@ -10,7 +10,7 @@ Require Firebase Authentication and per-account authorization before returning o
 
 - Require HTTPS and verify Firebase ID tokens with the Admin SDK; derive UID only from verified claims and define revocation/recovery behavior.
 - Configure restrictive CORS for approved Vercel and local development origins. Use bearer tokens rather than cross-site session cookies; protect against XSS and never log tokens.
-- Validate all request bodies, path IDs, pagination, dates, recurrences, amounts, and file imports with TypeBox plus domain validation.
+- Validate all request bodies, path IDs, pagination, dates, recurrences, amounts, and file imports with shared Zod schemas plus server-side domain validation.
 - Scope every read, update, delete, export, and future sync cursor to the authenticated UID; test ID substitution across accounts.
 - Firebase Admin bypasses Firestore Security Rules: perform authorization in every handler, deny direct client Firestore reads/writes in rules, and use least-privilege service identities, rate limits, and bounded request/import sizes.
 - Idempotency keys prevent duplicate queued writes; entity versions prevent silent stale overwrites.
@@ -20,7 +20,7 @@ Require Firebase Authentication and per-account authorization before returning o
 
 - Every saved transaction, wallet, export, import, and future sync cursor belongs to the UID from the verified Firebase ID token. A client-supplied UID, record ID, or hidden UI route is never proof of ownership.
 - Authorize every handler before returning a record. Inaccessible IDs must not reveal whether another account owns the resource. Do not add a public profile-discovery endpoint.
-- Keep TypeBox request and response schemas, OpenAPI documentation, and the typed frontend adapter aligned. Use the documented error envelope/status mapping; reject invalid responses and never turn failures into success-shaped empty data.
+- Keep shared Zod request/response schemas, generated OpenAPI documentation, and the typed frontend adapter aligned. Parse server responses before using them. Use the documented error envelope/status mapping; reject invalid responses and never turn failures into success-shaped empty data.
 - Make create/confirm/reschedule/cancel/import operations idempotent where retryable. Reusing an idempotency key with a different payload must conflict; stale entity versions must return a visible conflict rather than silently overwriting.
 - Require the same idempotency/version guarantees for confirmed-record corrections and compensating reversals. Preserve the original transaction and append auditable correction/reversal records.
 - Confirmed effective dates before the opening snapshot's local date are invalid; same-day confirmations require explicit acknowledgement that the movement occurred after, and is not included in, the snapshot. Record that acknowledgement.

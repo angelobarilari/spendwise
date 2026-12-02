@@ -10,11 +10,15 @@
 - `/reports`: category summary.
 - `/account`: sign-in/session state, export/import, and account deletion.
 
-Use React Router for the planned SPA. Wallet and transaction routes require an authenticated account. Keep the public calculator independent where possible; never treat route guards as API authorization.
+Use TanStack Router for the SPA, including typed route params and validated, non-sensitive search state. Wallet and transaction routes require an authenticated account. Keep the public calculator independent where possible; never treat route guards as API authorization. Keep balances, transaction amounts/dates, notes, category/merchant details, and private IDs out of URLs.
+
+## Module organization
+
+Follow [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): `app/` owns router/providers/session startup, `routes/` stays thin and composes screens, and `features/` owns domain-specific components, client API operations, and Query hooks. Keep generic accessible primitives in `components/ui/`, shared shells in `components/layout/`, and transport/query infrastructure in `lib/`. Feature components receive typed data/actions and render presentation; use focused controllers to coordinate genuinely complex flows, not as a mandatory layer for every page. Co-locate focused component tests with their feature and avoid empty or speculative folders.
 
 ## State and UI behavior
 
-Keep forms/dialogs in component state, domain calculations in pure modules, and saved records behind one typed `fetch` API adapter. Derive dashboard/chart data from server records; distinguish forecast and actual in every total. For the online MVP, represent loading, empty, API error, saving/saved, conflict, invalid input, negative safe-to-spend, and success states explicitly. Stale-cache and pending-sync states are deferred unless offline support is separately approved; `PENDING` means a planned financial movement, not an unsynchronized write.
+Use TanStack Query for remote API state and one typed native `fetch` adapter for transport. Use React Hook Form with the Zod resolver for substantial transaction/account forms; keep calculations in pure modules and local dialog state local. Derive dashboard/chart data from server records; distinguish forecast and actual in every total. For the online MVP, represent loading, empty, API error, saving/saved, conflict, invalid input, negative safe-to-spend, and success states explicitly. Private query keys include the authenticated UID and query inputs; clear and cancel private cache on logout/account switch. Stale-cache and pending-sync states are deferred unless offline support is separately approved; `PENDING` means a planned financial movement, not an unsynchronized write.
 
 ### Add and edit transaction
 

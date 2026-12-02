@@ -2,7 +2,7 @@
 
 ## Transport and authority
 
-The planned MVP uses an authenticated HTTPS REST API at `/api/v1`, hosted by Firebase Cloud Functions v2 with Express routing. The frontend obtains a Firebase ID token and sends it as `Authorization: Bearer <token>` through one typed native `fetch` adapter. The backend verifies the token with Firebase Admin, validates payloads with TypeBox, and accesses Firestore. The browser never accesses Firestore directly.
+The planned MVP uses an authenticated HTTPS REST API at `/api/v1`, hosted by Firebase Cloud Functions v2 with Express routing. Shared Zod schemas and inferred DTO types live in `packages/contracts/`; the OpenAPI contract is generated from them. The frontend obtains a Firebase ID token and sends it as `Authorization: Bearer <token>` through one typed native `fetch` adapter, with TanStack Query managing remote state. The backend verifies the token with Firebase Admin, validates payloads with the shared Zod schemas, and accesses Firestore. The browser never accesses Firestore directly.
 
 All wallet and transaction routes require a verified Firebase account; the public calculator must not read or write saved records. Derive the owner UID from the verified token, never from request data. API errors use `{ requestId, code, message, fieldErrors? }`; do not expose Firestore internals, stack traces, or another account's record existence.
 
@@ -68,10 +68,10 @@ Account deletion requires recent authentication. Before confirmation, offer an e
 
 ## Validation and tests
 
-TypeBox validates external values at runtime; TypeScript types alone are insufficient. Firestore Security Rules deny direct client access, but Firebase Admin bypasses those rules; authorization must be enforced in every API handler. Test owner isolation, invalid expected/confirmed amounts and dates, same-day opening-snapshot acknowledgement, duplicate confirmation/reschedule/cancel/correction/reversal keys including lost-response retries, stale versions, overdue date derivation, timezone changes without rewriting civil dates, cursor isolation, partial batch failures, expired/revoked Firebase tokens, deletion job retries/tombstone replay, Firestore transaction behavior, and error mapping with the Firebase Emulator Suite.
+Zod validates external values at runtime; TypeScript types alone are insufficient. Validate both requests and response DTOs against schemas in `packages/contracts/`. Firestore Security Rules deny direct client access, but Firebase Admin bypasses those rules; authorization must be enforced in every API handler. Test owner isolation, invalid expected/confirmed amounts and dates, same-day opening-snapshot acknowledgement, duplicate confirmation/reschedule/cancel/correction/reversal keys including lost-response retries, stale versions, overdue date derivation, timezone changes without rewriting civil dates, cursor isolation, partial batch failures, expired/revoked Firebase tokens, deletion job retries/tombstone replay, Firestore transaction behavior, and error mapping with the Firebase Emulator Suite.
 
 ## Contract and error guarantees
 
-Validate both requests and responses at runtime. Keep TypeBox schemas, the OpenAPI contract, and the typed frontend adapter synchronized; a contract change updates all three and adds a focused test. The server is authoritative for ownership, derived balances, and lifecycle transitions.
+Validate both requests and responses at runtime. Keep shared Zod schemas, generated OpenAPI, and the typed frontend adapter synchronized; a contract change updates all three and adds a focused test. The server is authoritative for ownership, derived balances, and lifecycle transitions.
 
 Use the stable error envelope `{ requestId, code, message, fieldErrors? }` with this status mapping: `400` malformed request, `401` missing/invalid/expired token, `403` authenticated but disallowed action, `404` missing or inaccessible resource without account enumeration, `409` stale version or idempotency conflict, `422` invalid domain input, `429` rate limit, and generic `500`/`503` server or temporary-service failure. Never include Firestore details, stack traces, token values, or private record contents in a response.

@@ -6,27 +6,34 @@ Spendwise is an authenticated web app backed by a Firebase Cloud Functions v2 HT
 
 The MVP does not connect to banks, verify balances against institutions, or send financial data to third parties. Public calculator inputs can remain ephemeral; account-owned records require authentication. Projections are estimates from user input, not financial advice or a guarantee.
 
-## Module responsibilities
+## Package and feature responsibilities
 
-| Module | Responsibility |
+Use the feature-oriented organization documented in [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md). The pattern is informed by Jungle Gaming's `features/` slices, thin route modules, shared UI/layout boundaries, and focused controllers, but adapted to the separate frontend/backend and strict data-ownership requirements of Spendwise.
+
+| Boundary | Responsibility |
 | --- | --- |
-| `transactions` | Inflows, expenses, categories, recurrence, transaction lifecycle and confirmations |
-| `cash-flow` | Date-ordered income and commitments |
-| `spendwise` | Safe-to-spend and daily-budget calculations |
-| `calendar` | Actual and forecast events, with recurring occurrence identity |
-| `api` | Typed `fetch` client, session/error handling, and request cancellation |
-| `domain` | Pure projection, recurrence, date, and money rules |
-| `backend` | Firebase Functions v2 HTTP entry point, Express routing, TypeBox validation, Firebase Auth token verification, and application services |
-| `persistence` | Firestore Admin SDK, UID-scoped document paths, transactions, and required index definitions |
+| `frontend/src/app` | TanStack Router startup, global providers, locale selection, and session lifecycle |
+| `frontend/src/routes` | Parse URL-safe route state and compose feature screens; keep business rules and large interaction flows out of route files |
+| `frontend/src/features/*` | Domain-specific screens, API methods, TanStack Query hooks/keys, local interaction state, and feature components |
+| `frontend/src/components/ui` | Reusable accessible primitives; no product/business logic |
+| `frontend/src/components/layout` | Shared navigation and authenticated/public shells |
+| `frontend/src/lib/http` | One typed native `fetch` adapter for token injection, cancellation, and explicit error parsing |
+| `frontend/src/lib/query` | Shared QueryClient defaults; account-specific keys and operations remain feature-owned |
+| `packages/contracts` | Zod transport schemas, request/response DTOs, and generated OpenAPI source |
+| `packages/domain` | Pure deterministic money, projection, recurrence, and date rules shared by previews and backend |
+| `backend/src/app.ts` and `index.ts` | Express composition and Firebase Functions v2 exports |
+| `backend/src/middleware` | Verified authentication context, request validation/error translation, and cross-cutting HTTP policy |
+| `backend/src/features/*` | Feature routes and use-case orchestration; add Firestore repositories only where they clarify data access |
+| `backend/src/infrastructure` | Firebase Admin initialization and concrete platform adapters |
 | `offline` | Future Dexie cache, sync cursor, pending mutation outbox, and conflict states; not part of the online MVP |
-| `reports` | Derived summaries that do not become a second source of truth |
-| `app` | Startup, navigation, locale selection, and accessible presentation |
 
-Implement modules in roadmap order; the offline sync module is a later phase, not a reason to postpone the authenticated API source of truth.
+Keep feature-specific components and query logic inside their feature. Promote code to shared UI or infrastructure only when there is actual reuse and the abstraction has a clear owner. Do not force every feature to have `api`, `hooks`, `components`, `service`, or `repository` folders; create only the boundaries it needs. Keep financial rules out of routes, React components, and persistence adapters.
+
+The backend validates the transport contract, derives the verified UID, invokes pure domain rules, and persists the result. The frontend may call the same pure rules for responsive previews, but the API remains authoritative for persisted records and ownership. Implement modules in roadmap order; the offline sync module is a later phase, not a reason to postpone the authenticated API source of truth.
 
 ## Projection data flow
 
-UI command → client-side validation/preview → Firebase ID token → typed API request → Functions runtime validation and token verification → UID ownership check → domain validation/calculation → Firestore read/write or transaction → authoritative response/version → update UI.
+TanStack Router page/action → React Hook Form + shared Zod validation/preview → TanStack Query mutation → typed native `fetch` request + Firebase ID token → Functions Zod validation and token verification → UID ownership check → domain validation/calculation → Firestore read/write or transaction → authoritative response/version parsed by shared contract → update/invalidate Query cache.
 
 The projection service receives an explicit wallet snapshot, reference date, and day-inclusion policy. The client can calculate a preview, but the server repeats critical validation and owns persisted records. Dashboard totals are derived; do not persist a second authoritative-looking balance.
 
@@ -44,7 +51,7 @@ The server rejects stale edits with a conflict response rather than silently app
 
 ## Recurrence and persistence
 
-Each recurring occurrence needs a stable identity to prevent duplicates after refresh or edit. Recurrence creates dated instances rather than silently mutating history; each occurrence is confirmed independently. Store expected and confirmed amounts as integer minor units and due/effective dates as civil dates. Store account data under `/users/{uid}/...`; the API checks the verified UID on every read/write. Use Firestore transactions for confirmation/reschedule/cancel/correction/reversal and reviewed indexes for query patterns; derive projections rather than persisting a second authoritative balance. Dexie, if later added, holds a cache, sync cursor, and pending outbox only.
+Each recurring occurrence needs a stable identity to prevent duplicates after refresh or edit. Recurrence creates dated instances rather than silently mutating history; each occurrence is confirmed independently. Store expected and confirmed amounts as integer minor units and due/effective dates as civil dates. Store account data under `/users/{uid}/...`; the API checks the verified UID on every read/write. Use Firestore transactions for confirmation/reschedule/cancel/correction/reversal and reviewed indexes for query patterns; derive projections rather than persisting a second authoritative balance. Query keys for private records include the authenticated UID, and auth changes cancel outstanding requests and clear the previous user's Query cache. Dexie, if later added, holds a cache, sync cursor, and pending outbox only.
 
 ## Privacy and future extension
 

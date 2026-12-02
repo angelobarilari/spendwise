@@ -7,7 +7,7 @@
 
 - [ ] Frontend changes reviewed
 - [ ] Backend/API changes reviewed
-- [ ] TypeBox and OpenAPI contracts updated together (if applicable)
+- [ ] Shared Zod contracts and generated OpenAPI updated together (if applicable)
 - [ ] Related documentation and decisions updated
 
 ## Security and privacy
