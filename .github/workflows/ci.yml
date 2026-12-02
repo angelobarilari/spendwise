@@ -70,13 +70,18 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: spikes/phase-01/package-lock.json
+          cache-dependency-path: |
+            packages/domain/package-lock.json
+            spikes/phase-01/package-lock.json
       - name: Set up Java
         uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install dependencies
+      - name: Install domain dependencies
+        working-directory: packages/domain
+        run: npm ci
+      - name: Install Phase 1 dependencies
         working-directory: spikes/phase-01
         run: npm ci
       - name: Run required project checks
