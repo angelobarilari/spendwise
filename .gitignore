@@ -4,6 +4,12 @@ build/
 coverage/
 reports/
 packages/domain/.build/
+packages/contracts/.build/
+backend/.build/
+**/test-build/
+frontend/dist/
+frontend/src/locales/*/messages.js
+frontend/src/locales/*/messages.ts
 spikes/phase-01/frontend/src/locales/*/messages.js
 spikes/phase-01/frontend/src/locales/*/messages.ts
 .env

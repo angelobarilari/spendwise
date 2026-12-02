@@ -3,6 +3,7 @@ dist/
 build/
 coverage/
 reports/
+**/test-build/
 .data/
 exports/
 tmp/
@@ -11,3 +12,7 @@ test-results/
 package-lock.json
 spikes/phase-01/frontend/src/locales/*/messages.js
 spikes/phase-01/frontend/src/locales/*/messages.ts
+frontend/src/locales/*/messages.js
+frontend/src/locales/*/messages.ts
+packages/domain/package-lock.json
+spikes/phase-01/package-lock.json

@@ -1,6 +1,6 @@
 # Spendwise — Niche Finance Manager
 
-Status: technical planning only; the application, remote services, and accounts have not been initialized.
+Phase 2 project foundation is in progress. The public landing/tools shell, local Firebase Emulator environment, and authenticated account import/export API are available. Transaction-management screens and cloud resources are not yet provisioned.
 
 - [Project guide](./AI-PROJECT-GUIDE.md) — stack, conventions, and implementation entry point.
 - [Monorepo structure](./MONOREPO_STRUCTURE.md) — this product's independent frontend/backend repository layout.
@@ -15,3 +15,27 @@ Status: technical planning only; the application, remote services, and accounts 
 - [Documentation index](./docs/README.md)
 
 Proposed focus: safe-to-spend money until the next payment, without treating expected income as available cash. Store amounts as currency-specific integer minor units. Spendwise has its own monorepo; SubTrack and SplitEasy remain separate repositories.
+
+## Local development
+
+Use Node.js 22 and Java 21 or later. No Firebase project is needed for local work.
+
+```sh
+npm ci
+npm run build
+npm run emulators
+```
+
+In another terminal:
+
+```sh
+npm run dev
+```
+
+The frontend is served at `http://127.0.0.1:5173` and proxies `/api` requests to the local Functions Emulator. The configured Firebase project ID is `demo-spendwise`; emulator traffic cannot reach production Firebase services. Seed data is synthetic and may only be written while the Firestore emulator is running:
+
+```sh
+npm run seed --workspace=@spendwise/backend
+```
+
+Run `npm run check` for local static/type/test/build verification and `npm run check:ci` for the full emulator and desktop/mobile browser checks. See [the Phase 2 setup guide](./docs/DEVELOPMENT_WORKFLOW.md) and [the backend README](./backend/README.md).

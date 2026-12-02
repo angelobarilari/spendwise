@@ -21,11 +21,13 @@ All wallet and transaction routes require a verified Firebase account; the publi
 - `POST /api/v1/recurrences` and `PATCH /api/v1/recurrences/:id` — preserve past occurrences when editing a series.
 - `GET /api/v1/financial-overview?targetDate=YYYY-MM-DD` — derive commitments, safe-to-spend, and projection from authorized inputs. The server independently derives account-local today; callers can select a target but cannot spoof today.
 - `GET /api/v1/calendar?from=&to=` — return bounded actual and forecast events.
-- `GET /api/v1/account/export` — authenticated, versioned export.
-- `POST /api/v1/account/import` — validate and preview; commit only after explicit confirmation and server-side validation.
+- `GET /api/v1/account/export` — authenticated, versioned export. The current implementation returns the wallet and up to 400 transactions; larger accounts receive `413` until a paginated export format is implemented.
+- `POST /api/v1/account/import` — authenticated version-1 import. Require `confirmImport: true`, validate the complete payload (including unique transaction IDs and wallet-currency consistency) before writes, and create the wallet, transactions, and metadata-only audit record atomically. The current implementation only imports into an account with no wallet or transactions; an occupied account receives `409` and is not changed. The 400-transaction limit keeps the operation within Firestore transaction write limits.
 - `POST /api/v1/account/deletion` — require recent authentication, offer export before confirmation, then immediately block access and start a resumable, idempotent deletion job.
 
 Never accept a client-computed balance as authoritative.
+
+The Phase 2 export/import endpoints are owner-scoped by the verified Firebase ID token. Import does not accept a UID from the request and does not merge or replace existing records. Rejected imports do not modify Firestore. The audit entry records the action, format version, transaction count, request ID, and server timestamp, not the exported financial payload.
 
 The overview uses the selected target income/date and saved account timezone. It includes overdue unpaid expenses and expenses due on the target date in commitments, excludes expected income from current cash, and labels expected forecast events separately. The automatic income target is the earliest pending income strictly after account-local today; an overdue income becomes eligible again only after rescheduling to a future date. If the selected target leaves zero eligible days, return an explicit no-eligible-days state, keep balance/deficit visible, and do not divide by zero. Phase 1 must freeze and test the response schema.
 

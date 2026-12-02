@@ -1,0 +1,43 @@
+{
+  "name": "@spendwise/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hookform/resolvers": "7.0.10",
+    "@lingui/core": "6.12.0",
+    "@lingui/react": "6.12.0",
+    "@radix-ui/react-dialog": "1.3.1",
+    "@radix-ui/react-label": "2.1.17",
+    "@spendwise/contracts": "0.1.0",
+    "@spendwise/domain": "0.1.0",
+    "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-router": "1.170.46",
+    "firebase": "12.7.0",
+    "lucide-react": "0.577.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@lingui/cli": "6.12.0",
+    "@lingui/format-po": "6.12.0",
+    "@lingui/vite-plugin": "6.12.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run lingui:compile && vite build",
+    "test": "npm run lingui:compile && vitest run",
+    "test:watch": "npm run lingui:compile && vitest",
+    "typecheck": "npm run lingui:compile && tsc --noEmit",
+    "lingui:extract": "lingui extract",
+    "lingui:compile": "lingui compile --namespace es --typescript"
+  }
+}

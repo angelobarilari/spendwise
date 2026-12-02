@@ -1,0 +1,21 @@
+{
+  "name": "@spendwise/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "types": "./.build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./.build/index.d.ts",
+      "import": "./.build/index.js"
+    }
+  },
+  "dependencies": {
+    "@spendwise/domain": "0.1.0",
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "npm run build --workspace=@spendwise/domain && npm run build && tsc --project tsconfig.tests.json && node --test test-build/*.test.js"
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Status and execution rules
 
-This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions and documentation are merged into `develop`; Phase 1 technical spikes are in progress and later phases remain pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions and Phase 1 technical compatibility spikes are merged into `develop`. Phase 2 implementation is complete on its phase branch, with a CI-checked pull request open for review; later phases remain pending. User-facing transaction/account forms remain in Phase 4, while this phase establishes the React Hook Form/Zod foundation and authenticated import API. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
 Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
 
@@ -45,7 +45,7 @@ Phase 0 product decisions and documentation are approved and merged into `develo
 - [x] Evaluate public-only static prerender safety and benefit; defer custom prerendering because the current prototype has no public SEO content or measurable benefit, and keep private data runtime-only.
 - [x] Test account sign-in, token revocation, CORS/origin handling, and owner isolation with synthetic identities.
 - [x] Use two independent Firebase identities to test owner-only reads/writes for implemented wallet and transaction routes, including cross-account edits and guessed IDs; Firestore direct access is denied.
-- [ ] Add and test owner-only export/import routes before expanding cross-account coverage to those paths.
+- [x] Add and test owner-only export/import routes before expanding cross-account coverage to those paths.
 - [x] Test UID-scoped cache cleanup, late-response protection, revoked tokens, and emulator authorization behavior.
 - [ ] Test the complete browser logout/account-switch flow after authenticated app screens exist.
 - [x] Verify stable safe error envelopes for invalid contracts, authentication, ownership, snapshot-boundary, and version/idempotency conflicts without exposing internal details.
@@ -76,24 +76,25 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 
 ### Deliverables
 
-- [ ] Create an independent Spendwise monorepo containing `frontend/`, `backend/`, and `packages/contracts/`; keep other products in their own repositories.
-- [ ] Establish feature-oriented module boundaries from [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): thin route composition, feature-owned screens/API/query hooks, generic UI/layout separation, backend middleware/use cases/persistence ownership, and no empty template layers.
-- [ ] Create `packages/domain/` for deterministic, side-effect-free money/date/projection/recurrence rules shared by local previews and the authoritative backend; prove both frontend and Firebase Functions can consume it without platform-specific imports.
-- [ ] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
-- [ ] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
-- [ ] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.
-- [ ] Add owner-only account export and validated import flows; preserve existing data on rejected imports and audit sensitive operations.
-- [ ] Add React Hook Form + Zod resolver for complex forms and validate the transaction/account flows with shared schemas at UI and API boundaries.
+- [x] Create an independent Spendwise monorepo containing `frontend/`, `backend/`, and `packages/contracts/`; keep other products in their own repositories.
+- [x] Establish feature-oriented module boundaries from [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): thin route composition, feature-owned screens/API/query hooks, generic UI/layout separation, backend middleware/use cases/persistence ownership, and no empty template layers.
+- [x] Create `packages/domain/` for deterministic, side-effect-free money/date/projection/recurrence rules shared by local previews and the authoritative backend; prove both frontend and Firebase Functions can consume it without platform-specific imports.
+- [x] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
+- [x] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
+- [x] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.
+- [x] Add owner-only account export and validated import flows; preserve existing data on rejected imports and audit sensitive operations.
+- [x] Add React Hook Form + Zod resolver to the frontend foundation and validate the implemented account-import boundary with shared schemas; defer user-facing transaction/account forms to Phase 4.
 - [x] Defer public-route prerendering because the current prototype has no SEO requirement or measurable benefit; keep all private routes and financial inputs/results runtime-only.
-- [ ] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
-- [ ] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
-- [ ] Configure Biome lint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
-- [ ] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
-- [ ] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
-- [ ] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.
-- [ ] Document clean-clone setup, emulator workflow, synthetic test data, and secret handling.
-- [ ] Follow [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md): one branch per roadmap phase, PR into `develop`, then a CI-checked `develop` → `main` promotion; require PRs and CI on both protected branches.
-- [ ] Configure CI with required documentation/contract and application-check jobs; the app job explicitly reports “not bootstrapped” until its lockfile exists, then runs the full lockfile-based check suite.
+- [x] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
+- [x] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
+- [x] Configure Biome lint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
+- [x] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
+- [x] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
+- [x] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.
+- [x] Document clean-clone setup, emulator workflow, synthetic test data, and secret handling.
+- [x] Use one branch for this phase and open a CI-checked PR into `develop` as documented in [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md).
+- [ ] After the phase PR is merged, promote `develop` → `main` through a separate CI-checked PR; require PRs and CI on both protected branches.
+- [x] Configure CI with required documentation/contract and application-check jobs; the app job explicitly reports “not bootstrapped” until its lockfile exists, then runs the full lockfile-based check suite.
 
 ### Tests and exit gate
 

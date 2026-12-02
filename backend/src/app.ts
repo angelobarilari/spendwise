@@ -1,0 +1,65 @@
+import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import express, { type ErrorRequestHandler } from "express";
+import { accountRouter } from "./features/accounts/account-routes.js";
+
+export const app = express();
+app.disable("x-powered-by");
+app.use((_request, response, next) => {
+  response.locals.requestId = randomUUID();
+  next();
+});
+app.use(express.json({ limit: "1mb", strict: true }));
+
+app.get("/api/v1/health", (_request, response) => {
+  response.status(200).json({ status: "ok", requestId: response.locals.requestId });
+});
+
+app.get("/api/v1/openapi.json", (_request, response) => {
+  response.sendFile("openapi.json", {
+    root: fileURLToPath(new URL("../../packages/contracts", import.meta.url)),
+  });
+});
+
+app.use("/api/v1", accountRouter);
+
+app.use((_request, response) => {
+  const requestId = response.locals.requestId as string;
+  response.status(404).json({
+    requestId,
+    code: "not_found",
+    message: "The requested resource was not found.",
+  });
+});
+
+const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+  const requestId = response.locals.requestId as string | undefined;
+  if (!requestId) {
+    console.error("API error occurred before request tracking middleware", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    response.status(500).json({
+      code: "internal_error",
+      message: "The request could not be completed.",
+    });
+    return;
+  }
+
+  if (error instanceof SyntaxError && "body" in error) {
+    response.status(400).json({
+      requestId,
+      code: "invalid_json",
+      message: "Request body must contain valid JSON.",
+    });
+    return;
+  }
+
+  console.error("Unhandled API error", { requestId });
+  response.status(500).json({
+    requestId,
+    code: "internal_error",
+    message: "The request could not be completed.",
+  });
+};
+
+app.use(errorHandler);
