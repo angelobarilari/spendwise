@@ -111,17 +111,22 @@ Enforce ownership in the backend. Use idempotency for retried writes and recurre
 
 ## Technical direction
 
-- One independent Spendwise monorepo containing `frontend/`, `backend/`, and `docs/`; do not split the UI and API into separate repositories.
-- React + Vite + TypeScript strict/ESM + Tailwind CSS; React Router for the planned routes.
+- One independent Spendwise monorepo containing `frontend/`, `backend/`, `packages/contracts/`, and `docs/`; do not split the UI and API into separate repositories.
+- React + Vite + strict TypeScript/ESM + Tailwind CSS 4; TanStack Router for typed routes/search state and TanStack Query for remote API state.
+- Selected shadcn/ui components backed by Radix UI, Lucide React icons, and React Hook Form + Zod resolver for complex forms.
 - Firebase Authentication for accounts. The frontend obtains an ID token and calls the HTTPS API; the Functions backend verifies the token with Firebase Admin.
 - Firebase Cloud Functions v2 with Express routing is the authenticated API; Cloud Firestore Standard is authoritative. The browser does not read/write Firestore directly.
-- TypeBox for runtime request validation, native `fetch` behind one typed API client, and reviewed OpenAPI contracts.
+- Zod 4 schemas in `packages/contracts/` for shared runtime request/response validation and inferred types; generate OpenAPI from those contracts.
+- Native `fetch` behind one typed API client; Axios and Socket.IO are not part of P1 because the API does not need another transport or persistent realtime connection.
 - Dexie/IndexedDB may be added after the online MVP as a local cache/outbox; it is not the source of truth and does not enable offline writes in P1.
 - Lingui for English source (`en`) and Brazilian Portuguese (`pt-BR`); `Intl` formats currency, numbers, and dates. Locale, currency, and timezone are independent.
 - Vitest, Testing Library, MSW, Firebase Emulator Suite, ESLint, Prettier, and Playwright after the main flow.
+- Lighthouse for measured public-page performance/accessibility audits. Static prerendering is limited to public routes and conditional on a safe Phase 1 spike.
 - Vercel for the frontend; Firebase for Functions, Authentication, and Firestore. Use separate Firebase projects per product and environment.
 - Firebase Functions currently documents Node.js 22 and 20 runtimes; target the newest Firebase-supported runtime, verify again at bootstrap, and do not assume the Video Content Analyst Node.js 26 runtime is deployable here.
 - Firestore backups/PITR and usage beyond free quotas may cost extra. Select region, backup/restore, billing alerts, and spend controls before storing real financial data. Budget alerts do not automatically stop spending.
+
+The technology comparison and adoption rationale are recorded in [TECHNOLOGY_DECISIONS.md](./docs/TECHNOLOGY_DECISIONS.md); validate compatibility in Phase 1 and pin dependency versions only at the Phase 2 bootstrap.
 
 ## Visual identity and localization
 

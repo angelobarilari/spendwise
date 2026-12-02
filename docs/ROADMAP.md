@@ -4,7 +4,7 @@
 
 This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions are approved and its documentation branch is awaiting PR integration; implementation phases 1 onward are pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
-Reuse the Video Content Analyst baseline where compatible: strict TypeScript/ESM, React/Vite/Tailwind, TypeBox, native `fetch`, Vitest, Testing Library, MSW, Playwright later, ESLint, and Prettier. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Firebase currently documents Node.js 22/20 runtimes; verify support and align local tooling at bootstrap. This product has its own Spendwise monorepo with `frontend/` and `backend/`; do not combine it with the other products' repositories.
+Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Vitest, Testing Library, MSW, Playwright, ESLint, and Prettier. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo with `frontend/`, `backend/`, and `packages/contracts/`; do not combine it with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
@@ -36,7 +36,10 @@ Phase 0 product decisions and documentation are approved and complete on this br
 ### Deliverables
 
 - [ ] Implement and validate the four P0 calculators locally, with no account/API dependency.
-- [ ] Prototype Functions v2 + Express, TypeBox, Firebase Auth token verification, and Firestore with the Emulator Suite for P1.
+- [ ] Prototype Functions v2 + Express, shared Zod contracts, Firebase Auth token verification, and Firestore with the Emulator Suite for P1.
+- [ ] Prototype Zod 4 shared schemas and an OpenAPI generator against the Firebase-supported Node runtime; verify frontend/backend package sharing and contract-drift checks.
+- [ ] Prototype TanStack Router search validation, TanStack Query UID-scoped cache cleanup, React Hook Form + Zod resolver, and selected shadcn/Radix primitives.
+- [ ] Evaluate public-only static prerender safety and benefit; reject the approach if private finance data could enter output or if complexity exceeds measurable value.
 - [ ] Test account sign-in, token expiry/revocation, CORS/origin handling, and owner isolation.
 - [ ] Use two independent Firebase identities to test every read/write/export/import path, including guessed or substituted IDs; inaccessible records reveal no other account's existence or content.
 - [ ] Test logout, account switching, expired tokens, and late responses so no cached or in-flight Account A data appears in Account B's session.
@@ -66,13 +69,18 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 
 ### Deliverables
 
-- [ ] Create an independent Spendwise monorepo containing both `frontend/` and `backend/`; keep other products in their own repositories.
+- [ ] Create an independent Spendwise monorepo containing `frontend/`, `backend/`, and `packages/contracts/`; keep other products in their own repositories.
 - [ ] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
-- [ ] Reuse React + Vite + Tailwind; configure the frontend to call the local Functions Emulator.
+- [ ] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
+- [ ] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.
+- [ ] Add React Hook Form + Zod resolver for complex forms and validate the transaction/account flows with shared schemas at UI and API boundaries.
+- [ ] Add public-route prerender only if the Phase 1 spike proves it safe and useful; private routes and financial inputs/results must remain runtime-only.
 - [ ] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
 - [ ] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
 - [ ] Configure ESLint + typescript-eslint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
 - [ ] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
+- [ ] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
+- [ ] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.
 - [ ] Document clean-clone setup, emulator workflow, synthetic test data, and secret handling.
 - [ ] Follow [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md): one branch per roadmap phase, PR into `develop`, then a CI-checked `develop` → `main` promotion; require PRs and CI on both protected branches.
 - [ ] Configure CI with required documentation/contract and application-check jobs; the app job explicitly reports “not bootstrapped” until its lockfile exists, then runs the full lockfile-based check suite.
@@ -97,7 +105,7 @@ Clean clone runs `npm ci`, lint, formatting, types, unit/API tests, catalog chec
 - [ ] Store money as ISO currency-specific integer minor units; apply deterministic rounding without exceeding available funds.
 - [ ] Add UID-scoped Firestore paths, indexes, repository, and Functions API routes.
 - [ ] Enforce owner authorization before resource access, stable IDs, idempotency, and version checks for every transaction transition; derive `displayStatus` and overviews on reads, not through a daily job.
-- [ ] Keep TypeBox request/response validation and the published OpenAPI contract synchronized; inaccessible IDs return a non-enumerating error.
+- [ ] Keep shared Zod request/response validation and generated OpenAPI synchronized; inaccessible IDs return a non-enumerating error.
 - [ ] Implement authenticated export/import with full validation and transactional writes.
 
 ### Tests and exit gate
@@ -112,6 +120,9 @@ Unit tests cover approved examples, zero eligible days, deficit, delayed income,
 ### Deliverables
 
 - [ ] Build public calculator and onboarding that explains inputs/assumptions.
+- [ ] Use TanStack Router for typed app routes and safe filter/search state; ensure financial values and private IDs never enter URLs.
+- [ ] Use TanStack Query for private API state with UID-scoped keys, cancellation and cache cleanup on auth changes, and explicit invalidation after financial mutations.
+- [ ] Use React Hook Form + Zod resolver on transaction/account forms; preserve draft input and map server errors to the correct fields.
 - [ ] Implement account/session flow and one server-backed wallet with transaction CRUD.
 - [ ] Partition private client state by verified UID; abort in-flight requests and clear private cache/listeners on logout, account switch, or expired/revoked session.
 - [ ] Build the Add Transaction modal (Income/Expense modes) and Edit Transaction modal; use a mobile sheet/full-screen dialog while preserving the same fields and validation.
@@ -129,7 +140,7 @@ Unit tests cover approved examples, zero eligible days, deficit, delayed income,
 
 ### Tests and exit gate
 
-Testing Library covers add/edit dialogs, snapshot acknowledgement, due reminders, all confirmation outcomes, corrections/reversals, projections, state transitions, account deletion prompts, and both locales. Playwright covers sign-in → create pending income/expense → due reminder → confirm/not-yet/reschedule/cancel → reload from API → updated dashboard/calendar, plus correcting/voiding a confirmed transaction. Verify actual-amount changes and a recurring occurrence independently. Test 390/768/1440 CSS-pixel checkpoints, keyboard/focus, zoom, and actual mobile browser.
+Testing Library covers add/edit dialogs, snapshot acknowledgement, due reminders, all confirmation outcomes, corrections/reversals, projections, state transitions, account deletion prompts, and both locales. Playwright covers sign-in → create pending income/expense → due reminder → confirm/not-yet/reschedule/cancel → reload from API → updated dashboard/calendar, plus correcting/voiding a confirmed transaction. Add visual regressions for stable landing, calculator, and dashboard states with synthetic data at fixed desktop/mobile viewports; business rules remain assertion-based, not snapshot-based. Verify actual-amount changes and a recurring occurrence independently. Test 390/768/1440 CSS-pixel checkpoints, keyboard/focus, zoom, and actual mobile browser.
 
 ## Phase 5 — Validate the online MVP with controlled users
 
@@ -161,7 +172,7 @@ Users can complete the main task and explain forecast vs actual and server-confi
 - [ ] Add dependency/security checks and secret scanning appropriate to the repository; fail PR checks on contract drift, authorization regressions, or committed credentials.
 - [ ] Review accessibility, privacy, account deletion/export, retention, session revocation, dependency licenses, secrets, and incidents.
 - [ ] Validate PWA installation/update/cache behavior if retained; never cache personal API responses in shared/service-worker caches.
-- [ ] Audit public `/` and `/calculator` with reproducible Lighthouse runs; keep finance pages private/non-indexable.
+- [ ] Audit `/` and representative public `/tools/*` calculators with reproducible Lighthouse runs; keep authenticated finance pages private/non-indexable and exclude user inputs/results from prerender/cache.
 - [ ] Document restore, support, rollback, and no-bank-integration scope.
 
 ### Exit gate
@@ -185,7 +196,7 @@ Offline writes are not required for P1. Keep the API contracts ready for a futur
 - Pending items never affect current balance; confirmation updates the same record once; overdue is derived and requires no scheduled status job.
 - API/database integration is local and isolated; all account data access is tested for ownership.
 - Test account isolation with at least two identities, including raw API ID substitution; logout/account switching must not render stale private responses.
-- TypeBox, OpenAPI, API error mapping, and the typed frontend client evolve together; every private route authorizes server-side.
+- Shared Zod contracts, generated OpenAPI, API error mapping, and the typed frontend client evolve together; every private route authorizes server-side.
 - Every error path is visible; no failed API/storage operation returns a success-shaped empty state.
 - Never log tokens, financial payloads, or private record contents.
 - Keep English source messages and reviewed pt-BR catalogs synchronized in each phase.

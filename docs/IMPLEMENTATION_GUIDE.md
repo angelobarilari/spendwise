@@ -6,7 +6,7 @@ Planning only. No application, dependency installation, test suite, API, Firebas
 
 ## Reading order
 
-1. [Product brief](../PROJECT_BRIEF.md), [approved decisions](./DECISIONS.md), and [financial rules](./FINANCIAL_RULES.md).
+1. [Product brief](../PROJECT_BRIEF.md), [approved decisions](./DECISIONS.md), [financial rules](./FINANCIAL_RULES.md), and [technology decisions](./TECHNOLOGY_DECISIONS.md).
 2. [Tech stack](./TECH_STACK.md), [architecture](./ARCHITECTURE.md), [data model](./DATA_MODEL.md), and [storage](./STORAGE.md).
 3. [Localization](./LOCALIZATION.md), [security](./SECURITY.md), and [API/persistence contracts](./API_CONTRACTS.md).
 4. [Test scenarios](./TEST_SCENARIOS.md), [quality](./QUALITY.md), and [roadmap](./ROADMAP.md).
@@ -16,7 +16,7 @@ The roadmap determines when a tool or gate becomes applicable. The API is part o
 
 ## Shared engineering baseline
 
-Reuse the Video Content Analyst conventions where they fit: TypeScript/ESM, React/Vite/Tailwind, TypeBox, native `fetch`, Lingui, Vitest, Testing Library, ESLint, Prettier, and checked-in editor/Git configuration. Use Firebase Functions v2 + Express routing, Firebase Authentication, Firebase Admin, Firestore, and the Emulator Suite for P1. Firebase currently documents Node.js 22/20 runtimes for Firebase Functions; verify and align the runtime before bootstrap. Keep UI data access behind one typed API client.
+Reuse the Video Content Analyst baseline where compatible and the reviewed Jungle Gaming patterns that fit Spendwise: strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared schemas, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Vitest, Testing Library, MSW, Playwright, ESLint, Prettier, and checked-in editor/Git configuration. Use Firebase Functions v2 + Express routing, Firebase Authentication, Firebase Admin, Firestore, and the Emulator Suite for P1. Generate OpenAPI from shared schemas in `packages/contracts/`; validate the generator/runtime combination in Phase 1. Firebase currently documents Node.js 22/20 runtimes for Firebase Functions; verify and align the runtime before bootstrap. Keep UI data access behind one typed API client and TanStack Query.
 
 ## Phase 0 status and Phase 1 gate
 
@@ -31,7 +31,7 @@ The product decisions are approved; Phase 1 technical spikes may begin on the ap
 
 1. Phase 0 decisions are complete; treat the approved specification as the source of truth.
 2. Run Phase 1 technical spikes for date rules, Functions/Auth/Firestore emulators, localization, security, cost, deletion, and restore; record evidence and any implementation risks.
-3. Bootstrap the independent Spendwise monorepo with `frontend/`, `backend/`, one root npm workspace/lockfile, and the shared quality tooling (Phase 2).
+3. Bootstrap the independent Spendwise monorepo with `frontend/`, `backend/`, `packages/contracts/`, one root npm workspace/lockfile, and the shared quality tooling (Phase 2).
 4. Implement and validate the four public P0 calculators locally, with no account/API dependency.
 5. Implement pure projection, lifecycle, and recurrence functions with explicit account-local date policy and invariant tests.
 6. Add UID-scoped Firestore access and API routes for transaction CRUD, confirmation, reschedule, cancellation, confirmed-record correction, and compensating reversal; verify atomicity, idempotency, authorization, indexes, and backup/restore.

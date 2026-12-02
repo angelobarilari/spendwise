@@ -1,6 +1,6 @@
 # Mocking and Reproducible Environments — Spendwise
 
-P0 calculators run locally without an API. P1 includes a Firebase Functions API. Unit tests use pure domain fixtures; API/Auth/Firestore integration tests use Firebase Emulator Suite with synthetic accounts. Component tests may use MSW at the HTTP boundary to model loading, API errors, stale data, and pending-sync states; mocks do not prove authorization or Firestore behavior.
+P0 calculators run locally without an API. P1 includes a Firebase Functions API. Shared Zod contracts are the source for response/request types and can be reused by deterministic MSW handlers. Unit tests use pure domain fixtures; API/Auth/Firestore integration tests use Firebase Emulator Suite with synthetic accounts. Component tests may use MSW at the HTTP boundary to model loading, API errors, and conflicts; mocks do not prove authorization or Firestore behavior.
 
 Fixtures cover the documented BRL 2,150/800/seven-day example, deficit, pending and confirmed income/expenses, expected-versus-actual amounts, opening snapshot with included/excluded same-day movements, older unpaid bills, target-date commitments, due-today/overdue income, rescheduling, cancellation, correction/reversal, lost-response idempotent retry, recurrence/timezone changes, zero eligible days, account deletion/tombstones, storage failure, and both locales. Reset the database and fixed account-local clock between tests.
 
