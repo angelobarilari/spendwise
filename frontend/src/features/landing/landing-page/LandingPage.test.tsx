@@ -8,7 +8,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
-import { i18n } from "../../../localization/i18n";
+import { i18n } from "../../localization/i18n";
 import { LandingPage } from "./LandingPage";
 
 function renderLandingPage() {
@@ -26,12 +26,16 @@ function renderLandingPage() {
 }
 
 describe("LandingPage", () => {
-  it("introduces Spendwise and offers free tools", async () => {
+  it("introduces Spendwise and shows the available calculators", async () => {
     renderLandingPage();
     expect(
       await screen.findByRole("heading", { name: "Plan your money with confidence." }),
     ).toBeVisible();
     expect(screen.getByRole("link", { name: /Try the free tools/i })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Free financial tools" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Daily budget" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Can I afford it?" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Financial runway" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Payment delay" })).toBeVisible();
   });
 });

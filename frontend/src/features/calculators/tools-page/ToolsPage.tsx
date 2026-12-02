@@ -1,33 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, CalendarDays, Hourglass, ShoppingBag, Timer } from "lucide-react";
-
-const tools = [
-  {
-    id: "daily-budget",
-    icon: CalendarDays,
-    title: <Trans>Daily budget</Trans>,
-    description: <Trans>Estimate a daily amount until your next income.</Trans>,
-  },
-  {
-    id: "affordability",
-    icon: ShoppingBag,
-    title: <Trans>Can I afford it?</Trans>,
-    description: <Trans>See how a planned purchase changes your budget.</Trans>,
-  },
-  {
-    id: "runway",
-    icon: Hourglass,
-    title: <Trans>Financial runway</Trans>,
-    description: <Trans>Estimate how long your balance could last.</Trans>,
-  },
-  {
-    id: "payment-delay",
-    icon: Timer,
-    title: <Trans>Payment delay</Trans>,
-    description: <Trans>Explore the effect of a delayed payment.</Trans>,
-  },
-];
+import { ArrowLeft } from "lucide-react";
+import { calculatorTools } from "../data/calculator-tools";
 
 export function ToolsPage() {
   return (
@@ -49,7 +23,7 @@ export function ToolsPage() {
           </Trans>
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {tools.map(({ id, icon: Icon, title, description }) => (
+          {Object.entries(calculatorTools).map(([id, { icon: Icon, title, description }]) => (
             <article key={id} className="rounded-2xl border border-slate-200 bg-white p-6">
               <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
                 <Icon aria-hidden="true" className="size-5" />

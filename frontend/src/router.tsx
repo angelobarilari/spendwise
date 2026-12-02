@@ -1,6 +1,6 @@
 import { createRootRoute, createRoute, createRouter, Link, Outlet } from "@tanstack/react-router";
-import { LandingPage } from "./features/landing/components/landing-page/LandingPage";
-import { ToolsPage } from "./features/calculators/components/tools-page/ToolsPage";
+import { LandingPage } from "./features/landing/landing-page/LandingPage";
+import { ToolsPage } from "./features/calculators/tools-page/ToolsPage";
 
 const rootRoute = createRootRoute({
   component: () => (

@@ -9,6 +9,9 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react(), lingui({ macroTransform: true }), tailwindcss()],
+  optimizeDeps: {
+    exclude: ["@lingui/core/macro", "@lingui/react/macro"],
+  },
   server: {
     proxy: {
       "/api": {

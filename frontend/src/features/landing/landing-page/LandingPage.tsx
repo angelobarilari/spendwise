@@ -1,14 +1,25 @@
 import { Trans } from "@lingui/react/macro";
 import { ArrowRight, CalendarCheck2, ChartNoAxesCombined, ShieldCheck, Wallet } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { buttonClassNames } from "../../../../components/ui/button";
-import { LocaleSwitcher } from "../../../localization/LocaleSwitcher";
+import { buttonClassNames } from "../../../components/ui/button";
+import { calculatorTools } from "../../calculators/data/calculator-tools";
+import { LocaleSwitcher } from "../../localization/LocaleSwitcher";
 
-const benefits = [
-  { id: "plan", icon: CalendarCheck2, label: <Trans>Plan ahead</Trans> },
-  { id: "avoid", icon: ShieldCheck, label: <Trans>Avoid surprises</Trans> },
-  { id: "choices", icon: ChartNoAxesCombined, label: <Trans>Make better choices</Trans> },
-];
+const benefits = {
+  plan: { icon: CalendarCheck2, label: <Trans>Plan ahead</Trans> },
+  avoid: { icon: ShieldCheck, label: <Trans>Avoid surprises</Trans> },
+  choices: { icon: ChartNoAxesCombined, label: <Trans>Make better choices</Trans> },
+};
+
+const budgetChartBars = {
+  day1: 44,
+  day2: 67,
+  day3: 53,
+  day4: 80,
+  day5: 60,
+  day6: 92,
+  day7: 72,
+};
 
 export function LandingPage() {
   return (
@@ -63,7 +74,7 @@ export function LandingPage() {
               </a>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
-              {benefits.map(({ id, icon: Icon, label }) => (
+              {Object.entries(benefits).map(([id, { icon: Icon, label }]) => (
                 <li
                   key={id}
                   className="flex items-center gap-2 text-sm font-semibold text-slate-700"
@@ -79,7 +90,7 @@ export function LandingPage() {
 
           <div className="relative mx-auto w-full max-w-lg">
             <div aria-hidden="true" className="absolute inset-8 rounded-[2.5rem] bg-emerald-100" />
-            <div className="relative rounded-[2rem] border border-emerald-950/10 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(6,78,59,0.5)] sm:p-8">
+            <div className="relative rounded-4xl border border-emerald-950/10 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(6,78,59,0.5)] sm:p-8">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-700">
                   <Trans>Your daily budget</Trans>
@@ -93,9 +104,9 @@ export function LandingPage() {
                 <Trans>Available to spend each day</Trans>
               </p>
               <div className="mt-8 grid h-36 grid-cols-7 items-end gap-3 rounded-2xl bg-emerald-50 p-5">
-                {[44, 67, 53, 80, 60, 92, 72].map((height) => (
+                {Object.entries(budgetChartBars).map(([day, height]) => (
                   <div
-                    key={height}
+                    key={day}
                     className="rounded-t-md bg-emerald-600/80"
                     style={{ height: `${height}%` }}
                   />
@@ -124,35 +135,14 @@ export function LandingPage() {
               </p>
             </div>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  id: "daily-budget",
-                  title: <Trans>Daily budget</Trans>,
-                  description: <Trans>How much can I spend until my next income?</Trans>,
-                },
-                {
-                  id: "affordability",
-                  title: <Trans>Can I afford it?</Trans>,
-                  description: <Trans>See the impact of a purchase on your plan.</Trans>,
-                },
-                {
-                  id: "runway",
-                  title: <Trans>Financial runway</Trans>,
-                  description: <Trans>How long can my money last?</Trans>,
-                },
-                {
-                  id: "payment-delay",
-                  title: <Trans>Payment delay</Trans>,
-                  description: <Trans>What happens if my income is late?</Trans>,
-                },
-              ].map(({ id, title, description }) => (
+              {Object.entries(calculatorTools).map(([id, { title, landingDescription }]) => (
                 <Link
                   key={id}
                   to="/tools"
                   className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg"
                 >
                   <h3 className="font-bold text-emerald-950">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{landingDescription}</p>
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-800">
                     <Trans>Explore tools</Trans>
                     <ArrowRight
