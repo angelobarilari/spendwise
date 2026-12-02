@@ -4,7 +4,7 @@
 
 Author UI/source messages in English (`en`) and ship English plus Brazilian Portuguese (`pt-BR`). Use Lingui (`@lingui/core`, `@lingui/react`, `@lingui/cli`, `@lingui/vite-plugin`) with ICU messages and PO catalogs. Official references: [Lingui introduction](https://lingui.dev/introduction) and [Vite plugin](https://lingui.dev/ref/vite-plugin).
 
-This plan is selected but not installed or validated. Pin compatible versions during bootstrap and prove extraction, development loading, production build, and catalog checks before localizing the full UI.
+Lingui has been validated in the Phase 1 frontend spike. Pin final compatible versions during Phase 2 bootstrap and complete extraction, development loading, production build, and catalog checks before localizing the full UI.
 
 ## Locale behavior
 
@@ -18,7 +18,7 @@ This plan is selected but not installed or validated. Pin compatible versions du
 
 Use `src/locales/en.po` as the source catalog and `src/locales/pt-BR.po` for reviewed translations. Use Lingui `Trans`/`t` macros and translator context. Avoid sentence-fragment concatenation; use ICU plural/select messages for grammatical variants.
 
-Format currency, amounts, and dates with `Intl.NumberFormat`/`Intl.DateTimeFormat` using the active locale and wallet currency. Initial currencies are BRL, USD, EUR, and GBP; use each currency's ISO minor-unit precision and do not implement FX conversion in the MVP. Calendar/business calculations use local civil dates and integer minor units; never use localized display strings as stored values. Transaction descriptions and category names entered by users are data, not translation messages.
+Format currency, amounts, and dates with `Intl.NumberFormat`/`Intl.DateTimeFormat` using the active locale and wallet currency. The shared currency formatter accepts integer minor units, derives fraction digits from `Intl` currency metadata, and formats an exact decimal string rather than a floating-point amount. Initial currencies are BRL, USD, EUR, and GBP; do not implement FX conversion in the MVP. Use Temporal for calendar/business calculations, account-local civil dates, and recurrence date arithmetic; never use localized display strings as stored values. Transaction descriptions and category names entered by users are data, not translation messages.
 
 ## Bootstrap and QA
 

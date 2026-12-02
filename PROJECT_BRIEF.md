@@ -58,23 +58,28 @@ The Transactions screen provides an **Add transaction** modal with Income/Expens
 
 ## Financial calculation rules
 
+Approved rules and worked examples are in [FINANCIAL_RULES.md](./docs/FINANCIAL_RULES.md). Phase 0 is closed; technical and operational validation remains in the roadmap before real financial data or production services are used.
+
 ### Shared conventions
 
 - Store money as integer minor units with precision determined by ISO currency rules; do not assume every currency has two decimal places. Use exact arithmetic and explicit rounding.
 - Initial supported currencies are BRL, USD, EUR, and GBP; no foreign-exchange conversion in the MVP. Confirm currency explicitly during onboarding.
-- Use date-only values for due dates and a defined user timezone for “today”; store audit timestamps separately.
-- Default spending horizon includes today and excludes payday: `[today, payday)`. Show the dates and day count; require a valid horizon when payday is today/past. Conservatively include bills due on payday when payment timing is uncertain.
-- Current balance = starting balance + actually received income − actually paid expenses. Never deduct a paid expense again as a future commitment. Expected income is not available cash.
+- Use date-only values for due/effective dates and the IANA timezone saved on the account for “today,” due/overdue evaluation, and recurrence. Traveling does not change it; changing the account timezone does not rewrite stored civil dates.
+- Save the opening amount, exact UTC snapshot instant, local date/time, and timezone. Reject confirmed cash movements dated before the snapshot's local date. On the same local date, require explicit confirmation that the movement happened after the snapshot and is not included in the opening amount.
+- The approved spending horizon includes today and excludes the selected target date: `[today, targetDate)`. Show dates and day count; if there are no eligible days, show no daily amount, retain balance/deficit, and ask for a future horizon. Conservatively include unpaid bills due on the target date.
+- Current balance = opening snapshot + confirmed income after tracking begins − confirmed expenses after tracking begins, with explicit corrections and linked reversals applied. Prior activity is represented by the snapshot; do not count it a second time. Expected income is not available cash.
 - Persist only `PENDING`, `CONFIRMED`, or `CANCELED`. Derive `OVERDUE` at read time when a pending movement's due date is before the user's local current date; do not run a daily status-update job. A due-today movement remains pending until the user responds.
 - Pending income appears in date-based forecasts but never in current balance or available cash. Pending expenses remain commitments in forecasts. Confirmation replaces the forecast amount with the actual amount; it must not create a second transaction.
 - Confirmation applies to both income and expenses. Let the user confirm the amount actually received/paid (defaulting to the expected amount), keep the expected amount for comparison, and record the effective date. “Not yet” leaves the item pending; reschedule changes its due date; cancel removes a pending item from projections. Confirmed records require an explicit correction flow rather than silent cancellation.
-- Reserves are earmarked cash, not expenses; prevent double subtraction. Do not silently interpret missing financial inputs as zero.
+- Reserves are earmarked cash, not expenses; subtract once. With eligible days and negative free balance, show R$ 0.00/day and “R$ X short to cover bills and reserve.” Do not silently interpret missing financial inputs as zero.
+- A confirmed transaction correction is version-checked and audited. Voiding a mistaken confirmation appends a linked compensating reversal and preserves the original record; it is not a pending cancellation.
+- A due-today income remains pending until explicitly confirmed. Overdue expected income is “Needs confirmation,” not a future target unless rescheduled to a future date.
 
 ### Daily budget
 
 `freeBalance = currentBalance - unpaidCommitmentsWithinHorizon - reserve`
 
-`dailyBudget = floor(max(0, freeBalance) / eligibleSpendingDays)` in minor units.
+`dailyBudget = floor(max(0, freeBalance) / eligibleSpendingDays)` in minor units when there is at least one eligible day. With zero eligible days, do not calculate or display a per-day amount.
 
 `deficit = max(0, -freeBalance)`.
 
@@ -88,14 +93,15 @@ Example: BRL 2,150 balance, BRL 800 commitments, no reserve, and seven days prod
 - **Predictive calendar:** start from actual balance, add expected inflows and subtract unpaid scheduled outflows by date. Distinguish forecast from actual, flag the first negative closing-balance date, and do not imply intraday solvency.
 - Handle overdue unpaid bills explicitly. Avoid double-counting discretionary/essential spending assumptions.
 
-Finalize edge cases for date rollover, biweekly/twice-monthly recurrence, month-end, leap years, edits to recurring series, and settled transaction corrections before implementation.
+The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. Phase 1 must verify these rules with deterministic tests.
 
 ## Product data
 
 - `User/Preferences`: identity, locale, timezone, account lifecycle.
-- `Wallet`: owner, currency, starting balance and date; one wallet per user in P1.
+- `Wallet`: owner, currency, opening amount and exact UTC/local snapshot date-time, timezone-at-capture, current IANA timezone; one wallet per user in P1.
 - `Category`: owner, name, transaction type, optional icon.
-- `Transaction`: wallet, category, direction, expected amount, optional confirmed amount, due date, optional effective date, `PENDING`/`CONFIRMED`/`CANCELED` status, confirmation timestamp, and optional recurrence occurrence reference. `OVERDUE` is derived, not stored.
+- `Transaction`: wallet, category, direction, expected amount, optional confirmed amount, due date, optional effective date, `PENDING`/`CONFIRMED`/`CANCELED` status, confirmation timestamp, same-day opening-snapshot acknowledgement when applicable, and optional recurrence occurrence reference. `OVERDUE` is derived, not stored.
+- `TransactionAdjustment`: append-only correction or linked compensating reversal for a confirmed transaction, with before/after values, actor, server timestamp, idempotency identity, and optional reason.
 - `Recurrence`: frequency, interval, anchor/next date, optional end date, and stable occurrence identity.
 - `Reserve`: wallet, `amountMinor`, optional label.
 - `FinancialPlan`: wallet, horizon or next expected income reference, optional essential-spending assumptions.
@@ -105,17 +111,22 @@ Enforce ownership in the backend. Use idempotency for retried writes and recurre
 
 ## Technical direction
 
-- One independent Spendwise monorepo containing `frontend/`, `backend/`, and `docs/`; do not split the UI and API into separate repositories.
-- React + Vite + TypeScript strict/ESM + Tailwind CSS; React Router for the planned routes.
+- One independent Spendwise monorepo containing `frontend/`, `backend/`, `packages/contracts/`, and `docs/`; do not split the UI and API into separate repositories.
+- React + Vite + strict TypeScript/ESM + Tailwind CSS 4; TanStack Router for typed routes/search state and TanStack Query for remote API state.
+- Selected shadcn/ui components backed by Radix UI, Lucide React icons, and React Hook Form + Zod resolver for complex forms.
 - Firebase Authentication for accounts. The frontend obtains an ID token and calls the HTTPS API; the Functions backend verifies the token with Firebase Admin.
 - Firebase Cloud Functions v2 with Express routing is the authenticated API; Cloud Firestore Standard is authoritative. The browser does not read/write Firestore directly.
-- TypeBox for runtime request validation, native `fetch` behind one typed API client, and reviewed OpenAPI contracts.
+- Zod 4 schemas in `packages/contracts/` for shared runtime request/response validation and inferred types; generate OpenAPI from those contracts.
+- Native `fetch` behind one typed API client; Axios and Socket.IO are not part of P1 because the API does not need another transport or persistent realtime connection.
 - Dexie/IndexedDB may be added after the online MVP as a local cache/outbox; it is not the source of truth and does not enable offline writes in P1.
 - Lingui for English source (`en`) and Brazilian Portuguese (`pt-BR`); `Intl` formats currency, numbers, and dates. Locale, currency, and timezone are independent.
-- Vitest, Testing Library, MSW, Firebase Emulator Suite, ESLint, Prettier, and Playwright after the main flow.
+- Biome for linting, Prettier for formatting, Vitest, Testing Library, MSW, Firebase Emulator Suite, and Playwright after the main flow.
+- Lighthouse for measured public-page performance/accessibility audits. Static prerendering is limited to public routes and conditional on a safe Phase 1 spike.
 - Vercel for the frontend; Firebase for Functions, Authentication, and Firestore. Use separate Firebase projects per product and environment.
 - Firebase Functions currently documents Node.js 22 and 20 runtimes; target the newest Firebase-supported runtime, verify again at bootstrap, and do not assume the Video Content Analyst Node.js 26 runtime is deployable here.
 - Firestore backups/PITR and usage beyond free quotas may cost extra. Select region, backup/restore, billing alerts, and spend controls before storing real financial data. Budget alerts do not automatically stop spending.
+
+The technology comparison and adoption rationale are recorded in [TECHNOLOGY_DECISIONS.md](./docs/TECHNOLOGY_DECISIONS.md); validate compatibility in Phase 1 and pin dependency versions only at the Phase 2 bootstrap.
 
 ## Visual identity and localization
 
@@ -149,7 +160,7 @@ The earlier 10–15-day estimate is not a delivery commitment and must be re-est
 - Integration-test Firebase Auth token verification, ownership, idempotent confirmation/rescheduling/cancellation, Firestore transactions/indexes, draft import, export, deletion, and failure states using the Firebase Emulator Suite.
 - Firebase Admin bypasses Firestore Security Rules: deny direct client Firestore access and enforce authorization in every API handler.
 - Minimize collection; use TLS, secret management, least privilege, redacted logs, backups, restore drills, and defined retention/deletion. Review applicable LGPD/GDPR obligations.
-- Open decisions: trademark/domain, verified competitor audit, final auth providers, Firebase region, backup policy, precise account recovery/deletion, partial-payment handling, recurrence edits, forecast horizon, visual assets/accessibility audit, and whether local draft retention is acceptable. Currency precision follows ISO currency minor-unit rules; confirm exact implementation/test coverage during domain design.
+- Remaining product work includes trademark/domain, verified competitor audit, and visual assets/accessibility audit. Phase 1 validates account deletion/retention, backup restore, budget alerts, region compatibility, and exact currency precision/test coverage before real data or production provisioning.
 - Offline synchronization is deferred; any future Dexie outbox needs idempotency and explicit conflict resolution. Bank access and AI remain out of scope.
 
 Spendwise is a feasible experiment, not a validated business. Start with the smallest public release, learn from usage, then decide whether to build the full authenticated product.

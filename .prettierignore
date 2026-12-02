@@ -9,3 +9,5 @@ tmp/
 playwright-report/
 test-results/
 package-lock.json
+spikes/phase-01/frontend/src/locales/*/messages.js
+spikes/phase-01/frontend/src/locales/*/messages.ts

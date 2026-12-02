@@ -24,7 +24,8 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 ## Pull request quality and security gate
 
 - Summarize the roadmap phase, behavior changes, and any API/data-contract changes.
-- Update TypeBox schemas and OpenAPI documentation together; validate both request and response boundaries at runtime.
+- Update shared Zod schemas in `packages/contracts/` and generated OpenAPI together; validate both request and response boundaries at runtime and include a focused contract test.
+- Keep code in its owning feature/package: routes compose, features own UI/query/API behavior, shared UI remains domain-independent, and `packages/domain/` contains only pure rules. Explain any new shared abstraction or layer in the PR rather than adding it by convention.
 - For account-owned data, test with at least two Firebase identities. Verify cross-account ID substitution is denied by the API, not merely hidden by the UI.
 - Test expired/revoked sessions, logout/account switching, and stale asynchronous responses whenever authentication or private client state changes.
 - Include focused unit, API, emulator, and UI tests appropriate to the change; use synthetic data.
@@ -33,7 +34,7 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 
 ## CI status
 
-This repository currently runs a dependency-free Markdown link check. The required application job passes with an explicit “not bootstrapped” result until the root npm lockfile exists, then runs `npm ci` plus `npm run check`; both job contexts are required on protected branches. Phase 2 must make that command cover formatting, lint, typecheck, unit/API tests, catalog validation, emulator authorization tests, and build; release phases add end-to-end and security checks.
+CI runs the dependency-free Markdown link check and a Phase 1 job that uses Node 22 and Java 21, installs the separate `packages/domain/` and `spikes/phase-01/` lockfiles with `npm ci`, then runs the spike's full `npm run check`. The separate root application job remains explicitly gated on the root npm lockfile, which is not yet part of the repository. The Phase 1 check includes Biome lint, Prettier format verification, type checks, tests, emulator authorization tests, Lingui compilation, and build. Phase 2 must consolidate these checks into the bootstrapped root workspace; release phases add end-to-end and security checks.
 
 ## Instructions for AI contributors
 

@@ -1,22 +1,82 @@
 # Spendwise Monorepo Structure
 
-Spendwise has its own independent Git repository. Keep its frontend and backend together; do not create separate repositories for them or combine Spendwise with SubTrack/SplitEasy.
+Spendwise has its own independent Git repository. Keep its frontend, backend, and only the genuinely shared packages together; do not combine it with SubTrack or SplitEasy.
+
+## Repository layout
 
 ```text
 spendwise/
-  frontend/                 # React + Vite SPA and public calculators
-  backend/                  # Firebase Functions v2 API for P1
+  frontend/
+    src/
+      app/                    # Router, providers, session/locale startup
+      routes/                 # Thin route modules that compose feature screens
+      features/               # Product capabilities, grouped by domain
+      components/
+        ui/                   # Reusable accessible primitives
+        layout/               # App shells and shared navigation
+      hooks/                  # Generic React hooks shared across features
+      lib/
+        http/                 # Typed fetch adapter
+        query/                # QueryClient and app-wide query defaults
+      mocks/                  # Client HTTP fixtures/handlers
+  backend/
+    src/
+      index.ts                # Firebase Functions exports
+      app.ts                  # Express application and route mounting
+      middleware/             # Authentication, validation/error boundary
+      features/               # API use cases organized by product domain
+      infrastructure/         # Firebase Admin initialization and adapters
+  packages/
+    contracts/
+      src/                    # Shared Zod request/response contracts
+    domain/
+      src/                    # Pure rules shared by preview and backend
   docs/
-  PROJECT_BRIEF.md
-  AI-PROJECT-GUIDE.md
-  README.md
-  .editorconfig
-  .gitattributes
-  .gitignore
-  .prettierignore
-  .prettierrc.json
-  package.json              # Root npm workspace; add at implementation bootstrap
-  package-lock.json         # One lockfile for this product
+  scripts/
+  package.json                # Root npm workspace
+  package-lock.json           # One lockfile for this product
 ```
 
-The `frontend/` and `backend/` directories are placeholders; application packages are not initialized. P0 calculators run locally in the frontend without an account or API. P1 adds Firebase Authentication, the Functions API, and Firestore. The backend owns Firebase CLI configuration, Firestore rules/indexes, and emulator setup. The frontend can deploy to its own Vercel project; Functions and Firestore deploy to Spendwise's Firebase project. Keep development and production Firebase projects separate. Do not add a shared package until real reuse is demonstrated.
+## Frontend feature organization
+
+Group UI and client behavior by product capability, such as `auth`, `transactions`, `wallets`, `calendar`, `projections`, and `calculators`. A feature may contain only the folders it actually needs:
+
+```text
+features/transactions/
+  api/                        # Calls through the shared HTTP adapter
+  components/                 # Transaction-specific UI
+    transaction-form/
+      TransactionForm.tsx
+      TransactionForm.test.tsx
+  hooks/                      # Query/mutation hooks and feature query keys
+  schemas/                    # Feature-only form schemas, when needed
+  types/                      # Feature-only UI/view types, when needed
+  utils/                      # Presentation-only helpers, not financial rules
+  query-keys.ts                # Feature query-key factory, when needed
+```
+
+Create only the feature folders a capability actually needs; this is a menu, not a required template. `api/` calls the shared HTTP adapter, `hooks/` owns feature queries/mutations, `schemas/` contains feature-only form validation, and `types/` contains feature-only view types. Infer transport DTOs from `packages/contracts/` rather than duplicating them in feature types. Keep financial rules in `packages/domain/`; feature `utils/` is for presentation-only helpers.
+
+Routes own URL parsing and page composition; features own their screens, API calls, and interaction state. Feature modules must not import route modules. Put generic, domain-independent controls in `components/ui`; shared app shells belong in `components/layout`. Feature code must use shared UI wrappers consistently; implementations that directly wrap native controls or Radix primitives stay inside `components/ui`.
+
+Give each behavior-bearing feature component its own kebab-case folder when it has meaningful logic or focused tests, with the component and test together (for example, `components/transaction-form/TransactionForm.tsx` and `TransactionForm.test.tsx`). Small, purely presentational pieces may stay with their parent component. Do not create a folder for every trivial JSX fragment or create a separate test-only tree.
+
+Generic React hooks shared by multiple features belong in `frontend/src/hooks/`, not inside an arbitrary feature. A `useMediaQuery` hook is a useful shared pattern only when JavaScript must make a responsive behavior decision (for example, choosing a dialog versus a mobile sheet). Prefer Tailwind/CSS responsive utilities for visual layout; do not mirror breakpoints in JavaScript without a behavioral need. If implemented, use `window.matchMedia` with `useSyncExternalStore` and clean up its change listener.
+
+## Backend feature organization
+
+Keep HTTP handlers and use cases near the backend feature they serve. A feature may add a `repository.ts` when it needs a clear Firestore boundary; simple operations do not need a repository/service/controller layer just to satisfy a template. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
+
+## Package boundaries
+
+- `packages/contracts` owns transport schemas and DTOs shared across the browser and API. Use Zod 4 and generate OpenAPI from those contracts.
+- `packages/domain` owns only pure, deterministic money, date, projection, and recurrence rules needed by both browser previews and the authoritative backend. It must not import React, Firebase, Express, browser globals, or transport schemas.
+- The backend validates requests using `contracts`, maps them to domain inputs, runs authoritative rules from `domain`, then persists through Firebase Admin.
+- The frontend may use `domain` for immediate previews, but displayed persisted results must come from the API. UI form schemas may refine presentation requirements but must not duplicate transport contracts or financial rules.
+- Do not add a package for a single-layer helper, framework wrapper, or speculative future feature. Keep offline/Dexie code out of the initial structure.
+
+## Testing placement
+
+Co-locate focused unit/component tests with their feature or package, beside the implementation they exercise. Keep Firebase Emulator integration tests in the backend test boundary and end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production Firebase projects.
+
+The `frontend/` and `backend/` directories are planning placeholders until Phase 2. P0 calculators run locally in the frontend without an account or API. P1 adds Firebase Authentication, the Functions API, and Firestore as the backend-owned source of truth. Keep development and production Firebase projects separate.

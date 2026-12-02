@@ -5,13 +5,16 @@
 - [Product brief](../PROJECT_BRIEF.md)
 - [Implementation guide](./IMPLEMENTATION_GUIDE.md)
 - [Decisions and open questions](./DECISIONS.md)
+- [Financial rules and worked examples](./FINANCIAL_RULES.md)
 - [Roadmap](./ROADMAP.md)
 - [Research and feasibility](./RESEARCH.md)
+- [Technology decisions and Jungle Gaming comparison](./TECHNOLOGY_DECISIONS.md)
 
 ## Technical design
 
 - [Tech stack](./TECH_STACK.md)
 - [Architecture](./ARCHITECTURE.md)
+- [Monorepo structure](../MONOREPO_STRUCTURE.md)
 - [Data model](./DATA_MODEL.md)
 - [Frontend](./FRONTEND.md)
 - [Screen reference guide](./SCREEN_REFERENCE_GUIDE.md)

@@ -3,6 +3,9 @@ dist/
 build/
 coverage/
 reports/
+packages/domain/.build/
+spikes/phase-01/frontend/src/locales/*/messages.js
+spikes/phase-01/frontend/src/locales/*/messages.ts
 .env
 .env.*
 !.env.example
