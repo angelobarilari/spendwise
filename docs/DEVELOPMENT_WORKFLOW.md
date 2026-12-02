@@ -5,7 +5,7 @@
 - `main` contains reviewed, release-ready work.
 - `develop` is the integration branch.
 - Every implementation phase in [ROADMAP.md](./ROADMAP.md) gets its own branch, created from the latest `develop`: `phase/<two-digit-number>-<short-slug>` (for example, `phase/03-authenticated-api`).
-- For work outside a roadmap phase, use `feature/<slug>` or `fix/<slug>`. Urgent production corrections use `hotfix/<slug>` from `main`.
+- For work outside a roadmap phase, use `feature/<slug>` or `fix/<slug>`. Branch synchronization uses `sync/<slug>`; urgent production corrections use `hotfix/<slug>` from `main`.
 - Do not combine unrelated phases in one branch or pull request.
 
 ## Required flow
@@ -16,7 +16,8 @@
 4. Run the checks available in the repository. Once the application is bootstrapped, `npm run check` is the required aggregate check; include Firebase Emulator Suite authorization tests for API/data changes.
 5. Push the phase branch and open a pull request into `develop`. The project CI must pass before merge.
 6. Promote completed, release-ready work by opening a separate `develop` → `main` pull request. CI must pass again; never promote an unverified feature branch directly to `main`.
-7. For a hotfix, open a CI-checked pull request to `main`, then back-merge `main` into `develop`.
+7. For a hotfix, open a CI-checked pull request to `main`.
+8. After a promotion or hotfix, if `main` is ahead of `develop`, create a `sync/main-to-develop` branch from `develop`, merge `main` into it, and open a CI-checked pull request into `develop`. This keeps strict branch-freshness checks satisfiable without pushing directly to a protected branch.
 
 Never commit or push directly to `main` or `develop`, bypass required checks, force-push protected branches, or merge a phase that has not met its roadmap exit gate. Use the repository's configured merge strategy and keep pull requests focused on one phase.
 
@@ -32,7 +33,7 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 
 ## CI status
 
-This repository currently runs a dependency-free Markdown link check. The application job activates when the root npm lockfile exists and runs `npm ci` plus `npm run check`. Phase 2 must make that command cover formatting, lint, typecheck, unit/API tests, catalog validation, emulator authorization tests, and build; release phases add end-to-end and security checks.
+This repository currently runs a dependency-free Markdown link check. The required application job passes with an explicit “not bootstrapped” result until the root npm lockfile exists, then runs `npm ci` plus `npm run check`; both job contexts are required on protected branches. Phase 2 must make that command cover formatting, lint, typecheck, unit/API tests, catalog validation, emulator authorization tests, and build; release phases add end-to-end and security checks.
 
 ## Instructions for AI contributors
 
