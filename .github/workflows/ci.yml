@@ -17,7 +17,7 @@ concurrency:
 jobs:
   documentation-and-contracts:
     name: Documentation and contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       has_app: ${{ steps.detect.outputs.has_app }}
     steps:
@@ -38,7 +38,7 @@ jobs:
   application:
     name: Application checks
     needs: documentation-and-contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
@@ -70,7 +70,7 @@ jobs:
 
   phase-01-spike:
     name: Phase 1 spike checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
@@ -80,15 +80,14 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: |
-            packages/domain/package-lock.json
+            package-lock.json
             spikes/phase-01/package-lock.json
       - name: Set up Java
         uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install domain dependencies
-        working-directory: packages/domain
+      - name: Install root workspace dependencies
         run: npm ci
       - name: Install Phase 1 dependencies
         working-directory: spikes/phase-01
