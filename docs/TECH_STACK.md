@@ -2,19 +2,21 @@
 
 ## Planned stack
 
-This is the approved direction for the Spendwise foundation, informed by the Jungle Gaming implementation but adapted to a private financial application. No dependencies are installed yet. Run the compatibility spikes in [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md), then pin versions and lockfiles during Phase 2 bootstrap.
+This is the approved direction for the Spendwise foundation, informed by the Jungle Gaming implementation but adapted to a private financial application. Phase 1 uses isolated spike workspaces; the production application and its single root lockfile are not bootstrapped yet. Finalize and consolidate versions during Phase 2.
 
 | Area | Planned technology | Spendwise-specific use |
 | --- | --- | --- |
 | Runtime and workspace | Firebase-supported Node.js LTS, npm workspaces | One repository with `frontend/`, `backend/`, `packages/contracts/`, `packages/domain/`, and root documentation |
 | Language | Strict TypeScript, ESM | Frontend, Functions API, shared contracts, and pure domain rules |
-| Frontend/build | React, Vite | Responsive SPA; static public-route prerender is conditional on a safe Phase 1 spike |
+| Calendar/date arithmetic | `@js-temporal/polyfill` 0.5.1 | `Temporal.PlainDate` for civil dates, `PlainYearMonth` for calendar recurrence, and `ZonedDateTime` for the saved account timezone |
+| Currency presentation | Native `Intl.NumberFormat` / `Intl.DateTimeFormat` | Locale-aware display and ISO currency precision; domain values remain integer minor units with no FX conversion |
+| Frontend/build | React, Vite | Responsive SPA; Phase 1 keeps public and private views in the runtime SPA because no measurable prerender/SEO benefit is established |
 | Routing | TanStack Router | Typed route tree and validation of non-sensitive search state |
 | Remote state | TanStack Query | API queries/mutations, caching, cancellation, invalidation, and refetch |
 | Forms | React Hook Form + Zod resolver | Multi-field account and transaction forms; local state remains suitable for trivial controls |
 | UI/style | Tailwind CSS 4 with official Vite plugin; selected shadcn/ui components backed by Radix UI; Lucide React icons | Accessible, customizable dialogs, sheets, fields, selectors, and consistent icons |
 | Runtime contracts | Zod 4 in `packages/contracts/` | Shared request/response validation and inferred types for frontend and backend |
-| API documentation | OpenAPI generated from shared Zod schemas | Contract reference and CI drift detection; choose a maintained compatible generator during Phase 1 |
+| API documentation | `@asteasolutions/zod-to-openapi` generated from shared Zod schemas | Generator works in the Firebase spike; add a committed artifact and CI drift check during Phase 2 |
 | HTTP client | Firebase Authentication SDK + one typed native `fetch` adapter | Attach Firebase ID tokens, normalize safe errors, and support `AbortSignal`; Axios is not needed |
 | Backend/API | Firebase Cloud Functions v2 HTTP function with Express routing | Authenticated REST API; API remains the only client data-access path |
 | Database | Cloud Firestore Standard + Firebase Admin SDK | Authoritative server-side records; no SQL or relational joins |
@@ -22,7 +24,7 @@ This is the approved direction for the Spendwise foundation, informed by the Jun
 | Browser cache | TanStack Query in-memory cache; IndexedDB/Dexie only if separately approved later | Remote state is never a second authority; no offline write outbox in P1 |
 | Localization | Lingui + ICU catalogs | English source (`en`) and Brazilian Portuguese (`pt-BR`) |
 | Tests | Vitest, Testing Library, MSW, Firebase Emulator Suite, Playwright | Unit/domain, client HTTP, backend authorization/integration, and browser flows |
-| Quality/audits | ESLint + typescript-eslint, Prettier, EditorConfig, Lighthouse | Formatting/lint/type/test gates and measured public-page performance/accessibility audits |
+| Quality/audits | Biome lint, Prettier, EditorConfig, Lighthouse | Formatting/lint/type/test gates and measured public-page performance/accessibility audits |
 | Hosting | Vercel for the SPA; Firebase Functions and Firestore on Google Cloud | Separate Firebase projects per product and environment; evaluate region, backups, privacy, and cost |
 
 ## API, authentication, and data ownership
@@ -51,13 +53,13 @@ The MVP is online-first and sends reads/writes through the API. TanStack Query m
 
 ## UI component system
 
-Use selected shadcn/ui components backed by Radix UI primitives, customized to Spendwise design tokens. Adopt accessible dialogs, mobile sheets, popovers, selects, and tooltips when needed; do not generate a broad component library speculatively. Use Tailwind CSS 4 with the official Vite plugin and Lucide React consistently. Validate keyboard/focus behavior, labels, contrast, reduced motion, and responsive layouts for each adopted primitive.
+Use Tailwind utility classes in component markup and shared generic controls from `components/ui/`; feature code must not mix native labels/inputs with direct Radix imports. Keep authored CSS to framework imports, global tokens/base styles, and cases utilities cannot reasonably express. Do not style components through semantic CSS selectors such as `.card` or `.page-shell`. Use selected shadcn/ui patterns backed by Radix UI primitives, customized to Spendwise design tokens. Adopt accessible dialogs, mobile sheets, popovers, selects, and tooltips when needed; do not generate a broad component library speculatively. Use Tailwind CSS 4 with the official Vite plugin and Lucide React consistently. Validate keyboard/focus behavior, labels, contrast, reduced motion, and responsive layouts for each adopted primitive.
 
 ## Realtime and public prerender
 
 Do not use Socket.IO in P1: there is no approved realtime collaboration or feed requirement. After successful mutations, invalidate or update relevant TanStack Query data; refetch on reconnect and foreground as appropriate. Revisit push/event transport only against a documented product need and cost/security review.
 
-Public landing/help/calculator pages may benefit from static prerendering. Phase 1 must test a public-only prototype before choosing a prerender approach. Never prerender authenticated routes, financial records, session state, or user-entered calculator values into static/shared HTML caches. Skip custom SSR if the measured benefit does not justify its complexity.
+Phase 1 rejected custom static prerendering: the current prototype has no public SEO content, and no measurable benefit offsets the extra rendering/cache complexity. Vite serves a static application shell; authenticated data and user-entered values remain runtime-only. Reassess if public landing/help/calculator pages acquire a measurable SEO or performance requirement. Never prerender authenticated routes, financial records, session state, or user-entered calculator values into static/shared HTML caches.
 
 ## Hosting and cost controls
 
@@ -67,8 +69,8 @@ Keep the frontend and backend in one repository but configure separate Vercel an
 
 ## Deliberate exclusions
 
-Do not add Axios, Socket.IO, Zustand, Mantine, Recharts, NestJS, or a second schema-validation library by default. Keep bank connections, open banking, payment processing, and third-party financial-data imports out of the MVP. [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md) records the rationale and criteria for revisiting exclusions.
+Do not add Axios, Socket.IO, Zustand, Mantine, Recharts, NestJS, Dinero.js, or a second schema-validation library by default. Keep bank connections, open banking, payment processing, and third-party financial-data imports out of the MVP. [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md) records the rationale and criteria for revisiting exclusions.
 
 ## Bootstrap gates
 
-No package manifest or dependency is present yet. Phase 1 verifies Firebase-supported Node, Functions v2 + Express routing, Auth token verification, Zod 4/OpenAPI compatibility, TanStack Router/Query cache isolation, React Hook Form/resolver, selected shadcn/Radix components, Firestore document/index design, Emulator Suite, Vercel-to-Functions CORS, Tailwind/Vite compatibility, Lingui extraction/build, static public prerender safety, backups/restore, pricing, and reproducible monorepo commands. Pin versions only during Phase 2 bootstrap after the spikes.
+The Phase 1 spikes use isolated manifests and lockfiles, including a separate domain-package lockfile for Temporal because the final npm-workspace root is intentionally deferred. Phase 2 consolidates these into one root lockfile. Phase 1 verifies Firebase-supported Node, Functions v2 + Express routing, Auth token verification, Zod 4/OpenAPI compatibility, Temporal date/time behavior, exact Intl currency presentation, TanStack Router/Query cache isolation, React Hook Form/resolver, selected shadcn/Radix components, Firestore document/index design, Emulator Suite, Vercel-to-Functions CORS, Tailwind/Vite compatibility, Lingui extraction/build, and the decision to defer static prerender. Real backup/restore, exact pricing, and billing controls remain external operational gates.

@@ -1,0 +1,29 @@
+{
+  "name": "spendwise-phase-01-spikes",
+  "private": true,
+  "workspaces": [
+    "contracts",
+    "functions",
+    "frontend"
+  ],
+  "scripts": {
+    "prepare": "cd ../.. && husky spikes/phase-01/.husky",
+    "lint": "biome lint --error-on-warnings contracts/src functions tests frontend/src ../../packages/domain/src ../../packages/domain/tests",
+    "format": "prettier --ignore-path ../../.prettierignore --write package.json contracts/package.json functions/package.json frontend/package.json contracts/src functions tests frontend/src ../../packages/domain/tsconfig.json ../../packages/domain/src ../../packages/domain/tests",
+    "format:check": "prettier --ignore-path ../../.prettierignore --check package.json contracts/package.json functions/package.json frontend/package.json contracts/src functions tests frontend/src ../../packages/domain/tsconfig.json ../../packages/domain/src ../../packages/domain/tests",
+    "quality": "npm run lint && npm run format:check",
+    "build:domain": "tsc --project ../../packages/domain/tsconfig.json",
+    "test:domain": "node --test ../../packages/domain/tests/calculators.test.mjs ../../packages/domain/tests/lifecycle.test.mjs",
+    "test:contracts": "node --test tests/contracts.test.mjs",
+    "test:api": "npm run build:domain && node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --project demo-spendwise --only auth,firestore,functions \"node --test tests/integration.mjs\"",
+    "check:frontend": "npm run check --workspace=spendwise-phase-01-frontend-spike",
+    "check": "npm run quality && npm run build:domain && npm run test:domain && npm run test:contracts && npm run test:api && npm run check:frontend"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "firebase-tools": "15.37.0",
+    "husky": "9.1.7",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2"
+  }
+}

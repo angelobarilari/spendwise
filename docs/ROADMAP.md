@@ -2,9 +2,9 @@
 
 ## Status and execution rules
 
-This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions and documentation are merged into `develop`; implementation phases 1 onward are pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions and documentation are merged into `develop`; Phase 1 technical spikes are in progress and later phases remain pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
-Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Vitest, Testing Library, MSW, Playwright, ESLint, and Prettier. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
+Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
@@ -26,7 +26,7 @@ This is the engineering roadmap's Phase 0; it is separate from the product brief
 
 ### Phase 0 exit gate
 
-Phase 0 product decisions and documentation are approved and merged into `develop`; Phase 0 exits. Phase 1 must verify runtime/region/pricing compatibility, privacy and retention obligations, cost alerts, deletion workflows, and backup restoration. No real financial data or production services before the relevant validation gates pass.
+Phase 0 product decisions and documentation are approved and merged into `develop`; Phase 0 exits. Phase 1 has verified the Firebase-supported Node 22 runtime and public Firestore/Functions compatibility for São Paulo. Pricing, privacy and retention obligations, billing alerts/load limits, deletion workflows, and backup restoration remain gates. No real financial data or production services before the relevant validation gates pass.
 
 ## Phase 1 — Run focused technical spikes
 
@@ -35,32 +35,39 @@ Phase 0 product decisions and documentation are approved and merged into `develo
 
 ### Deliverables
 
-- [ ] Implement and validate the four P0 calculators locally, with no account/API dependency.
-- [ ] Prototype Functions v2 + Express, shared Zod contracts, Firebase Auth token verification, and Firestore with the Emulator Suite for P1.
-- [ ] Prototype Zod 4 shared schemas and an OpenAPI generator against the Firebase-supported Node runtime; verify frontend/backend package sharing and contract-drift checks.
-- [ ] Prototype TanStack Router search validation, TanStack Query UID-scoped cache cleanup, React Hook Form + Zod resolver, and selected shadcn/Radix primitives.
-- [ ] Evaluate public-only static prerender safety and benefit; reject the approach if private finance data could enter output or if complexity exceeds measurable value.
-- [ ] Test account sign-in, token expiry/revocation, CORS/origin handling, and owner isolation.
-- [ ] Use two independent Firebase identities to test every read/write/export/import path, including guessed or substituted IDs; inaccessible records reveal no other account's existence or content.
-- [ ] Test logout, account switching, expired tokens, and late responses so no cached or in-flight Account A data appears in Account B's session.
-- [ ] Validate stable error envelopes for malformed requests, authorization failures, conflicts, rate limits, and backend outages without leaking internals.
-- [ ] Prototype transaction create/edit and due-date confirmation UI for income and expenses, including expected/actual amount differences and all reminder outcomes.
-- [ ] Prototype atomic API transitions for confirm, reschedule, cancel, and correction; verify idempotency, version checks, and account ownership in the Emulator Suite.
-- [ ] Prove same-day opening-snapshot acknowledgement, rejection of pre-snapshot confirmed dates, correction history, and linked compensating reversal behavior.
-- [ ] Simulate a committed confirmation whose response is lost; retry with the same key/payload and verify the balance effect occurs once. Verify same-key/different-payload and stale-version conflicts preserve the user's draft.
-- [ ] Verify `OVERDUE` changes at the user's local date boundary on read, without a scheduled job or persisted overdue state.
-- [ ] Verify travel does not change the saved account timezone and changing that setting preserves existing civil dates.
-- [ ] Test transaction boundaries, stable IDs, duplicate idempotency keys, stale-version conflicts, and recurrence identity.
-- [ ] Optionally prototype Dexie cache/outbox replay with duplicate delivery, API outage, expired auth, and conflict fixtures; this does not block the online MVP.
-- [ ] Test projection behavior with a fixed/injected clock and delayed expected payments.
-- [ ] Prototype Lingui extraction, English catalog, pt-BR switch, plural handling, and production Vite build.
-- [ ] Verify Firebase-supported Node runtime, Functions/Firestore region compatibility, São Paulo data-processing terms, exact pricing, and R$ 50/month budget alerts at 50/80/100%; test `minInstances: 0` and load-test the maximum instance limit.
+- [x] Implement and validate the four P0 calculators locally, with no account/API dependency.
+- [x] Replace hand-written civil-date and month-length arithmetic with Temporal; validate recurrence anchors, leap/month-end behavior, and account-timezone date derivation.
+- [x] Use native `Intl` for currency presentation with exact minor-unit input; assess and reject Dinero.js for the current four-currency/no-FX scope.
+- [x] Prototype Functions v2 + Express, shared Zod contracts, Firebase Auth token verification, and Firestore with the Emulator Suite for P1.
+- [x] Prototype Zod 4 shared schemas and `@asteasolutions/zod-to-openapi` against the Firebase-supported Node 22 runtime; verify frontend/backend package sharing and generated OpenAPI output.
+- [x] Prototype TanStack Router search validation, TanStack Query UID-scoped cache cleanup, React Hook Form + Zod resolver, and selected shadcn/Radix primitives.
+- [x] Verify Tailwind utility-first component styling with shared accessible Button, Checkbox, Input, Label, and Select primitives; keep authored CSS limited to the Tailwind entry/global foundations.
+- [x] Evaluate public-only static prerender safety and benefit; defer custom prerendering because the current prototype has no public SEO content or measurable benefit, and keep private data runtime-only.
+- [x] Test account sign-in, token revocation, CORS/origin handling, and owner isolation with synthetic identities.
+- [x] Use two independent Firebase identities to test owner-only reads/writes for implemented wallet and transaction routes, including cross-account edits and guessed IDs; Firestore direct access is denied.
+- [ ] Add and test owner-only export/import routes before expanding cross-account coverage to those paths.
+- [x] Test UID-scoped cache cleanup, late-response protection, revoked tokens, and emulator authorization behavior.
+- [ ] Test the complete browser logout/account-switch flow after authenticated app screens exist.
+- [x] Verify stable safe error envelopes for invalid contracts, authentication, ownership, snapshot-boundary, and version/idempotency conflicts without exposing internal details.
+- [ ] Normalize malformed-JSON errors produced before the Express app by the Functions runtime, then implement rate-limit responses and test backend outage/fault-injection behavior before public deployment; emulator behavior does not represent distributed production throttling.
+- [x] Prototype pending transaction create/edit forms, income/expense-specific confirmation amounts, and confirm/not-yet/reschedule/cancel reminder outcomes; API create/edit operations are version-checked and idempotent.
+- [x] Prototype atomic API transitions for confirm, reschedule, cancel, and correction; verify idempotency, version checks, and account ownership in the Emulator Suite.
+- [x] Prove same-day opening-snapshot acknowledgement, rejection of pre-snapshot confirmed dates, correction history, and linked compensating reversal behavior.
+- [x] Simulate a committed confirmation whose response is lost; retry with the same key/payload and verify the balance effect occurs once. Verify same-key/different-payload and stale-version conflicts preserve the user's draft.
+- [x] Verify `OVERDUE` changes at the user's local date boundary on read, without a scheduled job or persisted overdue state.
+- [x] Verify the saved account timezone is used regardless of request headers, and changing it preserves stored civil dates.
+- [x] Test transaction boundaries, stable IDs, duplicate idempotency keys, stale-version conflicts, and recurrence identity.
+- [x] Defer Dexie/outbox replay; the approved P1 remains online-only and no offline mutation queue is introduced.
+- [x] Test projection behavior with explicit civil-date inputs and delayed expected payments.
+- [x] Prototype Lingui extraction, English catalog, pt-BR switch, plural handling, and production Vite build.
+- [x] Verify Firebase supports Node 22 and that Firestore Standard and Functions v2 list `southamerica-east1`; retain São Paulo as the candidate region.
+- [ ] Review São Paulo data-processing terms, estimate exact service pricing, and verify R$ 50/month budget alerts at 50/80/100% in an authorized Firebase project; test `minInstances: 0` and load-test the maximum instance limit.
 - [ ] Prototype recent-auth account deletion, immediate access blocking, resumable deletion within 7 days, 14-day backup retention, and deletion-tombstone replay before restored data is accessible.
 - [ ] Restore a synthetic daily backup into an isolated database and measure the approved RPO (≤24 hours) and RTO (≤1 business day); do not provision production.
 
 ### Verification and exit gate
 
-Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors and unsupported cases are documented. Confirm the selected Auth providers, supported Node runtime, São Paulo region compatibility, retention/privacy review, budget controls, and successful restore drill. Keep production provisioning blocked until these checks pass.
+Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors and unsupported cases are documented. Confirm the selected Auth providers, privacy/retention review, budget controls, and successful restore drill. Node 22 and public São Paulo region compatibility are documented; keep production provisioning blocked until remaining checks pass.
 
 ## Phase 2 — Establish the project foundation
 
@@ -75,11 +82,12 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 - [ ] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
 - [ ] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
 - [ ] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.
+- [ ] Add owner-only account export and validated import flows; preserve existing data on rejected imports and audit sensitive operations.
 - [ ] Add React Hook Form + Zod resolver for complex forms and validate the transaction/account flows with shared schemas at UI and API boundaries.
-- [ ] Add public-route prerender only if the Phase 1 spike proves it safe and useful; private routes and financial inputs/results must remain runtime-only.
+- [x] Defer public-route prerendering because the current prototype has no SEO requirement or measurable benefit; keep all private routes and financial inputs/results runtime-only.
 - [ ] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
 - [ ] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
-- [ ] Configure ESLint + typescript-eslint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
+- [ ] Configure Biome lint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
 - [ ] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
 - [ ] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
 - [ ] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.

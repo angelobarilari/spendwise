@@ -34,7 +34,7 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 
 ## CI status
 
-This repository currently runs a dependency-free Markdown link check. The required application job passes with an explicit “not bootstrapped” result until the root npm lockfile exists, then runs `npm ci` plus `npm run check`; both job contexts are required on protected branches. Phase 2 must make that command cover formatting, lint, typecheck, generated OpenAPI drift, shared-contract tests, unit/API tests, catalog validation, emulator authorization tests, and build; release phases add end-to-end and security checks.
+CI runs the dependency-free Markdown link check and a Phase 1 job that uses Node 22 and Java 21, installs the separate `packages/domain/` and `spikes/phase-01/` lockfiles with `npm ci`, then runs the spike's full `npm run check`. The separate root application job remains explicitly gated on the root npm lockfile, which is not yet part of the repository. The Phase 1 check includes Biome lint, Prettier format verification, type checks, tests, emulator authorization tests, Lingui compilation, and build. Phase 2 must consolidate these checks into the bootstrapped root workspace; release phases add end-to-end and security checks.
 
 ## Instructions for AI contributors
 
