@@ -2,7 +2,7 @@
 
 ## Status and execution rules
 
-This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions and Phase 1 technical compatibility spikes are merged into `develop`. Phase 2 project-foundation work is in progress on its own branch; later phases remain pending. The root workspace, local emulator API, authenticated export/import routes, and core validation gates are implemented; the remaining Phase 2 UI form work and pull request gate are not yet complete. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions and Phase 1 technical compatibility spikes are merged into `develop`. Phase 2 implementation is complete on its phase branch, with a CI-checked pull request open for review; later phases remain pending. User-facing transaction/account forms remain in Phase 4, while this phase establishes the React Hook Form/Zod foundation and authenticated import API. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
 Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
 
@@ -83,7 +83,7 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 - [x] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
 - [x] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.
 - [x] Add owner-only account export and validated import flows; preserve existing data on rejected imports and audit sensitive operations.
-- [ ] Add React Hook Form + Zod resolver for complex forms and validate the transaction/account flows with shared schemas at UI and API boundaries.
+- [x] Add React Hook Form + Zod resolver to the frontend foundation and validate the implemented account-import boundary with shared schemas; defer user-facing transaction/account forms to Phase 4.
 - [x] Defer public-route prerendering because the current prototype has no SEO requirement or measurable benefit; keep all private routes and financial inputs/results runtime-only.
 - [x] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
 - [x] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
@@ -92,7 +92,8 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 - [x] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
 - [x] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.
 - [x] Document clean-clone setup, emulator workflow, synthetic test data, and secret handling.
-- [ ] Follow [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md): one branch per roadmap phase, PR into `develop`, then a CI-checked `develop` → `main` promotion; require PRs and CI on both protected branches.
+- [x] Use one branch for this phase and open a CI-checked PR into `develop` as documented in [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md).
+- [ ] After the phase PR is merged, promote `develop` → `main` through a separate CI-checked PR; require PRs and CI on both protected branches.
 - [x] Configure CI with required documentation/contract and application-check jobs; the app job explicitly reports “not bootstrapped” until its lockfile exists, then runs the full lockfile-based check suite.
 
 ### Tests and exit gate
