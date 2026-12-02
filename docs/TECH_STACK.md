@@ -6,7 +6,7 @@ This is the approved direction for the Spendwise foundation, informed by the Jun
 
 | Area | Planned technology | Spendwise-specific use |
 | --- | --- | --- |
-| Runtime and workspace | Firebase-supported Node.js LTS, npm workspaces | One repository with `frontend/`, `backend/`, `packages/contracts/`, and root documentation |
+| Runtime and workspace | Firebase-supported Node.js LTS, npm workspaces | One repository with `frontend/`, `backend/`, `packages/contracts/`, `packages/domain/`, and root documentation |
 | Language | Strict TypeScript, ESM | Frontend, Functions API, shared contracts, and pure domain rules |
 | Frontend/build | React, Vite | Responsive SPA; static public-route prerender is conditional on a safe Phase 1 spike |
 | Routing | TanStack Router | Typed route tree and validation of non-sensitive search state |
@@ -36,6 +36,12 @@ Zod schemas in `packages/contracts/` define the shared runtime request/response 
 TanStack Router owns navigation and URL-safe search parameters; TanStack Query owns asynchronous server state. Use the saved account UID and all query inputs in private query keys. On logout, account switch, or token expiry, cancel in-flight queries, clear the former account's cache, then load the next account's data. Do not retry financial mutations automatically; idempotency keys and explicit user recovery govern retries.
 
 Use React Hook Form with the Zod resolver for complex transaction, onboarding, recurrence, account, import, and deletion forms. Keep financial calculations in pure domain modules and server authorization on the backend. UI route guards do not authorize API operations.
+
+## Feature and package boundaries
+
+Keep route modules thin and organize frontend screens/interactions by feature. Feature-owned components, Query hooks/keys, and API operations stay together; only domain-independent primitives and app shells belong in shared UI/layout folders. Split complex interactions into focused typed components/controllers when that improves ownership and testability, but do not add empty folders or layers by convention alone.
+
+`packages/contracts/` owns shared transport schemas/DTOs and generated OpenAPI. `packages/domain/` owns deterministic, side-effect-free financial rules shared by frontend previews and backend calculations. Neither package imports React, Firebase, Express, or browser-only APIs. The backend still verifies identity, enforces ownership, and decides what is persisted.
 
 ## HTTP and offline boundary
 

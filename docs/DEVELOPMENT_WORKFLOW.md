@@ -25,6 +25,7 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 
 - Summarize the roadmap phase, behavior changes, and any API/data-contract changes.
 - Update shared Zod schemas in `packages/contracts/` and generated OpenAPI together; validate both request and response boundaries at runtime and include a focused contract test.
+- Keep code in its owning feature/package: routes compose, features own UI/query/API behavior, shared UI remains domain-independent, and `packages/domain/` contains only pure rules. Explain any new shared abstraction or layer in the PR rather than adding it by convention.
 - For account-owned data, test with at least two Firebase identities. Verify cross-account ID substitution is denied by the API, not merely hidden by the UI.
 - Test expired/revoked sessions, logout/account switching, and stale asynchronous responses whenever authentication or private client state changes.
 - Include focused unit, API, emulator, and UI tests appropriate to the change; use synthetic data.

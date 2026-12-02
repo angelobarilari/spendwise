@@ -10,7 +10,11 @@
 - Pure cash-flow and recurrence rules; ISO currency-specific integer minor units, never floating-point currency.
 - Explicit forecast/actual types; no silent fallbacks in calculations or persistence.
 - Keep `frontend/` and `backend/` in this product's single monorepo; other products have their own repositories.
-- Group code and tests by implemented module; do not create unused infrastructure.
+- Use feature-oriented folders: thin routes compose feature screens; feature-owned components, hooks, and API calls stay together. Generic accessible primitives and app layouts live in separate shared folders.
+- Keep shared Zod transport contracts in `packages/contracts/` and pure, deterministic money/date/projection/recurrence logic in `packages/domain/`; neither package may depend on React or Firebase.
+- Backend feature routes orchestrate use cases; authentication middleware and Firebase Admin setup are cross-cutting. Add repositories or extra controllers only when they clarify a real boundary.
+- Co-locate unit/component tests with their feature/package; keep emulator integration tests in the backend boundary and Playwright flows in `tests/e2e/`.
+- Group code and tests by implemented module; create only folders/layers that have actual work to own.
 - Prefer native APIs when sufficient; new dependencies need demonstrated need.
 - ESLint checks; Prettier formats separately; lockfile is required.
 - Check in `.editorconfig`, `.gitattributes`, and Prettier settings for consistent UTF-8/LF.

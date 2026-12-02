@@ -2,13 +2,13 @@
 
 ## Status and execution rules
 
-This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions are approved and its documentation branch is awaiting PR integration; implementation phases 1 onward are pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions and documentation are merged into `develop`; implementation phases 1 onward are pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
-Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Vitest, Testing Library, MSW, Playwright, ESLint, and Prettier. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo with `frontend/`, `backend/`, and `packages/contracts/`; do not combine it with the other products' repositories.
+Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Vitest, Testing Library, MSW, Playwright, ESLint, and Prettier. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
-This is the engineering roadmap's Phase 0; it is separate from the product brief's “P0” public-calculator release. The product owner approved the rules and worked examples in [DECISIONS.md](./DECISIONS.md) and [FINANCIAL_RULES.md](./FINANCIAL_RULES.md) on 2026-12-02. Phase 0 decisions and documentation are complete on the phase branch; formal integration into `develop` awaits the open PR. Technical and operational verification is scheduled in Phase 1 before real data or production provisioning.
+This is the engineering roadmap's Phase 0; it is separate from the product brief's “P0” public-calculator release. The product owner approved the rules and worked examples in [DECISIONS.md](./DECISIONS.md) and [FINANCIAL_RULES.md](./FINANCIAL_RULES.md) on 2026-12-02. Phase 0 decisions and documentation are merged into `develop`. Technical and operational verification is scheduled in Phase 1 before real data or production provisioning.
 
 **Objective:** agree on transaction lifecycle, financial semantics, account access, and recovery before implementation.
 **Dependencies:** none.
@@ -26,7 +26,7 @@ This is the engineering roadmap's Phase 0; it is separate from the product brief
 
 ### Phase 0 exit gate
 
-Phase 0 product decisions and documentation are approved and complete on this branch. Once the PR is integrated into `develop`, Phase 0 exits. Phase 1 must verify runtime/region/pricing compatibility, privacy and retention obligations, cost alerts, deletion workflows, and backup restoration. No real financial data or production services before the relevant validation gates pass.
+Phase 0 product decisions and documentation are approved and merged into `develop`; Phase 0 exits. Phase 1 must verify runtime/region/pricing compatibility, privacy and retention obligations, cost alerts, deletion workflows, and backup restoration. No real financial data or production services before the relevant validation gates pass.
 
 ## Phase 1 — Run focused technical spikes
 
@@ -70,6 +70,8 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 ### Deliverables
 
 - [ ] Create an independent Spendwise monorepo containing `frontend/`, `backend/`, and `packages/contracts/`; keep other products in their own repositories.
+- [ ] Establish feature-oriented module boundaries from [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): thin route composition, feature-owned screens/API/query hooks, generic UI/layout separation, backend middleware/use cases/persistence ownership, and no empty template layers.
+- [ ] Create `packages/domain/` for deterministic, side-effect-free money/date/projection/recurrence rules shared by local previews and the authoritative backend; prove both frontend and Firebase Functions can consume it without platform-specific imports.
 - [ ] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
 - [ ] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
 - [ ] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.

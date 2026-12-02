@@ -14,6 +14,7 @@
 
 - [Tech stack](./TECH_STACK.md)
 - [Architecture](./ARCHITECTURE.md)
+- [Monorepo structure](../MONOREPO_STRUCTURE.md)
 - [Data model](./DATA_MODEL.md)
 - [Frontend](./FRONTEND.md)
 - [Screen reference guide](./SCREEN_REFERENCE_GUIDE.md)

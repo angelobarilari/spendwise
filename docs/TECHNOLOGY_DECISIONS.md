@@ -6,6 +6,8 @@ These choices come from comparing the actual dependency manifest, implementation
 
 Jungle Gaming demonstrates TanStack Router with URL search validation, TanStack Query for remote state, Zod schemas, React Hook Form, Axios, Socket.IO/MSW integration, shadcn/ui with Tailwind CSS 4, Vitest, Playwright, and Lighthouse. Spendwise already planned Vitest, Testing Library, MSW, Playwright, Firebase Emulator Suite, ESLint, Prettier, and Lighthouse; keep those tools and adapt their test boundaries to the authenticated API.
 
+The inspected source also uses feature folders (`features/auth`, `catalog`, `cart`, and others) that own only the API/hooks/components/utils they need; thin TanStack route modules compose those features; generic UI primitives and layout/media components are separated; and larger flows are split into typed subcomponents and focused controllers rather than one oversized page. Those organization principles are adopted below, while backend code receives its own server-side boundaries instead of copying the frontend tree.
+
 ## Adopt for Spendwise
 
 | Technology/pattern | Decision and Spendwise use | Guardrails |
@@ -18,6 +20,9 @@ Jungle Gaming demonstrates TanStack Router with URL search validation, TanStack 
 | shadcn/ui with Radix UI primitives | Use selected accessible primitives for dialogs, mobile sheets, popovers, selects, tabs, and tooltips, customized to Spendwise design tokens. | Treat shadcn as copied/adapted components, not a fixed visual system. Review focus management, keyboard support, labels, contrast, and mobile behavior. Avoid pulling components that the product does not use. |
 | Tailwind CSS 4 + Vite plugin | Standardize the UI on Tailwind CSS 4 with its official Vite plugin, subject to Node/Vite compatibility at bootstrap. | Keep design tokens and global styles centralized. Avoid mixing a second styling framework. |
 | Lucide React | Use one icon family for consistent, lightweight interface icons. | Provide accessible labels for icon-only controls; icons never carry status meaning by color alone. |
+| Feature-oriented organization | Group frontend code by capability, keep route modules thin, and separate generic UI/layout primitives from feature components. Split complex flows into cohesive typed components/controllers when that improves ownership and testability. | Each feature creates only the folders it needs. Do not move an entire page just to shorten a file, create empty layers, or add controller/repository abstractions without a real responsibility. Backend features use server-specific boundaries. |
+| Explicit package/module ownership | Keep transport contracts and pure financial rules in separate shared packages; keep authentication, API, and persistence adapters on their owning side of the frontend/backend boundary. | `packages/contracts` has Zod DTOs/OpenAPI and no platform dependencies. `packages/domain` contains only pure deterministic rules and no React/Firebase/Express/browser dependencies. Backend remains authoritative for auth and stored data. |
+| Test placement by boundary | Co-locate focused unit/component tests with a feature or shared package; keep emulator integration and browser E2E tests at their respective boundaries. | Use synthetic financial fixtures. MSW coverage does not replace Firebase Emulator authorization tests. |
 | Existing quality stack | Retain Vitest, Testing Library, MSW, Firebase Emulator Suite, Playwright, ESLint, Prettier, and Lighthouse. | MSW proves client HTTP behavior, not Firebase authorization. Use emulator tests for auth/ownership/Firestore; use Playwright for observable full flows. Lighthouse remains a measured audit, not a substitute for accessibility review. |
 | Layered test evidence | Keep unit/domain, HTTP/MSW, Firebase Emulator, and Playwright browser evidence separate; add targeted visual regression for stable key screens. | Prioritize exact financial invariants and recovery behaviors. A combined coverage percentage or screenshot alone does not prove correctness; no arbitrary global coverage threshold is set by default. |
 
@@ -35,6 +40,7 @@ Jungle Gaming demonstrates TanStack Router with URL search validation, TanStack 
 ## Shared contracts and frontend conventions
 
 - Keep the required monorepo areas `frontend/` and `backend/`, and add `packages/contracts/` for schemas/types shared by both. Keep `docs/` at the repository root.
+- Add `packages/domain/` for the genuinely shared, pure financial calculations used for local previews and repeated authoritatively by the backend; do not put Firebase, React, HTTP, or UI concerns there.
 - The contracts package owns Zod request/response schemas and shared domain-safe DTOs. Infer TypeScript types from schemas; do not hand-maintain parallel request interfaces.
 - Generate OpenAPI from the shared schemas and verify the generated artifact in CI. Use runtime schemas to validate server inputs/outputs and parse API responses in the frontend.
 - TanStack Router owns navigation and only URL-safe search parameters; TanStack Query owns asynchronous server state. Never serialize private financial filters/values into routes. Neither replaces server-side ownership checks or Firestore transactions.
