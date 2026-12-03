@@ -8,28 +8,31 @@ All wallet and transaction routes require a verified Firebase account; the publi
 
 ## Core routes
 
-- `GET /api/v1/wallet` — return the authenticated account's single MVP wallet.
-- `PATCH /api/v1/wallet` — update allowed settings, including the saved IANA timezone, using an expected version; timezone changes never rewrite existing civil dates.
-- `GET /api/v1/transactions?from=&to=&status=&cursor=` — bounded, account-scoped history. Persisted status filters are `PENDING`, `CONFIRMED`, and `CANCELED`; `OVERDUE` is a read-time filter derived from pending status, due date, and the server-derived account-local current date. Responses include persisted `status`, derived `displayStatus`, and the evaluated local date; callers cannot spoof the date used for overdue state.
-- `POST /api/v1/transactions` — create with `Idempotency-Key`; supports a pending plan or an already completed transaction. Stable client IDs may support safe online retries; P1 does not accept offline writes.
-- `PATCH /api/v1/transactions/:id` — edit pending details or permitted non-financial confirmed details using the expected version; stale updates return 409 with conflict metadata.
-- `POST /api/v1/transactions/:id/confirm` — transition a pending item to confirmed with actual amount and effective date; require `Idempotency-Key` and expected version.
-- `POST /api/v1/transactions/:id/reschedule` — change a pending item's due date with expected version and `Idempotency-Key`.
-- `POST /api/v1/transactions/:id/cancel` — cancel a pending item with expected version and `Idempotency-Key`; confirmed items require an explicit correction, never silent cancellation.
-- `POST /api/v1/transactions/:id/corrections` — explicitly correct or void a confirmed financial movement with expected version and `Idempotency-Key`. Corrections append before/after audit values; voiding appends a linked compensating reversal and preserves the original transaction.
+- `GET /api/v1/wallet`, `POST /api/v1/wallet`, and `PATCH /api/v1/wallet` — retrieve, create, or update the authenticated account's single MVP wallet. Create/update requests use an `idempotencyKey` in the validated JSON body; updates also use an expected version. Timezone changes never rewrite existing civil dates.
+- `GET /api/v1/reserve` and `PATCH /api/v1/reserve` — retrieve or version-update the account's reserved amount.
+- `GET /api/v1/financial-overview?targetDate=YYYY-MM-DD` — derive the authoritative balance, commitments, reserve, target, and daily budget.
+- `GET /api/v1/transactions?from=&to=&status=` — bounded, account-scoped history. Persisted status filters are `PENDING`, `CONFIRMED`, and `CANCELED`; `OVERDUE` is a read-time filter derived from pending status, due date, and the server-derived account-local current date. Responses include persisted `status`, derived `displayStatus`, and the evaluated local date; callers cannot spoof the date used for overdue state. The API currently returns up to 400 records and responds `413` above that limit; cursor pagination is not implemented.
+- `POST /api/v1/transactions` — create with a body `idempotencyKey`; supports a pending plan or an already completed transaction. Stable client IDs may support safe online retries; P1 does not accept offline writes.
+- `GET /api/v1/transactions/:id` — return one owner-scoped transaction.
+- `PATCH /api/v1/transactions/:id` — edit pending details using the expected version; stale updates return 409 with conflict metadata.
+- `POST /api/v1/transactions/:id/confirm` — transition a pending item to confirmed with actual amount and effective date; require a body `idempotencyKey` and expected version.
+- `POST /api/v1/transactions/:id/reschedule` — change a pending item's due date with expected version and a body `idempotencyKey`.
+- `POST /api/v1/transactions/:id/cancel` — cancel a pending item with expected version and a body `idempotencyKey`; confirmed items require an explicit correction, never silent cancellation.
+- `POST /api/v1/transactions/:id/corrections` — explicitly correct a confirmed financial movement with expected version and a body `idempotencyKey`. Corrections append before/after audit values.
+- `POST /api/v1/transactions/:id/reversals` — append a linked compensating reversal for a confirmed movement; preserve the original transaction and permit only one reversal.
 - No general hard-delete route for financial transactions. Cancel pending items, correct confirmed items, or append a reversal for an erroneous confirmation.
-- `POST /api/v1/recurrences` and `PATCH /api/v1/recurrences/:id` — preserve past occurrences when editing a series.
-- `GET /api/v1/financial-overview?targetDate=YYYY-MM-DD` — derive commitments, safe-to-spend, and projection from authorized inputs. The server independently derives account-local today; callers can select a target but cannot spoof today.
-- `GET /api/v1/calendar?from=&to=` — return bounded actual and forecast events.
-- `GET /api/v1/account/export` — authenticated, versioned export. The current implementation returns the wallet and up to 400 transactions; larger accounts receive `413` until a paginated export format is implemented.
-- `POST /api/v1/account/import` — authenticated version-1 import. Require `confirmImport: true`, validate the complete payload (including unique transaction IDs and wallet-currency consistency) before writes, and create the wallet, transactions, and metadata-only audit record atomically. The current implementation only imports into an account with no wallet or transactions; an occupied account receives `409` and is not changed. The 400-transaction limit keeps the operation within Firestore transaction write limits.
-- `POST /api/v1/account/deletion` — require recent authentication, offer export before confirmation, then immediately block access and start a resumable, idempotent deletion job.
+- `GET /api/v1/recurrences`, `POST /api/v1/recurrences`, and `PATCH /api/v1/recurrences/:id` — manage account-scoped series with optimistic versions and idempotent writes.
+- `GET /api/v1/recurrences/:id/occurrences?from=&to=` — expand stable civil-date occurrence IDs over a maximum 3,660-day range and attach any existing transaction. Series updates affect pending occurrences strictly after account-local today; confirmed, overdue, and due-today records are not rewritten.
+- `GET /api/v1/calendar?from=&to=` — planned; the route is not implemented yet.
+- `GET /api/v1/account/export` — authenticated version-2 export containing the wallet, up to 400 transactions, recurrence series, and correction/reversal audit records. Export returns `413` when the combined transaction, recurrence, and adjustment count exceeds 498; this keeps the corresponding import within Firestore's 500-write transaction limit.
+- `POST /api/v1/account/import` — authenticated version-1 and version-2 import. Require `confirmImport: true`, validate the complete payload (including unique IDs, wallet-currency consistency, and adjustment links) before writes, and atomically create the wallet, records, and metadata-only audit entry. Version 1 remains accepted for backward compatibility. Import only works for an account with no wallet or transactions; an occupied account receives `409` and is not changed.
+- `POST /api/v1/account/deletion` — planned; deletion jobs and tombstone replay are not implemented yet.
 
 Never accept a client-computed balance as authoritative.
 
-The Phase 2 export/import endpoints are owner-scoped by the verified Firebase ID token. Import does not accept a UID from the request and does not merge or replace existing records. Rejected imports do not modify Firestore. The audit entry records the action, format version, transaction count, request ID, and server timestamp, not the exported financial payload.
+The export/import endpoints are owner-scoped by the verified Firebase ID token. Import does not accept a UID from the request and does not merge or replace existing records. Rejected imports do not modify Firestore. The audit entry records the action, format version, transaction count, request ID, and server timestamp, not the exported financial payload. Version-2 exports preserve recurrence series and append-only correction/reversal history; version-1 imports remain supported.
 
-The overview uses the selected target income/date and saved account timezone. It includes overdue unpaid expenses and expenses due on the target date in commitments, excludes expected income from current cash, and labels expected forecast events separately. The automatic income target is the earliest pending income strictly after account-local today; an overdue income becomes eligible again only after rescheduling to a future date. If the selected target leaves zero eligible days, return an explicit no-eligible-days state, keep balance/deficit visible, and do not divide by zero. Phase 1 must freeze and test the response schema.
+The overview uses the selected target income/date and saved account timezone. It includes overdue unpaid expenses and expenses due on the target date in commitments, excludes expected income from current cash, and labels expected forecast events separately. The automatic income target is the earliest pending income strictly after account-local today; an overdue income becomes eligible again only after rescheduling to a future date. If the selected target leaves zero eligible days, return an explicit no-eligible-days state, keep balance/deficit visible, and do not divide by zero.
 
 ## Offline synchronization contract
 
@@ -47,12 +50,12 @@ The offline phase uses the same API and data validation, not a separate database
 ```http
 POST /api/v1/transactions
 Content-Type: application/json
-Idempotency-Key: 6c2d...
 ```
 
 ```json
 {
   "id": "5168e843-4304-49d5-920d-65568a1ac183",
+  "idempotencyKey": "6c2d...",
   "type": "expense",
   "description": "Electricity",
   "expectedAmountMinor": 8450,

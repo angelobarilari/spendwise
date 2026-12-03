@@ -26,5 +26,6 @@ export function getFirebaseAuth(): Auth {
   if (import.meta.env.VITE_FIREBASE_USE_EMULATORS === "true") {
     connectAuthEmulator(authClient, "http://127.0.0.1:9099", { disableWarnings: true });
   }
+
   return authClient;
 }

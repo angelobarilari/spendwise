@@ -8,73 +8,277 @@ import { format } from "prettier";
 import { z } from "zod";
 
 extendZodWithOpenApi(z);
+const contracts = await import("@spendwise/contracts");
+const registry = new OpenAPIRegistry();
 const {
   accountExportSchema,
   accountImportSchema,
   accountImportResultSchema,
+  cancelTransactionSchema,
   confirmTransactionSchema,
+  correctTransactionSchema,
+  createRecurrenceSchema,
   createTransactionSchema,
+  createWalletSchema,
+  financialOverviewSchema,
+  recurrenceListSchema,
+  recurrenceOccurrenceListSchema,
+  recurrenceSchema,
+  reserveSchema,
+  reverseTransactionSchema,
+  rescheduleTransactionSchema,
+  transactionListSchema,
+  transactionViewSchema,
+  updateRecurrenceSchema,
+  updateTransactionSchema,
+  updateWalletSchema,
+  updateReserveSchema,
   walletSchema,
-} = await import("@spendwise/contracts");
+} = contracts;
 
-const registry = new OpenAPIRegistry();
-registry.register("Wallet", walletSchema.openapi("Wallet"));
-registry.register("CreateTransaction", createTransactionSchema.openapi("CreateTransaction"));
-registry.register("ConfirmTransaction", confirmTransactionSchema.openapi("ConfirmTransaction"));
-registry.register("AccountExport", accountExportSchema.openapi("AccountExport"));
-registry.register("AccountImport", accountImportSchema.openapi("AccountImport"));
-registry.register("AccountImportResult", accountImportResultSchema.openapi("AccountImportResult"));
-registry.registerPath({
+for (const [name, schema] of [
+  ["Wallet", walletSchema],
+  ["CreateWallet", createWalletSchema],
+  ["UpdateWallet", updateWalletSchema],
+  ["Reserve", reserveSchema],
+  ["UpdateReserve", updateReserveSchema],
+  ["FinancialOverview", financialOverviewSchema],
+  ["Transaction", contracts.transactionSchema],
+  ["TransactionView", transactionViewSchema],
+  ["TransactionList", transactionListSchema],
+  ["CreateTransaction", createTransactionSchema],
+  ["UpdateTransaction", updateTransactionSchema],
+  ["ConfirmTransaction", confirmTransactionSchema],
+  ["RescheduleTransaction", rescheduleTransactionSchema],
+  ["CancelTransaction", cancelTransactionSchema],
+  ["CorrectTransaction", correctTransactionSchema],
+  ["ReverseTransaction", reverseTransactionSchema],
+  ["Recurrence", recurrenceSchema],
+  ["RecurrenceList", recurrenceListSchema],
+  ["RecurrenceOccurrenceList", recurrenceOccurrenceListSchema],
+  ["CreateRecurrence", createRecurrenceSchema],
+  ["UpdateRecurrence", updateRecurrenceSchema],
+  ["AccountExport", accountExportSchema],
+  ["AccountImport", accountImportSchema],
+  ["AccountImportResult", accountImportResultSchema],
+]) {
+  registry.register(name, schema.openapi(name));
+}
+
+const bearer = [{ bearerAuth: [] }];
+const pathId = {
+  name: "id",
+  in: "path",
+  required: true,
+  schema: z.string(),
+};
+const queryDate = (name, required = false) => ({
+  name,
+  in: "query",
+  required,
+  schema: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+const queryEnum = (name, values) => ({
+  name,
+  in: "query",
+  required: false,
+  schema: z.enum(values),
+});
+
+function registerEndpoint({
+  method,
+  path,
+  summary,
+  requestSchema,
+  responseSchema,
+  successStatus = 200,
+  parameters = [],
+  additionalResponses = {},
+  authenticated = true,
+}) {
+  const request = requestSchema
+    ? {
+        request: {
+          body: {
+            content: { "application/json": { schema: requestSchema } },
+          },
+        },
+      }
+    : {};
+  registry.registerPath({
+    method,
+    path,
+    summary,
+    ...(parameters.length === 0 ? {} : { parameters }),
+    ...(authenticated ? { security: bearer } : {}),
+    ...request,
+    responses: {
+      [successStatus]: {
+        description: summary,
+        ...(responseSchema ? { content: { "application/json": { schema: responseSchema } } } : {}),
+      },
+      ...(authenticated ? { 401: { description: "Authentication required" } } : {}),
+      ...additionalResponses,
+    },
+  });
+}
+
+registerEndpoint({
   method: "get",
   path: "/api/v1/health",
-  responses: { 200: { description: "API health status" } },
+  summary: "API health status",
+  responseSchema: z.object({ status: z.literal("ok"), requestId: z.string().uuid() }),
+  authenticated: false,
 });
-registry.registerPath({
+registerEndpoint({
   method: "get",
-  path: "/api/v1/account/export",
-  security: [{ bearerAuth: [] }],
-  responses: {
-    200: {
-      description: "Authenticated account export",
-      content: { "application/json": { schema: accountExportSchema } },
-    },
-    401: { description: "Authentication required" },
-  },
+  path: "/api/v1/wallet",
+  summary: "Get the authenticated wallet",
+  responseSchema: walletSchema,
 });
-registry.registerPath({
+registerEndpoint({
   method: "post",
-  path: "/api/v1/account/import",
-  security: [{ bearerAuth: [] }],
-  request: { body: { content: { "application/json": { schema: accountImportSchema } } } },
-  responses: {
-    200: {
-      description: "Validated account data imported",
-      content: { "application/json": { schema: accountImportResultSchema } },
-    },
-    400: { description: "Invalid import data" },
-    401: { description: "Authentication required" },
-    409: { description: "Account already contains data" },
-  },
+  path: "/api/v1/wallet",
+  summary: "Create the authenticated wallet",
+  requestSchema: createWalletSchema,
+  responseSchema: z.object({ wallet: walletSchema }),
+  successStatus: 201,
+  additionalResponses: { 409: { description: "Wallet already exists or idempotency conflict" } },
 });
-registry.registerPath({
+registerEndpoint({
+  method: "patch",
+  path: "/api/v1/wallet",
+  summary: "Update wallet settings",
+  requestSchema: updateWalletSchema,
+  responseSchema: walletSchema,
+  additionalResponses: { 409: { description: "Version or idempotency conflict" } },
+});
+registerEndpoint({
+  method: "get",
+  path: "/api/v1/reserve",
+  summary: "Get the account reserve",
+  responseSchema: reserveSchema,
+});
+registerEndpoint({
+  method: "patch",
+  path: "/api/v1/reserve",
+  summary: "Update the account reserve",
+  requestSchema: updateReserveSchema,
+  responseSchema: reserveSchema,
+  additionalResponses: { 409: { description: "Version or idempotency conflict" } },
+});
+registerEndpoint({
+  method: "get",
+  path: "/api/v1/financial-overview",
+  summary: "Calculate the authoritative financial overview",
+  responseSchema: financialOverviewSchema,
+  parameters: [queryDate("targetDate")],
+});
+registerEndpoint({
+  method: "get",
+  path: "/api/v1/transactions",
+  summary: "List bounded account transactions",
+  responseSchema: transactionListSchema,
+  parameters: [
+    queryDate("from"),
+    queryDate("to"),
+    queryEnum("status", ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]),
+  ],
+});
+registerEndpoint({
   method: "post",
   path: "/api/v1/transactions",
-  security: [{ bearerAuth: [] }],
-  request: { body: { content: { "application/json": { schema: createTransactionSchema } } } },
-  responses: {
-    201: { description: "Transaction created" },
-    401: { description: "Authentication required" },
-  },
+  summary: "Create a pending or already-confirmed transaction",
+  requestSchema: createTransactionSchema,
+  responseSchema: transactionViewSchema,
+  successStatus: 201,
+  additionalResponses: { 409: { description: "Version, ID, or idempotency conflict" } },
 });
-registry.registerPath({
+registerEndpoint({
+  method: "get",
+  path: "/api/v1/transactions/{id}",
+  summary: "Get a transaction",
+  responseSchema: transactionViewSchema,
+  parameters: [pathId],
+});
+registerEndpoint({
+  method: "patch",
+  path: "/api/v1/transactions/{id}",
+  summary: "Update a pending transaction",
+  requestSchema: updateTransactionSchema,
+  responseSchema: transactionViewSchema,
+  parameters: [pathId],
+  additionalResponses: { 409: { description: "Version or lifecycle conflict" } },
+});
+
+for (const [suffix, schema, summary] of [
+  ["confirm", confirmTransactionSchema, "Confirm a pending transaction"],
+  ["reschedule", rescheduleTransactionSchema, "Reschedule a pending transaction"],
+  ["cancel", cancelTransactionSchema, "Cancel a pending transaction"],
+  ["corrections", correctTransactionSchema, "Correct a confirmed transaction"],
+  ["reversals", reverseTransactionSchema, "Append a compensating reversal"],
+]) {
+  registerEndpoint({
+    method: "post",
+    path: `/api/v1/transactions/{id}/${suffix}`,
+    summary,
+    requestSchema: schema,
+    responseSchema: transactionViewSchema,
+    parameters: [pathId],
+    additionalResponses: {
+      409: { description: "Version, lifecycle, or idempotency conflict" },
+      422: { description: "Invalid financial operation" },
+    },
+  });
+}
+registerEndpoint({
+  method: "get",
+  path: "/api/v1/recurrences",
+  summary: "List recurrence series",
+  responseSchema: recurrenceListSchema,
+});
+registerEndpoint({
   method: "post",
-  path: "/api/v1/transactions/{id}/confirm",
-  security: [{ bearerAuth: [] }],
-  request: { body: { content: { "application/json": { schema: confirmTransactionSchema } } } },
-  responses: {
-    200: { description: "Transaction confirmed" },
-    401: { description: "Authentication required" },
-    409: { description: "Version conflict" },
+  path: "/api/v1/recurrences",
+  summary: "Create a recurrence series",
+  requestSchema: createRecurrenceSchema,
+  responseSchema: recurrenceSchema,
+  successStatus: 201,
+  additionalResponses: { 409: { description: "Recurrence ID or idempotency conflict" } },
+});
+registerEndpoint({
+  method: "get",
+  path: "/api/v1/recurrences/{id}/occurrences",
+  summary: "Expand stable occurrences within a bounded date range",
+  responseSchema: recurrenceOccurrenceListSchema,
+  parameters: [pathId, queryDate("from", true), queryDate("to", true)],
+  additionalResponses: { 400: { description: "Invalid or oversized date range" } },
+});
+registerEndpoint({
+  method: "patch",
+  path: "/api/v1/recurrences/{id}",
+  summary: "Update a recurrence series",
+  requestSchema: updateRecurrenceSchema,
+  responseSchema: recurrenceSchema,
+  parameters: [pathId],
+  additionalResponses: { 409: { description: "Version or idempotency conflict" } },
+});
+registerEndpoint({
+  method: "get",
+  path: "/api/v1/account/export",
+  summary: "Export the authenticated account and its adjustment history",
+  responseSchema: accountExportSchema,
+});
+registerEndpoint({
+  method: "post",
+  path: "/api/v1/account/import",
+  summary: "Validate and atomically import account data",
+  requestSchema: accountImportSchema,
+  responseSchema: accountImportResultSchema,
+  additionalResponses: {
+    400: { description: "Invalid account data" },
+    409: { description: "Account already contains data" },
+    413: { description: "Account data exceeds the atomic import limit" },
   },
 });
 
