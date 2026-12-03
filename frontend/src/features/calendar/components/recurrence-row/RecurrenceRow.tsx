@@ -29,7 +29,7 @@ export function RecurrenceRow({
         <p className="mt-1 text-sm text-slate-600">
           {recurrence.type === "income" ? <Trans>Income</Trans> : <Trans>Expense</Trans>}
           {" · "}
-          {frequencyLabel(recurrence.frequency)}
+          {frequencyLabels[recurrence.frequency]}
           {" · "}
           {formatMoney(recurrence.expectedAmountMinor, currency, document.documentElement.lang)}
           {recurrence.status === "CANCELED" && (
@@ -52,8 +52,4 @@ export function RecurrenceRow({
       )}
     </li>
   );
-}
-
-function frequencyLabel(frequency: Recurrence["frequency"]) {
-  return frequencyLabels[frequency];
 }

@@ -12,13 +12,14 @@ import { formatMoney } from "../../../../lib/money";
 import { useTransactionsQuery } from "../../api";
 import { TransactionActionDialog } from "../transaction-action-dialog/TransactionActionDialog";
 import type { TransactionAction } from "../../schemas/transaction-action-form-schema";
+import { readDismissedDueReminders, saveDueReminderDismissal } from "./due-reminder-dismissals";
 
 export function DueReminderHost({ uid, wallet }: { uid: string; wallet: Wallet }) {
   const transactions = useTransactionsQuery(uid);
-  const [dismissed, setDismissed] = useState<Set<string>>(() => readDismissed(uid));
+  const [dismissed, setDismissed] = useState<Set<string>>(() => readDismissedDueReminders(uid));
   const [action, setAction] = useState<TransactionAction | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  useEffect(() => setDismissed(readDismissed(uid)), [uid]);
+  useEffect(() => setDismissed(readDismissedDueReminders(uid)), [uid]);
   const today = transactions.data?.accountLocalToday;
   const dueItems =
     today === undefined
@@ -30,7 +31,7 @@ export function DueReminderHost({ uid, wallet }: { uid: string; wallet: Wallet }
   const selected = transactions.data?.transactions.find((item) => item.id === selectedId);
 
   function dismiss(item: TransactionView) {
-    sessionStorage.setItem(`spendwise:dismissed-due:${uid}:${item.id}`, "true");
+    saveDueReminderDismissal(uid, item.id);
     setDismissed((previous) => new Set(previous).add(item.id));
   }
 
@@ -123,14 +124,4 @@ export function DueReminderHost({ uid, wallet }: { uid: string; wallet: Wallet }
       )}
     </>
   );
-}
-
-function readDismissed(uid: string): Set<string> {
-  const prefix = `spendwise:dismissed-due:${uid}:`;
-  const dismissed = new Set<string>();
-  for (let index = 0; index < window.sessionStorage.length; index += 1) {
-    const key = window.sessionStorage.key(index);
-    if (key?.startsWith(prefix)) dismissed.add(key.slice(prefix.length));
-  }
-  return dismissed;
 }

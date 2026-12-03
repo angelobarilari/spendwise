@@ -8,7 +8,7 @@ import { useAuthSession } from "../../auth/auth-session";
 import { useWalletQuery } from "../../wallets/api";
 import { formatCivilDate } from "../../../lib/date";
 import { formatMoney } from "../../../lib/money";
-import { useTransactionsQuery, type StatusFilter } from "../api";
+import { useTransactionsQuery } from "../api";
 import { TransactionActionDialog } from "../components/transaction-action-dialog/TransactionActionDialog";
 import { TransactionStatusBadge } from "../components/transaction-status-badge/TransactionStatusBadge";
 import type { TransactionAction } from "../schemas/transaction-action-form-schema";
@@ -86,7 +86,10 @@ export function TransactionsPage() {
             id="transaction-status-filter"
             value={status ?? ""}
             onChange={(event) => {
-              const nextStatus = asStatusFilter(event.currentTarget.value);
+              const parsedStatus = transactionStatusFilterSchema.safeParse(
+                event.currentTarget.value,
+              );
+              const nextStatus = parsedStatus.success ? parsedStatus.data : undefined;
               void navigate({
                 search: (previous) => ({
                   ...previous,
@@ -259,9 +262,4 @@ export function TransactionsPage() {
       )}
     </section>
   );
-}
-
-function asStatusFilter(value: string): StatusFilter | undefined {
-  const result = transactionStatusFilterSchema.safeParse(value);
-  return result.success ? result.data : undefined;
 }

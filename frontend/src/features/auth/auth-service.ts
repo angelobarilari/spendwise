@@ -12,16 +12,7 @@ import {
   type User,
 } from "firebase/auth";
 import { getFirebaseAuth } from "./firebase";
-
-export class AuthFlowError extends Error {
-  constructor(
-    message: string,
-    readonly code: string,
-  ) {
-    super(message);
-    this.name = "AuthFlowError";
-  }
-}
+import { AuthFlowError } from "./auth-errors";
 
 export async function registerWithEmail(email: string, password: string): Promise<void> {
   const auth = getFirebaseAuth();

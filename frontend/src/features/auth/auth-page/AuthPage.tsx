@@ -9,13 +9,13 @@ import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { getAuthFormSchema, type AuthFormValues, type AuthMode } from "../schemas/auth-form-schema";
 import {
-  AuthFlowError,
   registerWithEmail,
   resendVerificationEmail,
   sendPasswordRecovery,
   signInWithEmail,
   signInWithGoogle,
 } from "../auth-service";
+import { getAuthErrorCode } from "../auth-errors";
 import { AuthErrorMessage } from "../components/auth-error-message/AuthErrorMessage";
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
@@ -259,12 +259,4 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       </section>
     </main>
   );
-}
-
-function getAuthErrorCode(error: unknown): string {
-  if (error instanceof AuthFlowError) return error.code;
-  if (typeof error === "object" && error !== null && "code" in error) {
-    return typeof error.code === "string" ? error.code : "unknown";
-  }
-  return "unknown";
 }
