@@ -2,6 +2,11 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express, { type ErrorRequestHandler } from "express";
 import { accountRouter } from "./features/accounts/account-routes.js";
+import { recurrenceRouter } from "./features/recurrences/recurrence-routes.js";
+import { transactionRouter } from "./features/transactions/transaction-routes.js";
+import { walletRouter } from "./features/wallets/wallet-routes.js";
+import { HttpError } from "./lib/http-error.js";
+import { sendApiError } from "./lib/api-error.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -22,6 +27,9 @@ app.get("/api/v1/openapi.json", (_request, response) => {
 });
 
 app.use("/api/v1", accountRouter);
+app.use("/api/v1", walletRouter);
+app.use("/api/v1", transactionRouter);
+app.use("/api/v1", recurrenceRouter);
 
 app.use((_request, response) => {
   const requestId = response.locals.requestId as string;
@@ -42,6 +50,11 @@ const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => 
       code: "internal_error",
       message: "The request could not be completed.",
     });
+    return;
+  }
+
+  if (error instanceof HttpError) {
+    sendApiError(response, error.status, error.code, error.message, error.fieldErrors);
     return;
   }
 

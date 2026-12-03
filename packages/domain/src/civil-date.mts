@@ -3,6 +3,7 @@ import { Temporal } from "@js-temporal/polyfill";
 const CIVIL_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export type CivilDate = string;
+export type CivilDateTime = string;
 
 export function civilDateAt(instant: Date, timeZone: string): CivilDate {
   if (!Number.isFinite(instant.getTime())) {
@@ -18,6 +19,20 @@ export function civilDateAt(instant: Date, timeZone: string): CivilDate {
     .toString();
   assertCivilDate(civilDate);
   return civilDate;
+}
+
+export function civilDateTimeAt(instant: Date, timeZone: string): CivilDateTime {
+  if (!Number.isFinite(instant.getTime())) {
+    throw new RangeError("instant must be a valid date");
+  }
+  if (timeZone.trim().length === 0) {
+    throw new RangeError("timeZone must not be empty");
+  }
+
+  return Temporal.Instant.fromEpochMilliseconds(instant.getTime())
+    .toZonedDateTimeISO(timeZone)
+    .toPlainDateTime()
+    .toString({ smallestUnit: "second" });
 }
 
 export function assertCivilDate(value: string, label = "date"): asserts value is CivilDate {

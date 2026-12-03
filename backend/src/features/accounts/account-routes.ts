@@ -5,6 +5,8 @@ import {
   accountExportSchema,
   accountImportResultSchema,
   accountImportSchema,
+  recurrenceSchema,
+  transactionAdjustmentSchema,
   transactionSchema,
   walletSchema,
 } from "@spendwise/contracts";
@@ -20,13 +22,20 @@ const maxTransactions = 400;
 router.get("/account/export", authenticate, async (_request, response) => {
   const uid = response.locals.uid as string;
   const userRef = firestore.collection("users").doc(uid);
-  const [walletSnapshot, transactionSnapshot] = await firestore.runTransaction(
-    async (transaction) =>
+  const [walletSnapshot, transactionSnapshot, recurrenceSnapshot, adjustmentSnapshot] =
+    await firestore.runTransaction(async (transaction) =>
       Promise.all([
         transaction.get(userRef.collection("wallets").doc("current")),
         transaction.get(userRef.collection("transactions").limit(maxTransactions + 1)),
+        transaction.get(userRef.collection("recurrences").limit(maxTransactions + 1)),
+        transaction.get(
+          firestore
+            .collectionGroup("adjustments")
+            .where("ownerUid", "==", uid)
+            .limit(maxTransactions + 1),
+        ),
       ]),
-  );
+    );
   if (!walletSnapshot.exists) {
     sendApiError(response, 404, "account_not_found", "No account data is available to export.");
     return;
@@ -41,14 +50,42 @@ router.get("/account/export", authenticate, async (_request, response) => {
     );
     return;
   }
+  if (
+    recurrenceSnapshot.size > maxTransactions ||
+    adjustmentSnapshot.size > maxTransactions ||
+    transactionSnapshot.size + recurrenceSnapshot.size + adjustmentSnapshot.size > 498
+  ) {
+    sendApiError(
+      response,
+      413,
+      "export_limit_exceeded",
+      "This account contains more history than the current atomic export format supports.",
+    );
+    return;
+  }
 
   const exportData = accountExportSchema.parse({
-    formatVersion: 1,
+    formatVersion: 2,
     exportedAt: new Date().toISOString(),
     wallet: walletSchema.parse(walletSnapshot.data()),
     transactions: transactionSnapshot.docs.map((document) =>
       transactionSchema.parse(document.data()),
     ),
+    recurrences: recurrenceSnapshot.docs.map((document) => recurrenceSchema.parse(document.data())),
+    adjustments: adjustmentSnapshot.docs.map((document) => {
+      const data = document.data();
+      return transactionAdjustmentSchema.parse({
+        id: data.id,
+        transactionId: data.transactionId,
+        action: data.action,
+        priorVersion: data.priorVersion,
+        actorUid: data.actorUid,
+        createdAt: data.createdAt,
+        ...(data.reason === undefined ? {} : { reason: data.reason }),
+        before: data.before,
+        ...(data.after === undefined ? {} : { after: data.after }),
+      });
+    }),
   });
   response.status(200).json(exportData);
 });
@@ -78,8 +115,15 @@ router.post("/account/import", authenticate, async (request, response) => {
   const userRef = firestore.collection("users").doc(uid);
   const walletRef = userRef.collection("wallets").doc("current");
   const transactionsRef = userRef.collection("transactions");
+  const recurrencesRef = userRef.collection("recurrences");
   const transactionRefs = parsedImport.data.transactions.map((transaction) =>
     transactionsRef.doc(transaction.id),
+  );
+  const recurrences = parsedImport.data.formatVersion === 2 ? parsedImport.data.recurrences : [];
+  const adjustments = parsedImport.data.formatVersion === 2 ? parsedImport.data.adjustments : [];
+  const recurrenceRefs = recurrences.map((recurrence) => recurrencesRef.doc(recurrence.id));
+  const adjustmentRefs = adjustments.map((adjustment) =>
+    transactionsRef.doc(adjustment.transactionId).collection("adjustments").doc(adjustment.id),
   );
   const auditRef = userRef.collection("auditLog").doc(randomUUID());
 
@@ -96,6 +140,15 @@ router.post("/account/import", authenticate, async (request, response) => {
       transaction.create(walletRef, parsedImport.data.wallet);
       for (const [index, documentRef] of transactionRefs.entries()) {
         transaction.create(documentRef, parsedImport.data.transactions[index]);
+      }
+      for (const [index, documentRef] of recurrenceRefs.entries()) {
+        transaction.create(documentRef, recurrences[index]);
+      }
+      for (const [index, documentRef] of adjustmentRefs.entries()) {
+        transaction.create(documentRef, {
+          ...adjustments[index],
+          ownerUid: uid,
+        });
       }
       transaction.create(auditRef, {
         action: "ACCOUNT_IMPORT",
@@ -121,6 +174,12 @@ router.post("/account/import", authenticate, async (request, response) => {
   const result = accountImportResultSchema.parse({
     status: "imported",
     importedTransactions: parsedImport.data.transactions.length,
+    ...(parsedImport.data.formatVersion === 2
+      ? {
+          importedRecurrences: recurrences.length,
+          importedAdjustments: adjustments.length,
+        }
+      : {}),
   });
   response.status(200).json(result);
 });

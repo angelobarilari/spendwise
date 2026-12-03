@@ -6,13 +6,23 @@
       "Wallet": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
           "name": { "type": "string", "minLength": 1, "maxLength": 80 },
           "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
           "openingBalanceMinor": { "type": "integer" },
           "snapshotLocalDate": { "type": "string" },
+          "snapshotAtUtc": { "type": "string", "format": "date-time" },
+          "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+          "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
           "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
-          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
         },
         "required": [
           "id",
@@ -25,16 +35,127 @@
         ],
         "additionalProperties": false
       },
-      "CreateTransaction": {
+      "CreateWallet": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "openingBalanceMinor": { "type": "integer" },
+          "snapshotAtUtc": { "type": "string", "format": "date-time" },
+          "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "required": [
+          "idempotencyKey",
+          "name",
+          "currency",
+          "openingBalanceMinor",
+          "snapshotAtUtc",
+          "timeZone"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateWallet": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "required": ["idempotencyKey", "expectedVersion"],
+        "additionalProperties": false
+      },
+      "Reserve": {
+        "type": "object",
+        "properties": {
+          "amountMinor": { "type": "integer", "minimum": 0 },
+          "label": { "type": "string", "maxLength": 80 },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["amountMinor", "version"],
+        "additionalProperties": false
+      },
+      "UpdateReserve": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "amountMinor": { "type": "integer", "minimum": 0 },
+          "label": { "type": "string", "maxLength": 80 }
+        },
+        "required": ["idempotencyKey", "expectedVersion", "amountMinor"],
+        "additionalProperties": false
+      },
+      "FinancialOverview": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["READY", "NEEDS_TARGET"] },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "accountLocalToday": { "type": "string" },
+          "currentBalanceMinor": { "type": "integer" },
+          "reserveMinor": { "type": "integer", "minimum": 0 },
+          "targetDate": { "type": "string", "nullable": true },
+          "commitmentsMinor": { "type": "integer", "minimum": 0 },
+          "freeBalanceMinor": { "type": "integer" },
+          "deficitMinor": { "type": "integer", "minimum": 0 },
+          "eligibleSpendingDays": { "type": "integer", "minimum": 0 },
+          "dailyBudgetMinor": { "type": "integer", "nullable": true, "minimum": 0 },
+          "remainderMinor": { "type": "integer", "nullable": true, "minimum": 0 }
+        },
+        "required": [
+          "status",
+          "currency",
+          "accountLocalToday",
+          "currentBalanceMinor",
+          "reserveMinor",
+          "targetDate",
+          "commitmentsMinor",
+          "freeBalanceMinor",
+          "deficitMinor",
+          "eligibleSpendingDays",
+          "dailyBudgetMinor",
+          "remainderMinor"
+        ],
+        "additionalProperties": false
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
           "type": { "type": "string", "enum": ["income", "expense"] },
           "description": { "type": "string", "minLength": 1, "maxLength": 160 },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
           "dueDate": { "type": "string" },
-          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+          "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+          "confirmedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "effectiveDate": { "type": "string" },
+          "confirmedAt": { "type": "string", "format": "date-time" },
+          "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+          "reversedByAdjustmentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "recurrenceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "note": { "type": "string", "maxLength": 500 },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
         },
         "required": [
           "id",
@@ -43,8 +164,195 @@
           "expectedAmountMinor",
           "currency",
           "dueDate",
-          "idempotencyKey"
+          "status",
+          "version"
         ],
+        "additionalProperties": false
+      },
+      "TransactionView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "type": { "type": "string", "enum": ["income", "expense"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "dueDate": { "type": "string" },
+          "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+          "confirmedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "effectiveDate": { "type": "string" },
+          "confirmedAt": { "type": "string", "format": "date-time" },
+          "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+          "reversedByAdjustmentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "recurrenceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "note": { "type": "string", "maxLength": 500 },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "displayStatus": {
+            "type": "string",
+            "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+          },
+          "accountLocalToday": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "type",
+          "description",
+          "expectedAmountMinor",
+          "currency",
+          "dueDate",
+          "status",
+          "version",
+          "displayStatus",
+          "accountLocalToday"
+        ],
+        "additionalProperties": false
+      },
+      "TransactionList": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "type": { "type": "string", "enum": ["income", "expense"] },
+                "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "expectedAmountMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                "dueDate": { "type": "string" },
+                "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                "confirmedAmountMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "effectiveDate": { "type": "string" },
+                "confirmedAt": { "type": "string", "format": "date-time" },
+                "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                "reversedByAdjustmentId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "recurrenceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                "note": { "type": "string", "maxLength": 500 },
+                "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                "createdAt": { "type": "string", "format": "date-time" },
+                "updatedAt": { "type": "string", "format": "date-time" },
+                "displayStatus": {
+                  "type": "string",
+                  "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                },
+                "accountLocalToday": { "type": "string" }
+              },
+              "required": [
+                "id",
+                "type",
+                "description",
+                "expectedAmountMinor",
+                "currency",
+                "dueDate",
+                "status",
+                "version",
+                "displayStatus",
+                "accountLocalToday"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 400
+          },
+          "accountLocalToday": { "type": "string" },
+          "nextCursor": { "type": "string" }
+        },
+        "required": ["transactions", "accountLocalToday"],
+        "additionalProperties": false
+      },
+      "CreateTransaction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "type": { "type": "string", "enum": ["income", "expense"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "dueDate": { "type": "string" },
+          "status": { "type": "string", "enum": ["PENDING", "CONFIRMED"], "default": "PENDING" },
+          "confirmedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "effectiveDate": { "type": "string" },
+          "sameDaySnapshotAcknowledged": { "type": "boolean" },
+          "recurrenceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "note": { "type": "string", "maxLength": 500 }
+        },
+        "required": [
+          "id",
+          "idempotencyKey",
+          "type",
+          "description",
+          "expectedAmountMinor",
+          "currency",
+          "dueDate"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateTransaction": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "type": { "type": "string", "enum": ["income", "expense"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "dueDate": { "type": "string" },
+          "note": { "type": "string", "nullable": true, "maxLength": 500 }
+        },
+        "required": ["idempotencyKey", "expectedVersion"],
         "additionalProperties": false
       },
       "ConfirmTransaction": {
@@ -53,50 +361,167 @@
           "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "actualAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "effectiveDate": { "type": "string" },
-          "sameDaySnapshotAcknowledged": { "type": "boolean" },
+          "sameDaySnapshotAcknowledged": { "type": "boolean", "default": false },
           "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
         },
+        "required": ["expectedVersion", "actualAmountMinor", "effectiveDate", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "RescheduleTransaction": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "dueDate": { "type": "string" },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+        },
+        "required": ["expectedVersion", "dueDate", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "CancelTransaction": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "reason": { "type": "string", "maxLength": 500 }
+        },
+        "required": ["expectedVersion", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "CorrectTransaction": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "actualAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "effectiveDate": { "type": "string" },
+          "sameDaySnapshotAcknowledged": { "type": "boolean", "default": false },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "reason": { "type": "string", "maxLength": 500 }
+        },
+        "required": ["expectedVersion", "actualAmountMinor", "effectiveDate", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "ReverseTransaction": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "required": ["expectedVersion", "idempotencyKey", "reason"],
+        "additionalProperties": false
+      },
+      "Recurrence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "type": { "type": "string", "enum": ["income", "expense"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "frequency": {
+            "type": "string",
+            "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+          },
+          "startDate": { "type": "string" },
+          "anchorDate": { "type": "string" },
+          "twiceMonthlyDays": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "endDate": { "type": "string" },
+          "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+          "note": { "type": "string", "maxLength": 500 },
+          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
         "required": [
-          "expectedVersion",
-          "actualAmountMinor",
-          "effectiveDate",
-          "sameDaySnapshotAcknowledged",
-          "idempotencyKey"
+          "id",
+          "type",
+          "description",
+          "expectedAmountMinor",
+          "currency",
+          "frequency",
+          "startDate",
+          "anchorDate",
+          "status",
+          "version"
         ],
         "additionalProperties": false
       },
-      "AccountExport": {
+      "RecurrenceList": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            },
+            "type": { "type": "string", "enum": ["income", "expense"] },
+            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+            "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+            "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+            "frequency": {
+              "type": "string",
+              "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+            },
+            "startDate": { "type": "string" },
+            "anchorDate": { "type": "string" },
+            "twiceMonthlyDays": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "endDate": { "type": "string" },
+            "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+            "note": { "type": "string", "maxLength": 500 },
+            "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          },
+          "required": [
+            "id",
+            "type",
+            "description",
+            "expectedAmountMinor",
+            "currency",
+            "frequency",
+            "startDate",
+            "anchorDate",
+            "status",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 400
+      },
+      "RecurrenceOccurrenceList": {
         "type": "object",
         "properties": {
-          "formatVersion": { "type": "number", "enum": [1] },
-          "wallet": {
-            "type": "object",
-            "properties": {
-              "id": { "type": "string", "format": "uuid" },
-              "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-              "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
-              "openingBalanceMinor": { "type": "integer" },
-              "snapshotLocalDate": { "type": "string" },
-              "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
-              "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
-            },
-            "required": [
-              "id",
-              "name",
-              "currency",
-              "openingBalanceMinor",
-              "snapshotLocalDate",
-              "timeZone",
-              "version"
-            ],
-            "additionalProperties": false
-          },
-          "transactions": {
+          "occurrences": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "id": { "type": "string", "format": "uuid" },
+                "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                "recurrenceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "date": { "type": "string" },
                 "type": { "type": "string", "enum": ["income", "expense"] },
                 "description": { "type": "string", "minLength": 1, "maxLength": 160 },
                 "expectedAmountMinor": {
@@ -105,109 +530,814 @@
                   "exclusiveMinimum": true
                 },
                 "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
-                "dueDate": { "type": "string" },
-                "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
-                "confirmedAmountMinor": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
-                },
-                "effectiveDate": { "type": "string" },
-                "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                "note": { "type": "string", "maxLength": 500 },
+                "transaction": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "required": [
-                "id",
+                "occurrenceId",
+                "recurrenceId",
+                "date",
                 "type",
                 "description",
                 "expectedAmountMinor",
-                "currency",
-                "dueDate",
-                "status",
-                "version"
+                "currency"
               ],
               "additionalProperties": false
             },
             "maxItems": 400
-          },
-          "exportedAt": { "type": "string", "format": "date-time" }
+          }
         },
-        "required": ["formatVersion", "wallet", "transactions", "exportedAt"],
+        "required": ["occurrences"],
         "additionalProperties": false
       },
-      "AccountImport": {
+      "CreateRecurrence": {
         "type": "object",
         "properties": {
-          "formatVersion": { "type": "number", "enum": [1] },
-          "wallet": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "type": { "type": "string", "enum": ["income", "expense"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+          "frequency": {
+            "type": "string",
+            "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+          },
+          "startDate": { "type": "string" },
+          "anchorDate": { "type": "string" },
+          "twiceMonthlyDays": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "endDate": { "type": "string" },
+          "note": { "type": "string", "maxLength": 500 }
+        },
+        "required": [
+          "id",
+          "idempotencyKey",
+          "type",
+          "description",
+          "expectedAmountMinor",
+          "currency",
+          "frequency",
+          "startDate",
+          "anchorDate"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateRecurrence": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "endDate": { "type": "string", "nullable": true },
+          "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+          "note": { "type": "string", "nullable": true, "maxLength": 500 }
+        },
+        "required": ["idempotencyKey", "expectedVersion"],
+        "additionalProperties": false
+      },
+      "AccountExport": {
+        "anyOf": [
+          {
             "type": "object",
             "properties": {
-              "id": { "type": "string", "format": "uuid" },
-              "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-              "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
-              "openingBalanceMinor": { "type": "integer" },
-              "snapshotLocalDate": { "type": "string" },
-              "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
-              "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+              "formatVersion": { "type": "number", "enum": [1] },
+              "wallet": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                  "openingBalanceMinor": { "type": "integer" },
+                  "snapshotLocalDate": { "type": "string" },
+                  "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                  "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+                  "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "createdAt": { "type": "string", "format": "date-time" },
+                  "updatedAt": { "type": "string", "format": "date-time" }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "currency",
+                  "openingBalanceMinor",
+                  "snapshotLocalDate",
+                  "timeZone",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "exportedAt": { "type": "string", "format": "date-time" }
             },
-            "required": [
-              "id",
-              "name",
-              "currency",
-              "openingBalanceMinor",
-              "snapshotLocalDate",
-              "timeZone",
-              "version"
-            ],
+            "required": ["formatVersion", "wallet", "transactions", "exportedAt"],
             "additionalProperties": false
           },
-          "transactions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": { "type": "string", "format": "uuid" },
-                "type": { "type": "string", "enum": ["income", "expense"] },
-                "description": { "type": "string", "minLength": 1, "maxLength": 160 },
-                "expectedAmountMinor": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
+          {
+            "type": "object",
+            "properties": {
+              "formatVersion": { "type": "number", "enum": [2] },
+              "wallet": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                  "openingBalanceMinor": { "type": "integer" },
+                  "snapshotLocalDate": { "type": "string" },
+                  "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                  "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+                  "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "createdAt": { "type": "string", "format": "date-time" },
+                  "updatedAt": { "type": "string", "format": "date-time" }
                 },
-                "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
-                "dueDate": { "type": "string" },
-                "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
-                "confirmedAmountMinor": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
-                },
-                "effectiveDate": { "type": "string" },
-                "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                "required": [
+                  "id",
+                  "name",
+                  "currency",
+                  "openingBalanceMinor",
+                  "snapshotLocalDate",
+                  "timeZone",
+                  "version"
+                ],
+                "additionalProperties": false
               },
-              "required": [
-                "id",
-                "type",
-                "description",
-                "expectedAmountMinor",
-                "currency",
-                "dueDate",
-                "status",
-                "version"
-              ],
-              "additionalProperties": false
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "recurrences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "frequency": {
+                      "type": "string",
+                      "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                    },
+                    "startDate": { "type": "string" },
+                    "anchorDate": { "type": "string" },
+                    "twiceMonthlyDays": {
+                      "type": "array",
+                      "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "endDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "frequency",
+                    "startDate",
+                    "anchorDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "adjustments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "transactionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "action": { "type": "string", "enum": ["CORRECT", "REVERSE"] },
+                    "priorVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "actorUid": { "type": "string", "minLength": 1 },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "reason": { "type": "string", "maxLength": 500 },
+                    "before": {
+                      "type": "object",
+                      "properties": {
+                        "confirmedAmountMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "effectiveDate": { "type": "string" }
+                      },
+                      "required": ["confirmedAmountMinor", "effectiveDate"],
+                      "additionalProperties": false
+                    },
+                    "after": {
+                      "type": "object",
+                      "properties": {
+                        "confirmedAmountMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "effectiveDate": { "type": "string" }
+                      },
+                      "required": ["confirmedAmountMinor", "effectiveDate"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "transactionId",
+                    "action",
+                    "priorVersion",
+                    "actorUid",
+                    "createdAt",
+                    "before"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "exportedAt": { "type": "string", "format": "date-time" }
             },
-            "maxItems": 400
+            "required": [
+              "formatVersion",
+              "wallet",
+              "transactions",
+              "recurrences",
+              "adjustments",
+              "exportedAt"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "AccountImport": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "formatVersion": { "type": "number", "enum": [1] },
+              "wallet": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                  "openingBalanceMinor": { "type": "integer" },
+                  "snapshotLocalDate": { "type": "string" },
+                  "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                  "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+                  "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "createdAt": { "type": "string", "format": "date-time" },
+                  "updatedAt": { "type": "string", "format": "date-time" }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "currency",
+                  "openingBalanceMinor",
+                  "snapshotLocalDate",
+                  "timeZone",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "confirmImport": { "type": "boolean", "enum": [true] }
+            },
+            "required": ["formatVersion", "wallet", "transactions", "confirmImport"],
+            "additionalProperties": false
           },
-          "confirmImport": { "type": "boolean", "enum": [true] }
-        },
-        "required": ["formatVersion", "wallet", "transactions", "confirmImport"],
-        "additionalProperties": false
+          {
+            "type": "object",
+            "properties": {
+              "formatVersion": { "type": "number", "enum": [2] },
+              "wallet": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                  "openingBalanceMinor": { "type": "integer" },
+                  "snapshotLocalDate": { "type": "string" },
+                  "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                  "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+                  "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "createdAt": { "type": "string", "format": "date-time" },
+                  "updatedAt": { "type": "string", "format": "date-time" }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "currency",
+                  "openingBalanceMinor",
+                  "snapshotLocalDate",
+                  "timeZone",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "transactions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "recurrences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "frequency": {
+                      "type": "string",
+                      "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                    },
+                    "startDate": { "type": "string" },
+                    "anchorDate": { "type": "string" },
+                    "twiceMonthlyDays": {
+                      "type": "array",
+                      "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "endDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "frequency",
+                    "startDate",
+                    "anchorDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "adjustments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "transactionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "action": { "type": "string", "enum": ["CORRECT", "REVERSE"] },
+                    "priorVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "actorUid": { "type": "string", "minLength": 1 },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "reason": { "type": "string", "maxLength": 500 },
+                    "before": {
+                      "type": "object",
+                      "properties": {
+                        "confirmedAmountMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "effectiveDate": { "type": "string" }
+                      },
+                      "required": ["confirmedAmountMinor", "effectiveDate"],
+                      "additionalProperties": false
+                    },
+                    "after": {
+                      "type": "object",
+                      "properties": {
+                        "confirmedAmountMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "effectiveDate": { "type": "string" }
+                      },
+                      "required": ["confirmedAmountMinor", "effectiveDate"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "transactionId",
+                    "action",
+                    "priorVersion",
+                    "actorUid",
+                    "createdAt",
+                    "before"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 400
+              },
+              "confirmImport": { "type": "boolean", "enum": [true] }
+            },
+            "required": [
+              "formatVersion",
+              "wallet",
+              "transactions",
+              "recurrences",
+              "adjustments",
+              "confirmImport"
+            ],
+            "additionalProperties": false
+          }
+        ]
       },
       "AccountImportResult": {
         "type": "object",
         "properties": {
           "status": { "type": "string", "enum": ["imported"] },
-          "importedTransactions": { "type": "integer", "minimum": 0, "maximum": 400 }
+          "importedTransactions": { "type": "integer", "minimum": 0, "maximum": 400 },
+          "importedRecurrences": { "type": "integer", "minimum": 0, "maximum": 400 },
+          "importedAdjustments": { "type": "integer", "minimum": 0, "maximum": 400 }
         },
         "required": ["status", "importedTransactions"],
         "additionalProperties": false
@@ -219,29 +1349,136 @@
     }
   },
   "paths": {
-    "/api/v1/health": { "get": { "responses": { "200": { "description": "API health status" } } } },
-    "/api/v1/account/export": {
+    "/api/v1/health": {
       "get": {
-        "security": [{ "bearerAuth": [] }],
+        "summary": "API health status",
         "responses": {
           "200": {
-            "description": "Authenticated account export",
+            "description": "API health status",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "formatVersion": { "type": "number", "enum": [1] },
+                    "status": { "type": "string", "enum": ["ok"] },
+                    "requestId": { "type": "string", "format": "uuid" }
+                  },
+                  "required": ["status", "requestId"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet": {
+      "get": {
+        "summary": "Get the authenticated wallet",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Get the authenticated wallet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "openingBalanceMinor": { "type": "integer" },
+                    "snapshotLocalDate": { "type": "string" },
+                    "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                    "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+                    "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "currency",
+                    "openingBalanceMinor",
+                    "snapshotLocalDate",
+                    "timeZone",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" }
+        }
+      },
+      "post": {
+        "summary": "Create the authenticated wallet",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                  "openingBalanceMinor": { "type": "integer" },
+                  "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                  "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 }
+                },
+                "required": [
+                  "idempotencyKey",
+                  "name",
+                  "currency",
+                  "openingBalanceMinor",
+                  "snapshotAtUtc",
+                  "timeZone"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create the authenticated wallet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
                     "wallet": {
                       "type": "object",
                       "properties": {
-                        "id": { "type": "string", "format": "uuid" },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "pattern": "^[A-Za-z0-9._:-]+$"
+                        },
                         "name": { "type": "string", "minLength": 1, "maxLength": 80 },
                         "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
                         "openingBalanceMinor": { "type": "integer" },
                         "snapshotLocalDate": { "type": "string" },
+                        "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                        "snapshotLocalDateTime": {
+                          "type": "string",
+                          "minLength": 16,
+                          "maxLength": 40
+                        },
+                        "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
                         "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
-                        "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                        "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                        "createdAt": { "type": "string", "format": "date-time" },
+                        "updatedAt": { "type": "string", "format": "date-time" }
                       },
                       "required": [
                         "id",
@@ -253,13 +1490,269 @@
                         "version"
                       ],
                       "additionalProperties": false
+                    }
+                  },
+                  "required": ["wallet"]
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Wallet already exists or idempotency conflict" }
+        }
+      },
+      "patch": {
+        "summary": "Update wallet settings",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 }
+                },
+                "required": ["idempotencyKey", "expectedVersion"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update wallet settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
                     },
+                    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "openingBalanceMinor": { "type": "integer" },
+                    "snapshotLocalDate": { "type": "string" },
+                    "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                    "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+                    "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "currency",
+                    "openingBalanceMinor",
+                    "snapshotLocalDate",
+                    "timeZone",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version or idempotency conflict" }
+        }
+      }
+    },
+    "/api/v1/reserve": {
+      "get": {
+        "summary": "Get the account reserve",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Get the account reserve",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": { "type": "integer", "minimum": 0 },
+                    "label": { "type": "string", "maxLength": 80 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": ["amountMinor", "version"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" }
+        }
+      },
+      "patch": {
+        "summary": "Update the account reserve",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "amountMinor": { "type": "integer", "minimum": 0 },
+                  "label": { "type": "string", "maxLength": 80 }
+                },
+                "required": ["idempotencyKey", "expectedVersion", "amountMinor"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update the account reserve",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": { "type": "integer", "minimum": 0 },
+                    "label": { "type": "string", "maxLength": 80 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": ["amountMinor", "version"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version or idempotency conflict" }
+        }
+      }
+    },
+    "/api/v1/financial-overview": {
+      "get": {
+        "summary": "Calculate the authoritative financial overview",
+        "parameters": [
+          {
+            "name": "targetDate",
+            "in": "query",
+            "required": false,
+            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Calculate the authoritative financial overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["READY", "NEEDS_TARGET"] },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "accountLocalToday": { "type": "string" },
+                    "currentBalanceMinor": { "type": "integer" },
+                    "reserveMinor": { "type": "integer", "minimum": 0 },
+                    "targetDate": { "type": "string", "nullable": true },
+                    "commitmentsMinor": { "type": "integer", "minimum": 0 },
+                    "freeBalanceMinor": { "type": "integer" },
+                    "deficitMinor": { "type": "integer", "minimum": 0 },
+                    "eligibleSpendingDays": { "type": "integer", "minimum": 0 },
+                    "dailyBudgetMinor": { "type": "integer", "nullable": true, "minimum": 0 },
+                    "remainderMinor": { "type": "integer", "nullable": true, "minimum": 0 }
+                  },
+                  "required": [
+                    "status",
+                    "currency",
+                    "accountLocalToday",
+                    "currentBalanceMinor",
+                    "reserveMinor",
+                    "targetDate",
+                    "commitmentsMinor",
+                    "freeBalanceMinor",
+                    "deficitMinor",
+                    "eligibleSpendingDays",
+                    "dailyBudgetMinor",
+                    "remainderMinor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/v1/transactions": {
+      "get": {
+        "summary": "List bounded account transactions",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "def": {
+                "type": "enum",
+                "entries": {
+                  "PENDING": "PENDING",
+                  "CONFIRMED": "CONFIRMED",
+                  "CANCELED": "CANCELED",
+                  "OVERDUE": "OVERDUE"
+                }
+              },
+              "type": "enum",
+              "enum": {
+                "PENDING": "PENDING",
+                "CONFIRMED": "CONFIRMED",
+                "CANCELED": "CANCELED",
+                "OVERDUE": "OVERDUE"
+              },
+              "options": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+            }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List bounded account transactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
                     "transactions": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "id": { "type": "string", "format": "uuid" },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9._:-]+$"
+                          },
                           "type": { "type": "string", "enum": ["income", "expense"] },
                           "description": { "type": "string", "minLength": 1, "maxLength": 160 },
                           "expectedAmountMinor": {
@@ -279,7 +1772,33 @@
                             "exclusiveMinimum": true
                           },
                           "effectiveDate": { "type": "string" },
-                          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
+                          "confirmedAt": { "type": "string", "format": "date-time" },
+                          "sameDaySnapshotAcknowledgedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "reversedByAdjustmentId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9._:-]+$"
+                          },
+                          "recurrenceId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9._:-]+$"
+                          },
+                          "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                          "note": { "type": "string", "maxLength": 500 },
+                          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                          "createdAt": { "type": "string", "format": "date-time" },
+                          "updatedAt": { "type": "string", "format": "date-time" },
+                          "displayStatus": {
+                            "type": "string",
+                            "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                          },
+                          "accountLocalToday": { "type": "string" }
                         },
                         "required": [
                           "id",
@@ -289,15 +1808,18 @@
                           "currency",
                           "dueDate",
                           "status",
-                          "version"
+                          "version",
+                          "displayStatus",
+                          "accountLocalToday"
                         ],
                         "additionalProperties": false
                       },
                       "maxItems": 400
                     },
-                    "exportedAt": { "type": "string", "format": "date-time" }
+                    "accountLocalToday": { "type": "string" },
+                    "nextCursor": { "type": "string" }
                   },
-                  "required": ["formatVersion", "wallet", "transactions", "exportedAt"],
+                  "required": ["transactions", "accountLocalToday"],
                   "additionalProperties": false
                 }
               }
@@ -305,10 +1827,9 @@
           },
           "401": { "description": "Authentication required" }
         }
-      }
-    },
-    "/api/v1/account/import": {
+      },
       "post": {
+        "summary": "Create a pending or already-confirmed transaction",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "content": {
@@ -316,111 +1837,13 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "formatVersion": { "type": "number", "enum": [1] },
-                  "wallet": {
-                    "type": "object",
-                    "properties": {
-                      "id": { "type": "string", "format": "uuid" },
-                      "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-                      "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
-                      "openingBalanceMinor": { "type": "integer" },
-                      "snapshotLocalDate": { "type": "string" },
-                      "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
-                      "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
-                    },
-                    "required": [
-                      "id",
-                      "name",
-                      "currency",
-                      "openingBalanceMinor",
-                      "snapshotLocalDate",
-                      "timeZone",
-                      "version"
-                    ],
-                    "additionalProperties": false
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
                   },
-                  "transactions": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "id": { "type": "string", "format": "uuid" },
-                        "type": { "type": "string", "enum": ["income", "expense"] },
-                        "description": { "type": "string", "minLength": 1, "maxLength": 160 },
-                        "expectedAmountMinor": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "exclusiveMinimum": true
-                        },
-                        "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
-                        "dueDate": { "type": "string" },
-                        "status": {
-                          "type": "string",
-                          "enum": ["PENDING", "CONFIRMED", "CANCELED"]
-                        },
-                        "confirmedAmountMinor": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "exclusiveMinimum": true
-                        },
-                        "effectiveDate": { "type": "string" },
-                        "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true }
-                      },
-                      "required": [
-                        "id",
-                        "type",
-                        "description",
-                        "expectedAmountMinor",
-                        "currency",
-                        "dueDate",
-                        "status",
-                        "version"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "maxItems": 400
-                  },
-                  "confirmImport": { "type": "boolean", "enum": [true] }
-                },
-                "required": ["formatVersion", "wallet", "transactions", "confirmImport"],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Validated account data imported",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": { "type": "string", "enum": ["imported"] },
-                    "importedTransactions": { "type": "integer", "minimum": 0, "maximum": 400 }
-                  },
-                  "required": ["status", "importedTransactions"],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": { "description": "Invalid import data" },
-          "401": { "description": "Authentication required" },
-          "409": { "description": "Account already contains data" }
-        }
-      }
-    },
-    "/api/v1/transactions": {
-      "post": {
-        "security": [{ "bearerAuth": [] }],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "id": { "type": "string", "format": "uuid" },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
                   "type": { "type": "string", "enum": ["income", "expense"] },
                   "description": { "type": "string", "minLength": 1, "maxLength": 160 },
                   "expectedAmountMinor": {
@@ -430,16 +1853,35 @@
                   },
                   "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
                   "dueDate": { "type": "string" },
-                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+                  "status": {
+                    "type": "string",
+                    "enum": ["PENDING", "CONFIRMED"],
+                    "default": "PENDING"
+                  },
+                  "confirmedAmountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "effectiveDate": { "type": "string" },
+                  "sameDaySnapshotAcknowledged": { "type": "boolean" },
+                  "recurrenceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                  "note": { "type": "string", "maxLength": 500 }
                 },
                 "required": [
                   "id",
+                  "idempotencyKey",
                   "type",
                   "description",
                   "expectedAmountMinor",
                   "currency",
-                  "dueDate",
-                  "idempotencyKey"
+                  "dueDate"
                 ],
                 "additionalProperties": false
               }
@@ -447,13 +1889,292 @@
           }
         },
         "responses": {
-          "201": { "description": "Transaction created" },
+          "201": {
+            "description": "Create a pending or already-confirmed transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version, ID, or idempotency conflict" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}": {
+      "get": {
+        "summary": "Get a transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Get a transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           "401": { "description": "Authentication required" }
+        }
+      },
+      "patch": {
+        "summary": "Update a pending transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "type": { "type": "string", "enum": ["income", "expense"] },
+                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "expectedAmountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "dueDate": { "type": "string" },
+                  "note": { "type": "string", "nullable": true, "maxLength": 500 }
+                },
+                "required": ["idempotencyKey", "expectedVersion"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a pending transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version or lifecycle conflict" }
         }
       }
     },
     "/api/v1/transactions/{id}/confirm": {
       "post": {
+        "summary": "Confirm a pending transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "content": {
@@ -468,14 +2189,13 @@
                     "exclusiveMinimum": true
                   },
                   "effectiveDate": { "type": "string" },
-                  "sameDaySnapshotAcknowledged": { "type": "boolean" },
+                  "sameDaySnapshotAcknowledged": { "type": "boolean", "default": false },
                   "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
                 },
                 "required": [
                   "expectedVersion",
                   "actualAmountMinor",
                   "effectiveDate",
-                  "sameDaySnapshotAcknowledged",
                   "idempotencyKey"
                 ],
                 "additionalProperties": false
@@ -484,9 +2204,1782 @@
           }
         },
         "responses": {
-          "200": { "description": "Transaction confirmed" },
+          "200": {
+            "description": "Confirm a pending transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Version conflict" }
+          "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "422": { "description": "Invalid financial operation" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}/reschedule": {
+      "post": {
+        "summary": "Reschedule a pending transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "dueDate": { "type": "string" },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+                },
+                "required": ["expectedVersion", "dueDate", "idempotencyKey"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reschedule a pending transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "422": { "description": "Invalid financial operation" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}/cancel": {
+      "post": {
+        "summary": "Cancel a pending transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "reason": { "type": "string", "maxLength": 500 }
+                },
+                "required": ["expectedVersion", "idempotencyKey"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cancel a pending transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "422": { "description": "Invalid financial operation" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}/corrections": {
+      "post": {
+        "summary": "Correct a confirmed transaction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "actualAmountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "effectiveDate": { "type": "string" },
+                  "sameDaySnapshotAcknowledged": { "type": "boolean", "default": false },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "reason": { "type": "string", "maxLength": 500 }
+                },
+                "required": [
+                  "expectedVersion",
+                  "actualAmountMinor",
+                  "effectiveDate",
+                  "idempotencyKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correct a confirmed transaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "422": { "description": "Invalid financial operation" }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}/reversals": {
+      "post": {
+        "summary": "Append a compensating reversal",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+                },
+                "required": ["expectedVersion", "idempotencyKey", "reason"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Append a compensating reversal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "dueDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "CANCELED"] },
+                    "confirmedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "effectiveDate": { "type": "string" },
+                    "confirmedAt": { "type": "string", "format": "date-time" },
+                    "sameDaySnapshotAcknowledgedAt": { "type": "string", "format": "date-time" },
+                    "reversedByAdjustmentId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "recurrenceId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "displayStatus": {
+                      "type": "string",
+                      "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                    },
+                    "accountLocalToday": { "type": "string" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "dueDate",
+                    "status",
+                    "version",
+                    "displayStatus",
+                    "accountLocalToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "422": { "description": "Invalid financial operation" }
+        }
+      }
+    },
+    "/api/v1/recurrences": {
+      "get": {
+        "summary": "List recurrence series",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List recurrence series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9._:-]+$"
+                      },
+                      "type": { "type": "string", "enum": ["income", "expense"] },
+                      "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                      "expectedAmountMinor": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      },
+                      "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                      "frequency": {
+                        "type": "string",
+                        "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                      },
+                      "startDate": { "type": "string" },
+                      "anchorDate": { "type": "string" },
+                      "twiceMonthlyDays": {
+                        "type": "array",
+                        "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "endDate": { "type": "string" },
+                      "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                      "note": { "type": "string", "maxLength": 500 },
+                      "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                      "createdAt": { "type": "string", "format": "date-time" },
+                      "updatedAt": { "type": "string", "format": "date-time" }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "description",
+                      "expectedAmountMinor",
+                      "currency",
+                      "frequency",
+                      "startDate",
+                      "anchorDate",
+                      "status",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 400
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" }
+        }
+      },
+      "post": {
+        "summary": "Create a recurrence series",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "type": { "type": "string", "enum": ["income", "expense"] },
+                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "expectedAmountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                  "frequency": {
+                    "type": "string",
+                    "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                  },
+                  "startDate": { "type": "string" },
+                  "anchorDate": { "type": "string" },
+                  "twiceMonthlyDays": {
+                    "type": "array",
+                    "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "endDate": { "type": "string" },
+                  "note": { "type": "string", "maxLength": 500 }
+                },
+                "required": [
+                  "id",
+                  "idempotencyKey",
+                  "type",
+                  "description",
+                  "expectedAmountMinor",
+                  "currency",
+                  "frequency",
+                  "startDate",
+                  "anchorDate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create a recurrence series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "frequency": {
+                      "type": "string",
+                      "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                    },
+                    "startDate": { "type": "string" },
+                    "anchorDate": { "type": "string" },
+                    "twiceMonthlyDays": {
+                      "type": "array",
+                      "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "endDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "frequency",
+                    "startDate",
+                    "anchorDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Recurrence ID or idempotency conflict" }
+        }
+      }
+    },
+    "/api/v1/recurrences/{id}/occurrences": {
+      "get": {
+        "summary": "Expand stable occurrences within a bounded date range",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Expand stable occurrences within a bounded date range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "occurrences": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                          "recurrenceId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9._:-]+$"
+                          },
+                          "date": { "type": "string" },
+                          "type": { "type": "string", "enum": ["income", "expense"] },
+                          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                          "expectedAmountMinor": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
+                          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                          "note": { "type": "string", "maxLength": 500 },
+                          "transaction": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "type": { "type": "string", "enum": ["income", "expense"] },
+                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "expectedAmountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "currency": {
+                                "type": "string",
+                                "enum": ["BRL", "USD", "EUR", "GBP"]
+                              },
+                              "dueDate": { "type": "string" },
+                              "status": {
+                                "type": "string",
+                                "enum": ["PENDING", "CONFIRMED", "CANCELED"]
+                              },
+                              "confirmedAmountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "effectiveDate": { "type": "string" },
+                              "confirmedAt": { "type": "string", "format": "date-time" },
+                              "sameDaySnapshotAcknowledgedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "reversedByAdjustmentId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "recurrenceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "occurrenceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "note": { "type": "string", "maxLength": 500 },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "createdAt": { "type": "string", "format": "date-time" },
+                              "updatedAt": { "type": "string", "format": "date-time" },
+                              "displayStatus": {
+                                "type": "string",
+                                "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
+                              },
+                              "accountLocalToday": { "type": "string" }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "description",
+                              "expectedAmountMinor",
+                              "currency",
+                              "dueDate",
+                              "status",
+                              "version",
+                              "displayStatus",
+                              "accountLocalToday"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "occurrenceId",
+                          "recurrenceId",
+                          "date",
+                          "type",
+                          "description",
+                          "expectedAmountMinor",
+                          "currency"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 400
+                    }
+                  },
+                  "required": ["occurrences"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid or oversized date range" },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/v1/recurrences/{id}": {
+      "patch": {
+        "summary": "Update a recurrence series",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "def": { "type": "string" }, "type": "string" }
+          }
+        ],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+                  "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                  "expectedAmountMinor": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "endDate": { "type": "string", "nullable": true },
+                  "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                  "note": { "type": "string", "nullable": true, "maxLength": 500 }
+                },
+                "required": ["idempotencyKey", "expectedVersion"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a recurrence series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "pattern": "^[A-Za-z0-9._:-]+$"
+                    },
+                    "type": { "type": "string", "enum": ["income", "expense"] },
+                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "expectedAmountMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                    "frequency": {
+                      "type": "string",
+                      "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                    },
+                    "startDate": { "type": "string" },
+                    "anchorDate": { "type": "string" },
+                    "twiceMonthlyDays": {
+                      "type": "array",
+                      "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "endDate": { "type": "string" },
+                    "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                    "note": { "type": "string", "maxLength": 500 },
+                    "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "description",
+                    "expectedAmountMinor",
+                    "currency",
+                    "frequency",
+                    "startDate",
+                    "anchorDate",
+                    "status",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Version or idempotency conflict" }
+        }
+      }
+    },
+    "/api/v1/account/export": {
+      "get": {
+        "summary": "Export the authenticated account and its adjustment history",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Export the authenticated account and its adjustment history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "formatVersion": { "type": "number", "enum": [1] },
+                        "wallet": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                            "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                            "openingBalanceMinor": { "type": "integer" },
+                            "snapshotLocalDate": { "type": "string" },
+                            "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                            "snapshotLocalDateTime": {
+                              "type": "string",
+                              "minLength": 16,
+                              "maxLength": 40
+                            },
+                            "snapshotTimeZone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "createdAt": { "type": "string", "format": "date-time" },
+                            "updatedAt": { "type": "string", "format": "date-time" }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "currency",
+                            "openingBalanceMinor",
+                            "snapshotLocalDate",
+                            "timeZone",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "transactions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "type": { "type": "string", "enum": ["income", "expense"] },
+                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "expectedAmountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "currency": {
+                                "type": "string",
+                                "enum": ["BRL", "USD", "EUR", "GBP"]
+                              },
+                              "dueDate": { "type": "string" },
+                              "status": {
+                                "type": "string",
+                                "enum": ["PENDING", "CONFIRMED", "CANCELED"]
+                              },
+                              "confirmedAmountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "effectiveDate": { "type": "string" },
+                              "confirmedAt": { "type": "string", "format": "date-time" },
+                              "sameDaySnapshotAcknowledgedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "reversedByAdjustmentId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "recurrenceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "occurrenceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "note": { "type": "string", "maxLength": 500 },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "createdAt": { "type": "string", "format": "date-time" },
+                              "updatedAt": { "type": "string", "format": "date-time" }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "description",
+                              "expectedAmountMinor",
+                              "currency",
+                              "dueDate",
+                              "status",
+                              "version"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 400
+                        },
+                        "exportedAt": { "type": "string", "format": "date-time" }
+                      },
+                      "required": ["formatVersion", "wallet", "transactions", "exportedAt"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "formatVersion": { "type": "number", "enum": [2] },
+                        "wallet": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                            "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                            "openingBalanceMinor": { "type": "integer" },
+                            "snapshotLocalDate": { "type": "string" },
+                            "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                            "snapshotLocalDateTime": {
+                              "type": "string",
+                              "minLength": 16,
+                              "maxLength": 40
+                            },
+                            "snapshotTimeZone": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "createdAt": { "type": "string", "format": "date-time" },
+                            "updatedAt": { "type": "string", "format": "date-time" }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "currency",
+                            "openingBalanceMinor",
+                            "snapshotLocalDate",
+                            "timeZone",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "transactions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "type": { "type": "string", "enum": ["income", "expense"] },
+                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "expectedAmountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "currency": {
+                                "type": "string",
+                                "enum": ["BRL", "USD", "EUR", "GBP"]
+                              },
+                              "dueDate": { "type": "string" },
+                              "status": {
+                                "type": "string",
+                                "enum": ["PENDING", "CONFIRMED", "CANCELED"]
+                              },
+                              "confirmedAmountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "effectiveDate": { "type": "string" },
+                              "confirmedAt": { "type": "string", "format": "date-time" },
+                              "sameDaySnapshotAcknowledgedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "reversedByAdjustmentId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "recurrenceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "occurrenceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256
+                              },
+                              "note": { "type": "string", "maxLength": 500 },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "createdAt": { "type": "string", "format": "date-time" },
+                              "updatedAt": { "type": "string", "format": "date-time" }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "description",
+                              "expectedAmountMinor",
+                              "currency",
+                              "dueDate",
+                              "status",
+                              "version"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 400
+                        },
+                        "recurrences": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "type": { "type": "string", "enum": ["income", "expense"] },
+                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "expectedAmountMinor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "currency": {
+                                "type": "string",
+                                "enum": ["BRL", "USD", "EUR", "GBP"]
+                              },
+                              "frequency": {
+                                "type": "string",
+                                "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                              },
+                              "startDate": { "type": "string" },
+                              "anchorDate": { "type": "string" },
+                              "twiceMonthlyDays": {
+                                "type": "array",
+                                "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "endDate": { "type": "string" },
+                              "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                              "note": { "type": "string", "maxLength": 500 },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "createdAt": { "type": "string", "format": "date-time" },
+                              "updatedAt": { "type": "string", "format": "date-time" }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "description",
+                              "expectedAmountMinor",
+                              "currency",
+                              "frequency",
+                              "startDate",
+                              "anchorDate",
+                              "status",
+                              "version"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 400
+                        },
+                        "adjustments": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "transactionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "pattern": "^[A-Za-z0-9._:-]+$"
+                              },
+                              "action": { "type": "string", "enum": ["CORRECT", "REVERSE"] },
+                              "priorVersion": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "exclusiveMinimum": true
+                              },
+                              "actorUid": { "type": "string", "minLength": 1 },
+                              "createdAt": { "type": "string", "format": "date-time" },
+                              "reason": { "type": "string", "maxLength": 500 },
+                              "before": {
+                                "type": "object",
+                                "properties": {
+                                  "confirmedAmountMinor": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true
+                                  },
+                                  "effectiveDate": { "type": "string" }
+                                },
+                                "required": ["confirmedAmountMinor", "effectiveDate"],
+                                "additionalProperties": false
+                              },
+                              "after": {
+                                "type": "object",
+                                "properties": {
+                                  "confirmedAmountMinor": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true
+                                  },
+                                  "effectiveDate": { "type": "string" }
+                                },
+                                "required": ["confirmedAmountMinor", "effectiveDate"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "transactionId",
+                              "action",
+                              "priorVersion",
+                              "actorUid",
+                              "createdAt",
+                              "before"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 400
+                        },
+                        "exportedAt": { "type": "string", "format": "date-time" }
+                      },
+                      "required": [
+                        "formatVersion",
+                        "wallet",
+                        "transactions",
+                        "recurrences",
+                        "adjustments",
+                        "exportedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/v1/account/import": {
+      "post": {
+        "summary": "Validate and atomically import account data",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "formatVersion": { "type": "number", "enum": [1] },
+                      "wallet": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9._:-]+$"
+                          },
+                          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                          "openingBalanceMinor": { "type": "integer" },
+                          "snapshotLocalDate": { "type": "string" },
+                          "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                          "snapshotLocalDateTime": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 40
+                          },
+                          "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                          "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                          "createdAt": { "type": "string", "format": "date-time" },
+                          "updatedAt": { "type": "string", "format": "date-time" }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "currency",
+                          "openingBalanceMinor",
+                          "snapshotLocalDate",
+                          "timeZone",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "transactions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "type": { "type": "string", "enum": ["income", "expense"] },
+                            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                            "expectedAmountMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                            "dueDate": { "type": "string" },
+                            "status": {
+                              "type": "string",
+                              "enum": ["PENDING", "CONFIRMED", "CANCELED"]
+                            },
+                            "confirmedAmountMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "effectiveDate": { "type": "string" },
+                            "confirmedAt": { "type": "string", "format": "date-time" },
+                            "sameDaySnapshotAcknowledgedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "reversedByAdjustmentId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "recurrenceId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                            "note": { "type": "string", "maxLength": 500 },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "createdAt": { "type": "string", "format": "date-time" },
+                            "updatedAt": { "type": "string", "format": "date-time" }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "description",
+                            "expectedAmountMinor",
+                            "currency",
+                            "dueDate",
+                            "status",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 400
+                      },
+                      "confirmImport": { "type": "boolean", "enum": [true] }
+                    },
+                    "required": ["formatVersion", "wallet", "transactions", "confirmImport"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "formatVersion": { "type": "number", "enum": [2] },
+                      "wallet": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "pattern": "^[A-Za-z0-9._:-]+$"
+                          },
+                          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+                          "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                          "openingBalanceMinor": { "type": "integer" },
+                          "snapshotLocalDate": { "type": "string" },
+                          "snapshotAtUtc": { "type": "string", "format": "date-time" },
+                          "snapshotLocalDateTime": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 40
+                          },
+                          "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                          "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+                          "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+                          "createdAt": { "type": "string", "format": "date-time" },
+                          "updatedAt": { "type": "string", "format": "date-time" }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "currency",
+                          "openingBalanceMinor",
+                          "snapshotLocalDate",
+                          "timeZone",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "transactions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "type": { "type": "string", "enum": ["income", "expense"] },
+                            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                            "expectedAmountMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                            "dueDate": { "type": "string" },
+                            "status": {
+                              "type": "string",
+                              "enum": ["PENDING", "CONFIRMED", "CANCELED"]
+                            },
+                            "confirmedAmountMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "effectiveDate": { "type": "string" },
+                            "confirmedAt": { "type": "string", "format": "date-time" },
+                            "sameDaySnapshotAcknowledgedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "reversedByAdjustmentId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "recurrenceId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 256 },
+                            "note": { "type": "string", "maxLength": 500 },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "createdAt": { "type": "string", "format": "date-time" },
+                            "updatedAt": { "type": "string", "format": "date-time" }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "description",
+                            "expectedAmountMinor",
+                            "currency",
+                            "dueDate",
+                            "status",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 400
+                      },
+                      "recurrences": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "type": { "type": "string", "enum": ["income", "expense"] },
+                            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                            "expectedAmountMinor": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+                            "frequency": {
+                              "type": "string",
+                              "enum": ["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]
+                            },
+                            "startDate": { "type": "string" },
+                            "anchorDate": { "type": "string" },
+                            "twiceMonthlyDays": {
+                              "type": "array",
+                              "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "endDate": { "type": "string" },
+                            "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
+                            "note": { "type": "string", "maxLength": 500 },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "createdAt": { "type": "string", "format": "date-time" },
+                            "updatedAt": { "type": "string", "format": "date-time" }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "description",
+                            "expectedAmountMinor",
+                            "currency",
+                            "frequency",
+                            "startDate",
+                            "anchorDate",
+                            "status",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 400
+                      },
+                      "adjustments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "transactionId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "pattern": "^[A-Za-z0-9._:-]+$"
+                            },
+                            "action": { "type": "string", "enum": ["CORRECT", "REVERSE"] },
+                            "priorVersion": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            },
+                            "actorUid": { "type": "string", "minLength": 1 },
+                            "createdAt": { "type": "string", "format": "date-time" },
+                            "reason": { "type": "string", "maxLength": 500 },
+                            "before": {
+                              "type": "object",
+                              "properties": {
+                                "confirmedAmountMinor": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true
+                                },
+                                "effectiveDate": { "type": "string" }
+                              },
+                              "required": ["confirmedAmountMinor", "effectiveDate"],
+                              "additionalProperties": false
+                            },
+                            "after": {
+                              "type": "object",
+                              "properties": {
+                                "confirmedAmountMinor": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true
+                                },
+                                "effectiveDate": { "type": "string" }
+                              },
+                              "required": ["confirmedAmountMinor", "effectiveDate"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "transactionId",
+                            "action",
+                            "priorVersion",
+                            "actorUid",
+                            "createdAt",
+                            "before"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 400
+                      },
+                      "confirmImport": { "type": "boolean", "enum": [true] }
+                    },
+                    "required": [
+                      "formatVersion",
+                      "wallet",
+                      "transactions",
+                      "recurrences",
+                      "adjustments",
+                      "confirmImport"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validate and atomically import account data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["imported"] },
+                    "importedTransactions": { "type": "integer", "minimum": 0, "maximum": 400 },
+                    "importedRecurrences": { "type": "integer", "minimum": 0, "maximum": 400 },
+                    "importedAdjustments": { "type": "integer", "minimum": 0, "maximum": 400 }
+                  },
+                  "required": ["status", "importedTransactions"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid account data" },
+          "401": { "description": "Authentication required" },
+          "409": { "description": "Account already contains data" },
+          "413": { "description": "Account data exceeds the atomic import limit" }
         }
       }
     }

@@ -2,7 +2,7 @@
 
 ## Status and execution rules
 
-This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions and Phase 1 technical compatibility spikes are merged into `develop`. Phase 2 implementation is complete on its phase branch, with a CI-checked pull request open for review; later phases remain pending. User-facing transaction/account forms remain in Phase 4, while this phase establishes the React Hook Form/Zod foundation and authenticated import API. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions, Phase 1 technical compatibility spikes, and Phase 2 foundation are merged into `develop`. Phase 3 domain/API implementation is complete and verified locally on `phase/03-domain-api`, but is not yet merged; later phases remain pending. User-facing transaction/account forms remain in Phase 4. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
 Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
 
@@ -107,21 +107,21 @@ Clean clone runs `npm ci`, lint, formatting, types, unit/API tests, catalog chec
 
 ### Deliverables
 
-- [ ] Implement transaction, recurrence, wallet, reserve, and settings types with runtime validation.
-- [ ] Implement transaction lifecycle validation: pending, confirmed, canceled, with overdue derived from due date and explicit local `asOfDate`.
-- [ ] Implement current balance from confirmed amounts/effective dates; keep expected income out of available cash while including pending movements in date-based forecasts.
-- [ ] Implement atomic confirmation for income and expense, preserving expected amount and recording actual amount/effective date on the same record.
-- [ ] Implement pending-only reschedule/cancel transitions and explicit, version-checked corrections and compensating reversals for confirmed financial data; preserve original records and append audit entries.
-- [ ] Implement recurrence occurrence identity/idempotency; confirmation changes one occurrence and series edits preserve past records.
-- [ ] Store money as ISO currency-specific integer minor units; apply deterministic rounding without exceeding available funds.
-- [ ] Add UID-scoped Firestore paths, indexes, repository, and Functions API routes.
-- [ ] Enforce owner authorization before resource access, stable IDs, idempotency, and version checks for every transaction transition; derive `displayStatus` and overviews on reads, not through a daily job.
-- [ ] Keep shared Zod request/response validation and generated OpenAPI synchronized; inaccessible IDs return a non-enumerating error.
-- [ ] Implement authenticated export/import with full validation and transactional writes.
+- [x] Implement runtime-validated transaction, recurrence, wallet, and reserve types; keep timezone on the wallet and locale as a local preference rather than introducing an unused settings entity.
+- [x] Implement transaction lifecycle validation: pending, confirmed, canceled, with overdue derived from due date and account-local today.
+- [x] Implement current balance from confirmed amounts/effective dates; keep expected income out of available cash while including pending movements and recurrence forecasts.
+- [x] Implement atomic confirmation for income and expense, preserving expected amount and recording actual amount/effective date on the same record.
+- [x] Implement pending-only reschedule/cancel transitions and explicit, version-checked corrections and compensating reversals for confirmed financial data; preserve original records and append audit entries.
+- [x] Implement stable recurrence occurrence identities, idempotent series creation/updates, and future-only edits that preserve due-today, overdue, and confirmed transactions.
+- [x] Store money as currency-specific integer minor units; apply deterministic rounding without exceeding available funds.
+- [x] Add UID-scoped Firestore paths, reviewed indexes, and authenticated Functions API routes.
+- [x] Enforce owner authorization before resource access, stable IDs, idempotency, and version checks for financial transitions; derive display status and overviews on reads.
+- [x] Keep shared Zod request/response validation and generated OpenAPI synchronized; inaccessible IDs return a non-enumerating error.
+- [x] Implement authenticated versioned export/import with complete validation and atomic writes; version 2 preserves recurrence and adjustment history while version 1 remains importable.
 
 ### Tests and exit gate
 
-Unit tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day opening-snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, status transitions, overdue date boundaries, double-count prevention, currency precision, rounding, recurrence uniqueness, timezone changes, and civil-date edge cases. Emulator integration covers account isolation, idempotent confirmation/rescheduling/cancellation/correction/reversal (including lost-response retry), stale versions, Firestore transaction/index behavior, account deletion/tombstone replay, and import rejection without data loss.
+Domain and contract tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, lifecycle, overdue boundaries, double-count prevention, currency precision, rounding, recurrence identity, timezone changes, and civil-date edge cases. Emulator integration covers wallet/transaction/recurrence ownership, idempotency, rescheduling, stale versions, snapshot rules, recurrence projections and future-only edits, correction/reversal history, export/import round trips, and rejection without data loss. `npm run check` and `npm run test:integration` pass locally on the Phase 3 branch. Account deletion/tombstone replay and the production restore drill remain later operational gates; they are not implemented by this phase work.
 
 ## Phase 4 — Deliver the online product vertical slice
 

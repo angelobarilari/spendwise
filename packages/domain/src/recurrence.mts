@@ -1,5 +1,10 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { addCivilDays, assertCivilDate, type CivilDate } from "./civil-date.mjs";
+import {
+  addCivilDays,
+  assertCivilDate,
+  daysBetweenCivilDates,
+  type CivilDate,
+} from "./civil-date.mjs";
 
 export type RecurrenceFrequency = "WEEKLY" | "BIWEEKLY" | "TWICE_MONTHLY" | "MONTHLY";
 
@@ -14,6 +19,12 @@ export interface RecurrenceInput {
 export interface RecurrenceOccurrence {
   readonly occurrenceId: string;
   readonly date: CivilDate;
+}
+
+export interface RecurrenceRangeInput extends Omit<RecurrenceInput, "count"> {
+  readonly fromDate: CivilDate;
+  readonly toDate: CivilDate;
+  readonly endDate?: CivilDate;
 }
 
 function assertCount(count: number): void {
@@ -52,7 +63,7 @@ function makeOccurrence(seriesId: string, date: CivilDate): RecurrenceOccurrence
   if (seriesId.trim().length === 0) {
     throw new RangeError("seriesId must not be empty");
   }
-  return { occurrenceId: `${encodeURIComponent(seriesId)}:${date}`, date };
+  return { occurrenceId: `${seriesId}:${date}`, date };
 }
 
 export function generateRecurrenceOccurrences(input: RecurrenceInput): RecurrenceOccurrence[] {
@@ -104,4 +115,69 @@ export function futureOccurrences(
     assertCivilDate(occurrence.date, "occurrence.date");
     return occurrence.date > today;
   });
+}
+
+export function recurrenceOccurrencesBetween(input: RecurrenceRangeInput): RecurrenceOccurrence[] {
+  assertCivilDate(input.anchorDate, "anchorDate");
+  assertCivilDate(input.fromDate, "fromDate");
+  assertCivilDate(input.toDate, "toDate");
+  if (input.endDate !== undefined) assertCivilDate(input.endDate, "endDate");
+  if (input.fromDate > input.toDate) {
+    throw new RangeError("fromDate must not be after toDate");
+  }
+  if (input.endDate !== undefined && input.endDate < input.anchorDate) {
+    throw new RangeError("endDate must not be before anchorDate");
+  }
+  if (input.seriesId.trim().length === 0) {
+    throw new RangeError("seriesId must not be empty");
+  }
+
+  const endDate =
+    input.endDate !== undefined && input.endDate < input.toDate ? input.endDate : input.toDate;
+  if (endDate < input.anchorDate || endDate < input.fromDate) return [];
+
+  if (input.frequency === "WEEKLY" || input.frequency === "BIWEEKLY") {
+    const intervalDays = input.frequency === "WEEKLY" ? 7 : 14;
+    const daysSinceAnchor = Math.max(0, daysBetweenCivilDates(input.anchorDate, input.fromDate));
+    const firstOccurrenceIndex = Math.floor(daysSinceAnchor / intervalDays);
+    const firstDate = addCivilDays(input.anchorDate, firstOccurrenceIndex * intervalDays);
+    let occurrenceDate =
+      firstDate < input.fromDate ? addCivilDays(firstDate, intervalDays) : firstDate;
+    const occurrences: RecurrenceOccurrence[] = [];
+    while (occurrenceDate <= endDate) {
+      occurrences.push(makeOccurrence(input.seriesId, occurrenceDate));
+      occurrenceDate = addCivilDays(occurrenceDate, intervalDays);
+    }
+    return occurrences;
+  }
+
+  if (input.frequency === "MONTHLY" || input.frequency === "TWICE_MONTHLY") {
+    const anchorMonth = Temporal.PlainDate.from(input.anchorDate).toPlainYearMonth();
+    const fromMonth = Temporal.PlainDate.from(input.fromDate).toPlainYearMonth();
+    const firstMonthOffset = Math.max(
+      0,
+      anchorMonth.until(fromMonth, { largestUnit: "month" }).months,
+    );
+    let days: readonly number[];
+    if (input.frequency === "MONTHLY") {
+      days = [Temporal.PlainDate.from(input.anchorDate).day];
+    } else {
+      assertTwiceMonthlyDays(input.twiceMonthlyDays);
+      days = input.twiceMonthlyDays;
+    }
+    const occurrences: RecurrenceOccurrence[] = [];
+    for (let monthOffset = firstMonthOffset; ; monthOffset += 1) {
+      const month = anchorMonth.add({ months: monthOffset });
+      if (month.toPlainDate({ day: 1 }).toString() > endDate) break;
+      for (const day of days) {
+        const date = dateInMonth(month, day);
+        if (date >= input.anchorDate && date >= input.fromDate && date <= endDate) {
+          occurrences.push(makeOccurrence(input.seriesId, date));
+        }
+      }
+    }
+    return occurrences;
+  }
+
+  throw new RangeError(`Unsupported recurrence frequency: ${input.frequency}`);
 }
