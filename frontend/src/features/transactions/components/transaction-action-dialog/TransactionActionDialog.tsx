@@ -9,6 +9,7 @@ import {
   type Wallet,
 } from "@spendwise/contracts";
 import { Trans } from "@lingui/react/macro";
+import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "../../../../components/ui/button";
@@ -34,6 +35,47 @@ import {
   type TransactionAction,
   type TransactionActionFormValues,
 } from "../../schemas/transaction-action-form-schema";
+
+type ActionPresentation = {
+  title: ReactNode;
+  description: (transaction: TransactionView) => ReactNode;
+  submitLabel: ReactNode;
+};
+
+const actionPresentation: Record<TransactionAction, ActionPresentation> = {
+  confirm: {
+    title: <Trans>Confirm this movement?</Trans>,
+    description: (transaction) =>
+      transaction.type === "income" ? (
+        <Trans>Enter the amount actually received. Expected and actual values stay separate.</Trans>
+      ) : (
+        <Trans>Enter the amount actually paid. Expected and actual values stay separate.</Trans>
+      ),
+    submitLabel: <Trans>Confirm movement</Trans>,
+  },
+  reschedule: {
+    title: <Trans>Choose a new due date</Trans>,
+    description: () => <Trans>The movement stays pending until you confirm it.</Trans>,
+    submitLabel: <Trans>Reschedule</Trans>,
+  },
+  cancel: {
+    title: <Trans>Cancel this pending movement?</Trans>,
+    description: () => <Trans>Only pending movements can be canceled.</Trans>,
+    submitLabel: <Trans>Cancel pending movement</Trans>,
+  },
+  correct: {
+    title: <Trans>Correct confirmed details</Trans>,
+    description: () => <Trans>The original value is preserved in the audit history.</Trans>,
+    submitLabel: <Trans>Save correction</Trans>,
+  },
+  reverse: {
+    title: <Trans>Void this confirmation?</Trans>,
+    description: () => (
+      <Trans>A linked reversal preserves the original movement and its audit history.</Trans>
+    ),
+    submitLabel: <Trans>Void confirmation</Trans>,
+  },
+};
 
 export function TransactionActionDialog({
   open,
@@ -131,8 +173,8 @@ export function TransactionActionDialog({
     }
   });
 
-  const title = getActionTitle(action);
-  const description = getActionDescription(action, transaction);
+  const presentation = actionPresentation[action];
+  const description = presentation.description(transaction);
   const isPending =
     confirm.isPending ||
     reschedule.isPending ||
@@ -143,7 +185,9 @@ export function TransactionActionDialog({
   return (
     <DialogRoot open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogTitle className="text-xl font-extrabold text-emerald-950">{title}</DialogTitle>
+        <DialogTitle className="text-xl font-extrabold text-emerald-950">
+          {presentation.title}
+        </DialogTitle>
         <DialogDescription className="mt-2 text-sm leading-6 text-slate-600">
           {description}
         </DialogDescription>
@@ -228,17 +272,7 @@ export function TransactionActionDialog({
               <Trans>Not now</Trans>
             </Button>
             <Button type="submit" disabled={isPending}>
-              {action === "confirm" ? (
-                <Trans>Confirm movement</Trans>
-              ) : action === "reschedule" ? (
-                <Trans>Reschedule</Trans>
-              ) : action === "cancel" ? (
-                <Trans>Cancel pending movement</Trans>
-              ) : action === "correct" ? (
-                <Trans>Save correction</Trans>
-              ) : (
-                <Trans>Void confirmation</Trans>
-              )}
+              {presentation.submitLabel}
             </Button>
           </div>
         </form>
@@ -262,28 +296,4 @@ function initialValues(
     sameDaySnapshotAcknowledged: false,
     reason: "",
   };
-}
-
-function getActionTitle(action: TransactionAction) {
-  if (action === "confirm") return <Trans>Confirm this movement?</Trans>;
-  if (action === "reschedule") return <Trans>Choose a new due date</Trans>;
-  if (action === "cancel") return <Trans>Cancel this pending movement?</Trans>;
-  if (action === "correct") return <Trans>Correct confirmed details</Trans>;
-  return <Trans>Void this confirmation?</Trans>;
-}
-
-function getActionDescription(action: TransactionAction, transaction: TransactionView) {
-  if (action === "confirm") {
-    return transaction.type === "income" ? (
-      <Trans>Enter the amount actually received. Expected and actual values stay separate.</Trans>
-    ) : (
-      <Trans>Enter the amount actually paid. Expected and actual values stay separate.</Trans>
-    );
-  }
-  if (action === "reschedule")
-    return <Trans>The movement stays pending until you confirm it.</Trans>;
-  if (action === "cancel") return <Trans>Only pending movements can be canceled.</Trans>;
-  if (action === "correct")
-    return <Trans>The original value is preserved in the audit history.</Trans>;
-  return <Trans>A linked reversal preserves the original movement and its audit history.</Trans>;
 }
