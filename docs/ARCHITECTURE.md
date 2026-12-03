@@ -10,22 +10,22 @@ The MVP does not connect to banks, verify balances against institutions, or send
 
 Use the feature-oriented organization documented in [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md). The pattern is informed by Jungle Gaming's `features/` slices, thin route modules, shared UI/layout boundaries, and focused controllers, but adapted to the separate frontend/backend and strict data-ownership requirements of Spendwise.
 
-| Boundary | Responsibility |
-| --- | --- |
-| `frontend/src/app` | TanStack Router startup, global providers, locale selection, and session lifecycle |
-| `frontend/src/routes` | Parse URL-safe route state and compose feature screens; keep business rules and large interaction flows out of route files |
-| `frontend/src/features/*` | Domain-specific screens, API methods, TanStack Query hooks/keys, local interaction state, and feature components |
-| `frontend/src/components/ui` | Reusable accessible primitives; no product/business logic |
-| `frontend/src/components/layout` | Shared navigation and authenticated/public shells |
-| `frontend/src/lib/http` | One typed native `fetch` adapter for token injection, cancellation, and explicit error parsing |
-| `frontend/src/lib/query` | Shared QueryClient defaults; account-specific keys and operations remain feature-owned |
-| `packages/contracts` | Zod transport schemas, request/response DTOs, and generated OpenAPI source |
-| `packages/domain` | Pure deterministic money, projection, recurrence, and date rules shared by previews and backend |
-| `backend/src/app.ts` and `index.ts` | Express composition and Firebase Functions v2 exports |
-| `backend/src/middleware` | Verified authentication context, request validation/error translation, and cross-cutting HTTP policy |
-| `backend/src/features/*` | Feature routes and use-case orchestration; add Firestore repositories only where they clarify data access |
-| `backend/src/infrastructure` | Firebase Admin initialization and concrete platform adapters |
-| `offline` | Future Dexie cache, sync cursor, pending mutation outbox, and conflict states; not part of the online MVP |
+| Boundary                            | Responsibility                                                                                                                                                       |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/src/app`                  | TanStack Router startup, global providers, locale selection, and session lifecycle                                                                                   |
+| `frontend/src/routes`               | Parse URL-safe route state and compose feature screens; keep business rules and large interaction flows out of route files                                           |
+| `frontend/src/features/*`           | Domain-specific screens, API methods, TanStack Query hooks/keys, local interaction state, and feature components                                                     |
+| `frontend/src/components/ui`        | Reusable accessible primitives; no product/business logic                                                                                                            |
+| `frontend/src/components/layout`    | Shared navigation and authenticated/public shells                                                                                                                    |
+| `frontend/src/lib/http`             | One typed native `fetch` adapter for token injection, cancellation, and explicit error parsing                                                                       |
+| `frontend/src/lib/query`            | Shared QueryClient defaults; account-specific keys and operations remain feature-owned                                                                               |
+| `packages/contracts`                | Zod transport schemas, request/response DTOs, and generated OpenAPI source                                                                                           |
+| `packages/domain`                   | Pure deterministic money, projection, recurrence, and date rules shared by previews and backend                                                                      |
+| `backend/src/app.ts` and `index.ts` | Express composition and Firebase Functions v2 exports                                                                                                                |
+| `backend/src/middleware`            | Verified authentication context, request validation/error translation, and cross-cutting HTTP policy                                                                 |
+| `backend/src/features/*`            | Each `routes/<action>-<resource>.ts` registers exactly one HTTP method + path; `<feature>-routes.ts` composes them, and `*-common.ts` holds helpers shared by routes |
+| `backend/src/infrastructure`        | Firebase Admin initialization and concrete platform adapters                                                                                                         |
+| `offline`                           | Future Dexie cache, sync cursor, pending mutation outbox, and conflict states; not part of the online MVP                                                            |
 
 Keep feature-specific components and query logic inside their feature. Promote code to shared UI or infrastructure only when there is actual reuse and the abstraction has a clear owner. Do not force every feature to have `api`, `hooks`, `components`, `service`, or `repository` folders; create only the boundaries it needs. Keep financial rules out of routes, React components, and persistence adapters.
 

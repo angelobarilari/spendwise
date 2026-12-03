@@ -1,0 +1,154 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "A simple way to know what you can spend, plan for your next income, and keep your finances in control."
+msgstr "A simple way to know what you can spend, plan for your next income, and keep your finances in control."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Available to spend each day"
+msgstr "Available to spend each day"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Avoid surprises"
+msgstr "Avoid surprises"
+
+#: src/features/calculators/tools-page/ToolsPage.tsx
+msgid "Back to home"
+msgstr "Back to home"
+
+#: src/features/calculators/tools-page/ToolsPage.tsx
+msgid "Calculator setup will be added in the next implementation phase."
+msgstr "Calculator setup will be added in the next implementation phase."
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "Can I afford it?"
+msgstr "Can I afford it?"
+
+#: src/features/calculators/tools-page/ToolsPage.tsx
+msgid "Choose a calculator to explore a financial decision using your own assumptions."
+msgstr "Choose a calculator to explore a financial decision using your own assumptions."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Create a free account"
+msgstr "Create a free account"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Create account"
+msgstr "Create account"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "Daily budget"
+msgstr "Daily budget"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "Estimate a daily amount until your next income."
+msgstr "Estimate a daily amount until your next income."
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "Estimate how long your balance could last."
+msgstr "Estimate how long your balance could last."
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "Explore the effect of a delayed payment."
+msgstr "Explore the effect of a delayed payment."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Explore tools"
+msgstr "Explore tools"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Financial clarity, one day at a time"
+msgstr "Financial clarity, one day at a time"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "Financial runway"
+msgstr "Financial runway"
+
+#: src/features/calculators/tools-page/ToolsPage.tsx
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Free financial tools"
+msgstr "Free financial tools"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Free tools"
+msgstr "Free tools"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Get started"
+msgstr "Get started"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "How long can my money last?"
+msgstr "How long can my money last?"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "How much can I spend until my next income?"
+msgstr "How much can I spend until my next income?"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "In 14 days"
+msgstr "In 14 days"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Make better choices"
+msgstr "Make better choices"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Next income"
+msgstr "Next income"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "Payment delay"
+msgstr "Payment delay"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Plan ahead"
+msgstr "Plan ahead"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Plan your money with confidence."
+msgstr "Plan your money with confidence."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Preview"
+msgstr "Preview"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Quick calculations to help you make smarter financial decisions."
+msgstr "Quick calculations to help you make smarter financial decisions."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Ready to feel more in control?"
+msgstr "Ready to feel more in control?"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "See how a planned purchase changes your budget."
+msgstr "See how a planned purchase changes your budget."
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "See the impact of a purchase on your plan."
+msgstr "See the impact of a purchase on your plan."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Spendwise helps you plan. It does not provide financial advice."
+msgstr "Spendwise helps you plan. It does not provide financial advice."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Start with the free tools or create an account to save your plan."
+msgstr "Start with the free tools or create an account to save your plan."
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Try the free tools"
+msgstr "Try the free tools"
+
+#: src/features/calculators/data/calculator-tools.tsx
+msgid "What happens if my income is late?"
+msgstr "What happens if my income is late?"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Your daily budget"
+msgstr "Your daily budget"

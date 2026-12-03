@@ -10,9 +10,10 @@ import {
   civilDateAt,
   daysBetweenCivilDates,
   formatCurrencyMinorUnits,
+  type DailyBudgetInput,
 } from "../.build/index.mjs";
 
-const brl = {
+const brl: DailyBudgetInput = {
   currency: "BRL",
   currentBalanceMinor: 215_000,
   reserveMinor: 0,

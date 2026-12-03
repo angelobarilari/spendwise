@@ -2,11 +2,11 @@
 
 ## Server entities
 
-- `Wallet`: id (stable UUID), ownerUid, name, openingBalanceMinor (integer minor units), snapshotAtUtc, snapshotLocalDateTime, timezoneAtSnapshot, currency (BRL, USD, EUR, or GBP in MVP), current IANA timezone, version, createdAt, updatedAt.
+- `Wallet`: id (stable UUID), ownerUid, name, openingBalanceMinor (integer minor units), snapshotAtUtc, snapshotLocalDateTime, snapshotTimeZone, currency (BRL, USD, EUR, or GBP in MVP), current IANA timezone, version, createdAt, updatedAt.
 - `Category`: id, ownerUid, label/message identifier or user-authored label, type, sortOrder, version.
 - `Transaction`: id (stable UUID), ownerUid, walletId, type (`income`/`expense`), expectedAmountMinor, confirmedAmountMinor? (required when `CONFIRMED`), dueDate (civil date), effectiveDate? (actual receipt/payment date), status (`PENDING`/`CONFIRMED`/`CANCELED`), confirmedAt?, sameDaySnapshotAcknowledgedAt? (required for a confirmed effective date equal to the snapshot's local date), categoryId?, recurrenceId?, occurrenceId?, note?, version, createdAt, updatedAt.
-- `TransactionAdjustment`: id, ownerUid, walletId, transactionId, action (`CORRECT`/`REVERSE`), priorVersion, before/after financial values, actorUid, createdAt (server timestamp), idempotency key, optional reason. Append-only; a reversal links to and offsets the original confirmed movement.
-- `Recurrence`: id, ownerUid, walletId, type, frequency, startDate, anchorDay/anchorDate, optional twice-monthly day pair, nextOccurrenceDate, endDate?, status, version.
+- `TransactionAdjustment`: id, ownerUid, walletId, transactionId, action (`CORRECT`/`REVERSE`), priorVersion, before/after financial values, actorUid, server-generated `createdAt`, hashed idempotency key, optional reason. Append-only; a reversal links to and offsets the original confirmed movement.
+- `Recurrence`: id, ownerUid, walletId, type, frequency, startDate, anchorDate, optional twice-monthly day pair, endDate?, status, version, createdAt, updatedAt.
 - `Reserve`: id, ownerUid, walletId, amountMinor, label?, version, updatedAt.
 - `Settings`: account-owned product preferences where cross-device behavior is needed; locale may remain a local UI preference.
 - `AccountDeletion`: ownerUid, requestAt, lifecycle state, retry metadata, and completion time. Keep deletion tombstones outside restorable backups for at least the backup-retention period.
@@ -27,6 +27,6 @@ The approved recurrence policy uses 7-day and 14-day civil intervals, two fixed 
 
 ## Server, cache, and storage
 
-Cloud Firestore behind the authenticated Firebase Functions API is authoritative. Model document paths and indexes for bounded history/calendar queries; there are no SQL joins or migrations. Dexie/IndexedDB is not part of the online MVP; if added later, it stores a cache, sync cursor, and pending outbox mutations only, never the source of truth or a backup. Each offline mutation has a stable `clientMutationId` and `baseVersion`; the API rejects stale updates for explicit resolution.
+Cloud Firestore behind the authenticated Firebase Functions API is authoritative. Model document paths and indexes for bounded history/calendar queries; there are no SQL joins or migrations. Account format version 2 export/import preserves up to 400 transactions, recurrence series, and correction/reversal adjustment records; the combined record count is capped at 498 so wallet, records, and the metadata-only audit entry fit in Firestore's 500-write transaction limit. Version-1 imports remain supported. Import only targets an account with no wallet or transactions, validates all references before writing, and commits the wallet, entities, adjustment subcollections, and audit entry atomically. Rejected imports preserve existing data. Dexie/IndexedDB is not part of the online MVP; if added later, it stores a cache, sync cursor, and pending outbox mutations only, never the source of truth or a backup. Each offline mutation has a stable `clientMutationId` and `baseVersion`; the API rejects stale updates for explicit resolution.
 
 Use bounded Firestore transactions for related writes and surface transaction failures explicitly. Authenticated export/import uses a versioned schema and complete validation before bounded server writes; restore must preserve the wallet snapshot and transaction history without applying cash movements twice. See [Storage](./STORAGE.md).

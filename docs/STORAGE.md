@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-Cloud Firestore Standard behind the authenticated Firebase Functions API is authoritative for wallets, transactions, recurrences, and account data. The browser reads and writes through the API; it never connects to Firestore. Use UID-scoped paths, server-side ownership checks, reviewed indexes, and transactions for related changes.
+Cloud Firestore Standard behind the authenticated Firebase Functions API is authoritative for wallets, transactions, recurrence series, and account data. The browser reads and writes through the API; it never connects to Firestore. Use UID-scoped paths, server-side ownership checks, reviewed indexes, and transactions for related changes. Adjustment records are stored beneath their original transaction and include an owner UID for the bounded collection-group export query.
 
 ## Why IndexedDB and Dexie remain
 
@@ -23,7 +23,7 @@ Use bounded retries with backoff for transient failures. Do not retry validation
 
 ## Export, import, and backups
 
-Authenticated export downloads a versioned file generated from server-authoritative data. Offer export before a user confirms account deletion. Import validates size, schema, fields, and ownership before preview and explicit confirmation; application writes use one transaction and return partial/rejected records explicitly if partial import is ever allowed. Never accept arbitrary objects or silently replace the account's data.
+Authenticated format-version-2 export includes the wallet, up to 400 transactions, recurrence series, and correction/reversal audit records. Import remains backward-compatible with version 1 and validates cross-record references before writes. The combined transaction, recurrence, and adjustment count is capped at 498 to fit the wallet, data, and audit metadata into one Firestore transaction (500 writes); over-limit export/import fails explicitly rather than silently dropping financial history. Import is permitted only for an empty account and rejected imports leave existing data untouched. Offer export before a user confirms account deletion. Never accept arbitrary objects or silently replace the account's data.
 
 The approved pilot target is a daily backup with 14-day retention. Before real data, restore a synthetic backup in an isolated database and verify opening snapshots, confirmed movements, corrections/reversals, recurrence, account isolation, and deletion. The approved initial recovery objectives are RPO ≤24 hours and RTO ≤1 business day, subject to the restore drill. Keep account-deletion tombstones in a separate durable registry outside restorable backups for at least 14 days; replay all tombstones before restored data is accessible. Firestore backups/PITR and restore operations may incur extra charges. A downloadable user export is not an automatic backup.
 

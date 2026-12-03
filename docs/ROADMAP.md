@@ -2,7 +2,7 @@
 
 ## Status and execution rules
 
-This is a pre-project roadmap, not a delivery promise. The original 10–15-day estimate is no longer applicable after adding authenticated API and managed persistence; re-estimate after the technical spikes. Phase 0 decisions and documentation are merged into `develop`; Phase 1 technical spikes are in progress and later phases remain pending. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions, Phase 1 technical compatibility spikes, and Phase 2 foundation are merged into `develop`. Phase 3 domain/API implementation is complete and verified locally on `phase/03-domain-api`, but is not yet merged; later phases remain pending. User-facing transaction/account forms remain in Phase 4. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
 Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
 
@@ -45,7 +45,7 @@ Phase 0 product decisions and documentation are approved and merged into `develo
 - [x] Evaluate public-only static prerender safety and benefit; defer custom prerendering because the current prototype has no public SEO content or measurable benefit, and keep private data runtime-only.
 - [x] Test account sign-in, token revocation, CORS/origin handling, and owner isolation with synthetic identities.
 - [x] Use two independent Firebase identities to test owner-only reads/writes for implemented wallet and transaction routes, including cross-account edits and guessed IDs; Firestore direct access is denied.
-- [ ] Add and test owner-only export/import routes before expanding cross-account coverage to those paths.
+- [x] Add and test owner-only export/import routes before expanding cross-account coverage to those paths.
 - [x] Test UID-scoped cache cleanup, late-response protection, revoked tokens, and emulator authorization behavior.
 - [ ] Test the complete browser logout/account-switch flow after authenticated app screens exist.
 - [x] Verify stable safe error envelopes for invalid contracts, authentication, ownership, snapshot-boundary, and version/idempotency conflicts without exposing internal details.
@@ -76,24 +76,25 @@ Spikes are reproducible with synthetic data in Firebase Emulator Suite; errors a
 
 ### Deliverables
 
-- [ ] Create an independent Spendwise monorepo containing `frontend/`, `backend/`, and `packages/contracts/`; keep other products in their own repositories.
-- [ ] Establish feature-oriented module boundaries from [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): thin route composition, feature-owned screens/API/query hooks, generic UI/layout separation, backend middleware/use cases/persistence ownership, and no empty template layers.
-- [ ] Create `packages/domain/` for deterministic, side-effect-free money/date/projection/recurrence rules shared by local previews and the authoritative backend; prove both frontend and Firebase Functions can consume it without platform-specific imports.
-- [ ] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
-- [ ] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
-- [ ] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.
-- [ ] Add owner-only account export and validated import flows; preserve existing data on rejected imports and audit sensitive operations.
-- [ ] Add React Hook Form + Zod resolver for complex forms and validate the transaction/account flows with shared schemas at UI and API boundaries.
+- [x] Create an independent Spendwise monorepo containing `frontend/`, `backend/`, and `packages/contracts/`; keep other products in their own repositories.
+- [x] Establish feature-oriented module boundaries from [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): thin route composition, feature-owned screens/API/query hooks, generic UI/layout separation, backend middleware/use cases/persistence ownership, and no empty template layers.
+- [x] Create `packages/domain/` for deterministic, side-effect-free money/date/projection/recurrence rules shared by local previews and the authoritative backend; prove both frontend and Firebase Functions can consume it without platform-specific imports.
+- [x] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
+- [x] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
+- [x] Add shared Zod 4 request/response schemas and derived TypeScript DTOs in `packages/contracts/`; generate OpenAPI and enforce drift checks in CI.
+- [x] Add owner-only account export and validated import flows; preserve existing data on rejected imports and audit sensitive operations.
+- [x] Add React Hook Form + Zod resolver to the frontend foundation and validate the implemented account-import boundary with shared schemas; defer user-facing transaction/account forms to Phase 4.
 - [x] Defer public-route prerendering because the current prototype has no SEO requirement or measurable benefit; keep all private routes and financial inputs/results runtime-only.
-- [ ] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
-- [ ] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
-- [ ] Configure Biome lint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
-- [ ] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
-- [ ] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
-- [ ] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.
-- [ ] Document clean-clone setup, emulator workflow, synthetic test data, and secret handling.
-- [ ] Follow [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md): one branch per roadmap phase, PR into `develop`, then a CI-checked `develop` → `main` promotion; require PRs and CI on both protected branches.
-- [ ] Configure CI with required documentation/contract and application-check jobs; the app job explicitly reports “not bootstrapped” until its lockfile exists, then runs the full lockfile-based check suite.
+- [x] Add Firebase CLI configuration, Firestore rules/indexes, emulator configuration, environment validation, and synthetic seed data.
+- [x] Add `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.gitattributes`, and `.gitignore`.
+- [x] Configure Biome lint, separate Prettier checks, Lingui catalogs (`en`, `pt-BR`), and catalog scripts.
+- [x] Add scripts for `dev`, `build`, `lint`, `format:check`, `typecheck`, `test`, `test:watch`, `test:integration`, and `test:db`.
+- [x] Configure Playwright desktop/mobile projects; add visual baselines only for stable screens with deterministic fixtures.
+- [x] Add reproducible `contracts:generate` and `contracts:check` scripts and make `npm run check` fail on generated OpenAPI drift.
+- [x] Document clean-clone setup, emulator workflow, synthetic test data, and secret handling.
+- [x] Use one branch for this phase and open a CI-checked PR into `develop` as documented in [DEVELOPMENT_WORKFLOW.md](./DEVELOPMENT_WORKFLOW.md).
+- [ ] After the phase PR is merged, promote `develop` → `main` through a separate CI-checked PR; require PRs and CI on both protected branches.
+- [x] Configure CI with required documentation/contract and application-check jobs; the app job explicitly reports “not bootstrapped” until its lockfile exists, then runs the full lockfile-based check suite.
 
 ### Tests and exit gate
 
@@ -106,21 +107,21 @@ Clean clone runs `npm ci`, lint, formatting, types, unit/API tests, catalog chec
 
 ### Deliverables
 
-- [ ] Implement transaction, recurrence, wallet, reserve, and settings types with runtime validation.
-- [ ] Implement transaction lifecycle validation: pending, confirmed, canceled, with overdue derived from due date and explicit local `asOfDate`.
-- [ ] Implement current balance from confirmed amounts/effective dates; keep expected income out of available cash while including pending movements in date-based forecasts.
-- [ ] Implement atomic confirmation for income and expense, preserving expected amount and recording actual amount/effective date on the same record.
-- [ ] Implement pending-only reschedule/cancel transitions and explicit, version-checked corrections and compensating reversals for confirmed financial data; preserve original records and append audit entries.
-- [ ] Implement recurrence occurrence identity/idempotency; confirmation changes one occurrence and series edits preserve past records.
-- [ ] Store money as ISO currency-specific integer minor units; apply deterministic rounding without exceeding available funds.
-- [ ] Add UID-scoped Firestore paths, indexes, repository, and Functions API routes.
-- [ ] Enforce owner authorization before resource access, stable IDs, idempotency, and version checks for every transaction transition; derive `displayStatus` and overviews on reads, not through a daily job.
-- [ ] Keep shared Zod request/response validation and generated OpenAPI synchronized; inaccessible IDs return a non-enumerating error.
-- [ ] Implement authenticated export/import with full validation and transactional writes.
+- [x] Implement runtime-validated transaction, recurrence, wallet, and reserve types; keep timezone on the wallet and locale as a local preference rather than introducing an unused settings entity.
+- [x] Implement transaction lifecycle validation: pending, confirmed, canceled, with overdue derived from due date and account-local today.
+- [x] Implement current balance from confirmed amounts/effective dates; keep expected income out of available cash while including pending movements and recurrence forecasts.
+- [x] Implement atomic confirmation for income and expense, preserving expected amount and recording actual amount/effective date on the same record.
+- [x] Implement pending-only reschedule/cancel transitions and explicit, version-checked corrections and compensating reversals for confirmed financial data; preserve original records and append audit entries.
+- [x] Implement stable recurrence occurrence identities, idempotent series creation/updates, and future-only edits that preserve due-today, overdue, and confirmed transactions.
+- [x] Store money as currency-specific integer minor units; apply deterministic rounding without exceeding available funds.
+- [x] Add UID-scoped Firestore paths, reviewed indexes, and authenticated Functions API routes.
+- [x] Enforce owner authorization before resource access, stable IDs, idempotency, and version checks for financial transitions; derive display status and overviews on reads.
+- [x] Keep shared Zod request/response validation and generated OpenAPI synchronized; inaccessible IDs return a non-enumerating error.
+- [x] Implement authenticated versioned export/import with complete validation and atomic writes; version 2 preserves recurrence and adjustment history while version 1 remains importable.
 
 ### Tests and exit gate
 
-Unit tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day opening-snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, status transitions, overdue date boundaries, double-count prevention, currency precision, rounding, recurrence uniqueness, timezone changes, and civil-date edge cases. Emulator integration covers account isolation, idempotent confirmation/rescheduling/cancellation/correction/reversal (including lost-response retry), stale versions, Firestore transaction/index behavior, account deletion/tombstone replay, and import rejection without data loss.
+Domain and contract tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, lifecycle, overdue boundaries, double-count prevention, currency precision, rounding, recurrence identity, timezone changes, and civil-date edge cases. Emulator integration covers wallet/transaction/recurrence ownership, idempotency, rescheduling, stale versions, snapshot rules, recurrence projections and future-only edits, correction/reversal history, export/import round trips, and rejection without data loss. `npm run check` and `npm run test:integration` pass locally on the Phase 3 branch. Account deletion/tombstone replay and the production restore drill remain later operational gates; they are not implemented by this phase work.
 
 ## Phase 4 — Deliver the online product vertical slice
 
