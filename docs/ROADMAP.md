@@ -2,9 +2,9 @@
 
 ## Status and execution rules
 
-This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions, Phase 1 technical compatibility spikes, and Phase 2 foundation are merged into `develop`. Phase 3 domain/API implementation is complete and verified locally on `phase/03-domain-api`, but is not yet merged; later phases remain pending. User-facing transaction/account forms remain in Phase 4. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is the implementation roadmap; estimates are not delivery promises. Phase 0 decisions, Phase 1 technical compatibility spikes, and Phase 2 foundation are complete. Phase 3 domain/API work and Phase 4 product implementation are complete; the Phase 4 branch is awaiting review/merge. Production remains blocked by the operational checks below. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
-Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Verify supported Node runtime and stack compatibility during Phase 1. This product has its own Spendwise monorepo; do not combine it with the other products' repositories.
+Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. Use Firebase Authentication, Firebase Functions v2 + Express routing, Firebase Admin, Firestore Standard, and Firebase Emulator Suite for P1. P0 calculators run locally with no account/API. Phase 1 compatibility testing confirmed Node.js 22 and the selected stack; this product has its own Spendwise monorepo and must not be combined with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
@@ -121,7 +121,7 @@ Clean clone runs `npm ci`, lint, formatting, types, unit/API tests, catalog chec
 
 ### Tests and exit gate
 
-Domain and contract tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, lifecycle, overdue boundaries, double-count prevention, currency precision, rounding, recurrence identity, timezone changes, and civil-date edge cases. Emulator integration covers wallet/transaction/recurrence ownership, idempotency, rescheduling, stale versions, snapshot rules, recurrence projections and future-only edits, correction/reversal history, export/import round trips, and rejection without data loss. `npm run check` and `npm run test:integration` pass locally on the Phase 3 branch. Account deletion/tombstone replay and the production restore drill remain later operational gates; they are not implemented by this phase work.
+Domain and contract tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, lifecycle, overdue boundaries, double-count prevention, currency precision, rounding, recurrence identity, timezone changes, and civil-date edge cases. Emulator integration covers wallet/transaction/recurrence ownership, idempotency, rescheduling, stale versions, snapshot rules, recurrence projections and future-only edits, correction/reversal history, export/import round trips, and rejection without data loss. Phase 4 adds recent-auth deletion, immediate access blocking, and a resumable worker. Deletion-tombstone isolation/replay and the production restore drill remain operational gates.
 
 ## Phase 4 — Deliver the online product vertical slice
 
@@ -130,28 +130,33 @@ Domain and contract tests cover approved examples, zero eligible days, deficit, 
 
 ### Deliverables
 
-- [ ] Build public calculator and onboarding that explains inputs/assumptions.
-- [ ] Use TanStack Router for typed app routes and safe filter/search state; ensure financial values and private IDs never enter URLs.
-- [ ] Use TanStack Query for private API state with UID-scoped keys, cancellation and cache cleanup on auth changes, and explicit invalidation after financial mutations.
-- [ ] Use React Hook Form + Zod resolver on transaction/account forms; preserve draft input and map server errors to the correct fields.
-- [ ] Implement account/session flow and one server-backed wallet with transaction CRUD.
-- [ ] Partition private client state by verified UID; abort in-flight requests and clear private cache/listeners on logout, account switch, or expired/revoked session.
-- [ ] Build the Add Transaction modal (Income/Expense modes) and Edit Transaction modal; use a mobile sheet/full-screen dialog while preserving the same fields and validation.
-- [ ] Let users create a planned pending item or mark a movement already received/paid; connect both forms to the authenticated API.
-- [ ] On app entry, show one dismissible confirmation dialog per due transaction per session for income (“Did you receive it?”) and expense (“Did you pay it?”); keep all due items in a visible “Needs confirmation” list if the prompt is dismissed.
-- [ ] Implement “Not yet” (remain pending), confirm actual amount/date, reschedule, and cancel-pending actions in the frontend and API; show explicit errors/conflicts.
-- [ ] Refresh authoritative balance, daily budget, runway, calendar, and forecast after a transition; do not double-count the confirmed transaction.
-- [ ] Implement recurring bills/income, calendar, safe-to-spend dashboard, and projection chart.
-- [ ] Show the next-payment reference date and eligible day count beside the daily budget.
-- [ ] Use “Estimated available per day” / “Estimativa disponível por dia” and display the selected date/day count; explain negative free balance with the approved deficit copy.
-- [ ] Require and persist explicit same-day opening-snapshot acknowledgement on confirmed movements; reject confirmed effective dates before the opening date.
-- [ ] Show a deficit plainly; never display a negative amount as zero without explaining it.
-- [ ] Add authenticated export/import and account deletion flow with recent-auth verification, export offer, immediate access blocking, and resumable deletion; keep data out of URLs, logs, analytics, and service-worker caches.
-- [ ] Use accessible form labels/errors, loading/empty/API-error states, expired-session handling, and mobile layouts.
+- [x] Build public calculator and onboarding that explains inputs/assumptions.
+- [x] Use TanStack Router for typed app routes and safe filter/search state; ensure financial values and private IDs never enter URLs.
+- [x] Use TanStack Query for private API state with UID-scoped keys, cancellation and cache cleanup on auth changes, and explicit invalidation after financial mutations.
+- [x] Use React Hook Form + Zod resolver on transaction/account forms; preserve draft input and map server errors to the correct fields.
+- [x] Implement account/session flow and one server-backed wallet with transaction CRUD.
+- [x] Partition private client state by verified UID; abort in-flight requests and clear private cache/listeners on logout, account switch, or expired/revoked session.
+- [x] Build the Add Transaction modal (Income/Expense modes) and Edit Transaction modal; use a mobile sheet/full-screen dialog while preserving the same fields and validation.
+- [x] Let users create a planned pending item or mark a movement already received/paid; connect both forms to the authenticated API.
+- [x] On app entry, show one dismissible confirmation dialog per due transaction per session for income (“Did you receive it?”) and expense (“Did you pay it?”); keep all due items in a visible “Needs confirmation” list if the prompt is dismissed.
+- [x] Implement “Not yet” (remain pending), confirm actual amount/date, reschedule, and cancel-pending actions in the frontend and API; show explicit errors/conflicts.
+- [x] Refresh authoritative balance, daily budget, runway, calendar, and forecast after a transition; do not double-count the confirmed transaction.
+- [x] Implement recurring bills/income, calendar, safe-to-spend dashboard, and projection chart.
+- [x] Show the next-payment reference date and eligible day count beside the daily budget.
+- [x] Use “Estimated available per day” / “Estimativa disponível por dia” and display the selected date/day count; explain negative free balance with the approved deficit copy.
+- [x] Require and persist explicit same-day opening-snapshot acknowledgement on confirmed movements; reject confirmed effective dates before the opening date.
+- [x] Show a deficit plainly; never display a negative amount as zero without explaining it.
+- [x] Add authenticated export/import and account deletion flow with recent-auth verification, export offer, immediate access blocking, and resumable deletion; keep data out of URLs, logs, analytics, and service-worker caches.
+- [x] Use accessible form labels/errors, loading/empty/API-error states, expired-session handling, and mobile layouts.
 
 ### Tests and exit gate
 
-Testing Library covers add/edit dialogs, snapshot acknowledgement, due reminders, all confirmation outcomes, corrections/reversals, projections, state transitions, account deletion prompts, and both locales. Playwright covers sign-in → create pending income/expense → due reminder → confirm/not-yet/reschedule/cancel → reload from API → updated dashboard/calendar, plus correcting/voiding a confirmed transaction. Add visual regressions for stable landing, calculator, and dashboard states with synthetic data at fixed desktop/mobile viewports; business rules remain assertion-based, not snapshot-based. Verify actual-amount changes and a recurring occurrence independently. Test 390/768/1440 CSS-pixel checkpoints, keyboard/focus, zoom, and actual mobile browser.
+Testing Library covers auth validation, add/edit forms, same-day acknowledgement, every transaction action, and account-deletion prompts. Firebase Emulator integration covers the API state transitions, ownership, import/export, and deletion. Desktop and mobile Playwright runs exercise verified sign-in, wallet setup, due income confirmation with a changed actual amount, correction/reversal, not-yet dismissal, editing, rescheduling, cancellation, reload, and the resulting authoritative balance. Responsive calculator checks use 390/768/1440 CSS-pixel widths; keyboard order is tested, and the locale switch is covered in both languages.
+
+- [ ] Add visual screenshot baselines for stable landing, calculator, and dashboard states.
+- [ ] Verify 200% browser zoom and keyboard/focus behavior manually, and perform a check on a physical mobile browser.
+
+Automated checks use assertions for financial behavior rather than screenshots. Passing emulator and browser tests do not satisfy the separate backup/tombstone restore gate.
 
 ## Phase 5 — Validate the online MVP with controlled users
 
@@ -182,6 +187,7 @@ Users can complete the main task and explain forecast vs actual and server-confi
 - [ ] Add CI for formatting, lint, types, unit/API/emulator tests, Lingui catalogs, and build; add E2E with synthetic fixtures.
 - [ ] Add dependency/security checks and secret scanning appropriate to the repository; fail PR checks on contract drift, authorization regressions, or committed credentials.
 - [ ] Review accessibility, privacy, account deletion/export, retention, session revocation, dependency licenses, secrets, and incidents.
+- [ ] Replace generic loading states on authenticated screens with accessible, content-matched skeletons that preserve layout and respect reduced-motion preferences.
 - [ ] Validate PWA installation/update/cache behavior if retained; never cache personal API responses in shared/service-worker caches.
 - [ ] Audit `/` and representative public `/tools/*` calculators with reproducible Lighthouse runs; keep authenticated finance pages private/non-indexable and exclude user inputs/results from prerender/cache.
 - [ ] Document restore, support, rollback, and no-bank-integration scope.

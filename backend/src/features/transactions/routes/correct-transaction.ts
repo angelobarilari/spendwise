@@ -9,17 +9,13 @@ import {
 import { correctConfirmedTransaction } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
-import { hashIdempotencyKey, idempotentResult, runIdempotent } from "../../../lib/idempotency.js";
+import { hashIdempotencyKey } from "../../../lib/idempotency/hash.js";
+import { runIdempotent } from "../../../lib/idempotency/run-idempotent.js";
 import { HttpError } from "../../../lib/http-error.js";
 import { parseBody } from "../../../lib/request-validation.js";
-import {
-  buildViewBody,
-  confirmedDomainTransaction,
-  getPathId,
-  getRefs,
-  requireTransaction,
-  requireWallet,
-} from "../transaction-common.js";
+import { confirmedDomainTransaction, transactionView } from "../transaction-mapping.js";
+import { getPathId } from "../transaction-validation.js";
+import { getRefs, requireTransaction, requireWallet } from "../transaction-firestore.js";
 
 const router = Router();
 
@@ -110,7 +106,7 @@ router.post("/transactions/:id/corrections", authenticate, async (request, respo
         },
       });
       const adjustmentRef = transactionRef.collection("adjustments").doc(auditId);
-      const body = buildViewBody(updated, wallet.timeZone);
+      const body = transactionView(updated, wallet.timeZone);
       transaction.update(transactionRef, {
         ...updated,
         ...(clearSnapshotAcknowledgement
@@ -123,7 +119,7 @@ router.post("/transactions/:id/corrections", authenticate, async (request, respo
         idempotencyKeyHash: hashIdempotencyKey(input.idempotencyKey),
         requestId: response.locals.requestId,
       });
-      return idempotentResult(200, body);
+      return { status: 200, body };
     },
   });
   response.status(result.status).json(result.body);

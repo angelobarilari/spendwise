@@ -1,4 +1,5 @@
 import { apiErrorSchema } from "@spendwise/contracts";
+import { signOut } from "firebase/auth";
 import { getFirebaseAuth } from "../../features/auth/firebase";
 
 export class ApiRequestError extends Error {
@@ -39,6 +40,9 @@ export async function apiRequest<T>(
   const payload: unknown = await response.json();
   if (!response.ok) {
     const error = apiErrorSchema.parse(payload);
+    if ((response.status === 401 || response.status === 410) && auth === "required") {
+      await signOut(getFirebaseAuth());
+    }
     throw new ApiRequestError(error.message, response.status, error.code, error.requestId);
   }
   return parse(payload);

@@ -1,0 +1,69 @@
+import { I18nProvider } from "@lingui/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { i18n } from "../../localization/i18n";
+import { AuthPage } from "./AuthPage";
+
+const mocks = vi.hoisted(() => ({
+  registerWithEmail: vi.fn(),
+  navigate: vi.fn(),
+}));
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  useNavigate: () => mocks.navigate,
+}));
+
+vi.mock("../auth-service", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../auth-service")>();
+  return {
+    ...actual,
+    registerWithEmail: mocks.registerWithEmail,
+  };
+});
+
+function renderSignUp() {
+  return render(
+    <I18nProvider i18n={i18n}>
+      <AuthPage mode="sign-up" />
+    </I18nProvider>,
+  );
+}
+
+describe("AuthPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    i18n.activate("en");
+  });
+
+  it("does not create an account when password confirmation does not match", async () => {
+    const user = userEvent.setup();
+    renderSignUp();
+
+    await user.type(screen.getByLabelText("Email address"), "person@example.com");
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.type(screen.getByLabelText("Confirm password"), "different123");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(await screen.findByText("The passwords do not match.")).toBeVisible();
+    expect(mocks.registerWithEmail).not.toHaveBeenCalled();
+  });
+
+  it("creates an account and asks the user to verify their email", async () => {
+    mocks.registerWithEmail.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderSignUp();
+
+    await user.type(screen.getByLabelText("Email address"), "person@example.com");
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.type(screen.getByLabelText("Confirm password"), "password123");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(mocks.registerWithEmail).toHaveBeenCalledWith("person@example.com", "password123");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Check your inbox to verify your email before signing in.",
+    );
+  });
+});

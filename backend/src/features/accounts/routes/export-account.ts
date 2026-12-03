@@ -9,7 +9,7 @@ import {
 import { authenticate } from "../../../middleware/authenticate.js";
 import { sendApiError } from "../../../lib/api-error.js";
 import { firestore } from "../../../lib/firebase-admin.js";
-import { maxTransactions } from "../account-common.js";
+import { maxAccountTransactions } from "../../../config/limits.js";
 
 const router = Router();
 
@@ -20,13 +20,13 @@ router.get("/account/export", authenticate, async (_request, response) => {
     await firestore.runTransaction(async (transaction) =>
       Promise.all([
         transaction.get(userRef.collection("wallets").doc("current")),
-        transaction.get(userRef.collection("transactions").limit(maxTransactions + 1)),
-        transaction.get(userRef.collection("recurrences").limit(maxTransactions + 1)),
+        transaction.get(userRef.collection("transactions").limit(maxAccountTransactions + 1)),
+        transaction.get(userRef.collection("recurrences").limit(maxAccountTransactions + 1)),
         transaction.get(
           firestore
             .collectionGroup("adjustments")
             .where("ownerUid", "==", uid)
-            .limit(maxTransactions + 1),
+            .limit(maxAccountTransactions + 1),
         ),
       ]),
     );
@@ -35,7 +35,7 @@ router.get("/account/export", authenticate, async (_request, response) => {
     return;
   }
 
-  if (transactionSnapshot.size > maxTransactions) {
+  if (transactionSnapshot.size > maxAccountTransactions) {
     sendApiError(
       response,
       413,
@@ -45,8 +45,8 @@ router.get("/account/export", authenticate, async (_request, response) => {
     return;
   }
   if (
-    recurrenceSnapshot.size > maxTransactions ||
-    adjustmentSnapshot.size > maxTransactions ||
+    recurrenceSnapshot.size > maxAccountTransactions ||
+    adjustmentSnapshot.size > maxAccountTransactions ||
     transactionSnapshot.size + recurrenceSnapshot.size + adjustmentSnapshot.size > 498
   ) {
     sendApiError(

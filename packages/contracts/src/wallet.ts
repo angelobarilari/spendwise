@@ -37,6 +37,12 @@ export const createWalletSchema = z
   })
   .strict();
 
+export const createWalletResponseSchema = z
+  .object({
+    wallet: walletSchema,
+  })
+  .strict();
+
 export const updateWalletSchema = z
   .object({
     idempotencyKey: idempotencyKeySchema,
@@ -69,6 +75,7 @@ export const updateReserveSchema = z
 
 export type Wallet = z.infer<typeof walletSchema>;
 export type CreateWallet = z.infer<typeof createWalletSchema>;
+export type CreateWalletResponse = z.infer<typeof createWalletResponseSchema>;
 export type UpdateWallet = z.infer<typeof updateWalletSchema>;
 export type Reserve = z.infer<typeof reserveSchema>;
 export type UpdateReserve = z.infer<typeof updateReserveSchema>;

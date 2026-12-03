@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { calculatorTools } from "../data/calculator-tools";
+import { calculatorToolIds, calculatorTools } from "../data/calculator-tools";
 
 export function ToolsPage() {
   return (
@@ -22,19 +22,28 @@ export function ToolsPage() {
             Choose a calculator to explore a financial decision using your own assumptions.
           </Trans>
         </p>
+
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {Object.entries(calculatorTools).map(([id, { icon: Icon, title, description }]) => (
-            <article key={id} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
-                <Icon aria-hidden="true" className="size-5" />
-              </span>
-              <h2 className="mt-4 text-lg font-bold text-emerald-950">{title}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
-              <p className="mt-5 text-sm font-semibold text-emerald-800">
-                <Trans>Calculator setup will be added in the next implementation phase.</Trans>
-              </p>
-            </article>
-          ))}
+          {calculatorToolIds.map((id) => {
+            const { icon: Icon, title, description } = calculatorTools[id];
+            return (
+              <article key={id} className="rounded-2xl border border-slate-200 bg-white p-6">
+                <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
+                  <Icon aria-hidden="true" className="size-5" />
+                </span>
+                <h2 className="mt-4 text-lg font-bold text-emerald-950">{title}</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                <Link
+                  to="/tools/$toolId"
+                  params={{ toolId: id }}
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-800"
+                >
+                  <Trans>Open calculator</Trans>
+                  <ArrowLeft aria-hidden="true" className="size-4 rotate-180" />
+                </Link>
+              </article>
+            );
+          })}
         </div>
       </div>
     </main>

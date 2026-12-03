@@ -3,7 +3,9 @@ import test from "node:test";
 import {
   accountExportSchema,
   accountImportSchema,
+  apiHealthResponseSchema,
   civilDateSchema,
+  createWalletResponseSchema,
   transactionSchema,
 } from "../.build/index.js";
 
@@ -11,6 +13,24 @@ test("civil date contracts reject impossible dates", () => {
   assert.equal(civilDateSchema.safeParse("2024-02-29").success, true);
   assert.equal(civilDateSchema.safeParse("2025-02-29").success, false);
   assert.equal(civilDateSchema.safeParse("2025-13-01").success, false);
+});
+
+test("health response has one strict shared API shape", () => {
+  assert.equal(
+    apiHealthResponseSchema.safeParse({
+      status: "ok",
+      requestId: "c2dba49d-4c44-4d58-ae7e-3c15840473b5",
+    }).success,
+    true,
+  );
+  assert.equal(
+    apiHealthResponseSchema.safeParse({
+      status: "ok",
+      requestId: "c2dba49d-4c44-4d58-ae7e-3c15840473b5",
+      extra: true,
+    }).success,
+    false,
+  );
 });
 
 test("wallet contracts reject invalid timezones", () => {
@@ -41,6 +61,20 @@ test("wallet contracts reject invalid timezones", () => {
     }).success,
     false,
   );
+});
+
+test("wallet creation responses validate their shared strict contract", () => {
+  const wallet = {
+    id: "c2dba49d-4c44-4d58-ae7e-3c15840473b5",
+    name: "Primary",
+    currency: "BRL",
+    openingBalanceMinor: 0,
+    snapshotLocalDate: "2026-12-01",
+    timeZone: "America/Sao_Paulo",
+    version: 1,
+  };
+  assert.equal(createWalletResponseSchema.safeParse({ wallet }).success, true);
+  assert.equal(createWalletResponseSchema.safeParse({ wallet, unexpected: true }).success, false);
 });
 
 test("confirmed transactions require actual amounts and effective dates", () => {

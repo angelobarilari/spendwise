@@ -14,12 +14,18 @@ const {
   accountExportSchema,
   accountImportSchema,
   accountImportResultSchema,
+  accountDeletionRequestSchema,
+  accountDeletionResponseSchema,
+  apiHealthResponseSchema,
   cancelTransactionSchema,
+  civilDateSchema,
   confirmTransactionSchema,
   correctTransactionSchema,
   createRecurrenceSchema,
   createTransactionSchema,
   createWalletSchema,
+  createWalletResponseSchema,
+  entityIdSchema,
   financialOverviewSchema,
   recurrenceListSchema,
   recurrenceOccurrenceListSchema,
@@ -28,6 +34,7 @@ const {
   reverseTransactionSchema,
   rescheduleTransactionSchema,
   transactionListSchema,
+  transactionStatusFilterSchema,
   transactionViewSchema,
   updateRecurrenceSchema,
   updateTransactionSchema,
@@ -39,6 +46,7 @@ const {
 for (const [name, schema] of [
   ["Wallet", walletSchema],
   ["CreateWallet", createWalletSchema],
+  ["CreateWalletResponse", createWalletResponseSchema],
   ["UpdateWallet", updateWalletSchema],
   ["Reserve", reserveSchema],
   ["UpdateReserve", updateReserveSchema],
@@ -61,6 +69,10 @@ for (const [name, schema] of [
   ["AccountExport", accountExportSchema],
   ["AccountImport", accountImportSchema],
   ["AccountImportResult", accountImportResultSchema],
+  ["AccountDeletionRequest", accountDeletionRequestSchema],
+  ["AccountDeletionResponse", accountDeletionResponseSchema],
+  ["ApiHealthResponse", apiHealthResponseSchema],
+  ["TransactionStatusFilter", transactionStatusFilterSchema],
 ]) {
   registry.register(name, schema.openapi(name));
 }
@@ -70,19 +82,19 @@ const pathId = {
   name: "id",
   in: "path",
   required: true,
-  schema: z.string(),
+  schema: entityIdSchema,
 };
 const queryDate = (name, required = false) => ({
   name,
   in: "query",
   required,
-  schema: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  schema: civilDateSchema,
 });
-const queryEnum = (name, values) => ({
+const querySchema = (name, schema) => ({
   name,
   in: "query",
   required: false,
-  schema: z.enum(values),
+  schema,
 });
 
 function registerEndpoint({
@@ -117,7 +129,12 @@ function registerEndpoint({
         description: summary,
         ...(responseSchema ? { content: { "application/json": { schema: responseSchema } } } : {}),
       },
-      ...(authenticated ? { 401: { description: "Authentication required" } } : {}),
+      ...(authenticated
+        ? {
+            401: { description: "Authentication required" },
+            410: { description: "Account access is blocked pending deletion" },
+          }
+        : {}),
       ...additionalResponses,
     },
   });
@@ -127,7 +144,7 @@ registerEndpoint({
   method: "get",
   path: "/api/v1/health",
   summary: "API health status",
-  responseSchema: z.object({ status: z.literal("ok"), requestId: z.string().uuid() }),
+  responseSchema: apiHealthResponseSchema,
   authenticated: false,
 });
 registerEndpoint({
@@ -141,7 +158,7 @@ registerEndpoint({
   path: "/api/v1/wallet",
   summary: "Create the authenticated wallet",
   requestSchema: createWalletSchema,
-  responseSchema: z.object({ wallet: walletSchema }),
+  responseSchema: createWalletResponseSchema,
   successStatus: 201,
   additionalResponses: { 409: { description: "Wallet already exists or idempotency conflict" } },
 });
@@ -182,7 +199,7 @@ registerEndpoint({
   parameters: [
     queryDate("from"),
     queryDate("to"),
-    queryEnum("status", ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]),
+    querySchema("status", transactionStatusFilterSchema),
   ],
 });
 registerEndpoint({
@@ -279,6 +296,18 @@ registerEndpoint({
     400: { description: "Invalid account data" },
     409: { description: "Account already contains data" },
     413: { description: "Account data exceeds the atomic import limit" },
+  },
+});
+registerEndpoint({
+  method: "post",
+  path: "/api/v1/account/deletion",
+  summary: "Block access and schedule deletion of the authenticated account",
+  requestSchema: accountDeletionRequestSchema,
+  responseSchema: accountDeletionResponseSchema,
+  successStatus: 202,
+  additionalResponses: {
+    400: { description: "Invalid deletion confirmation" },
+    403: { description: "Recent authentication required" },
   },
 });
 

@@ -1,10 +1,15 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
-import { createWalletSchema, reserveSchema, walletSchema } from "@spendwise/contracts";
+import {
+  createWalletResponseSchema,
+  createWalletSchema,
+  reserveSchema,
+  walletSchema,
+} from "@spendwise/contracts";
 import { civilDateAt, civilDateTimeAt } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
-import { idempotentResult, runIdempotent } from "../../../lib/idempotency.js";
+import { runIdempotent } from "../../../lib/idempotency/run-idempotent.js";
 import { HttpError } from "../../../lib/http-error.js";
 import { parseBody } from "../../../lib/request-validation.js";
 import { getRefs } from "../wallet-common.js";
@@ -41,10 +46,10 @@ router.post("/wallet", authenticate, async (request, response) => {
       const reserve = reserveSchema.parse({ amountMinor: 0, version: 1 });
       transaction.create(walletRef, { ...wallet, createdAt: now.toISOString() });
       transaction.create(reserveRef, { ...reserve, updatedAt: now.toISOString() });
-      return idempotentResult(201, { wallet });
+      return { status: 201, body: { wallet } };
     },
   });
-  response.status(result.status).json(result.body);
+  response.status(result.status).json(createWalletResponseSchema.parse(result.body));
 });
 
 export { router as createWalletRouter };

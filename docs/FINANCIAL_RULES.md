@@ -2,7 +2,7 @@
 
 ## Status
 
-These Phase 0 product rules were approved on 2026-12-02. Implement and test them as written; do not silently change them. Phase 1 must validate the rules with synthetic data and emulators before real financial data is used.
+These Phase 0 product rules were approved on 2026-12-02. Implement and test them as written; do not silently change them. Domain and emulator tests validate the implemented rules with synthetic data. Production restore and operational checks must pass before real financial data is used.
 
 ## Money, dates, timezone, and opening balance
 

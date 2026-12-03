@@ -1,0 +1,30 @@
+import { z } from "zod";
+
+export type AuthMode = "sign-in" | "sign-up" | "recovery";
+
+export function getAuthFormSchema(mode: AuthMode) {
+  return z
+    .object({
+      email: z.string().email(),
+      password: z.string(),
+      confirmPassword: z.string(),
+    })
+    .superRefine((values, context) => {
+      if (mode === "sign-up" && values.password.length < 8) {
+        context.addIssue({
+          code: "custom",
+          message: "Choose a password with at least eight characters.",
+          path: ["password"],
+        });
+      }
+      if (mode === "sign-up" && values.password !== values.confirmPassword) {
+        context.addIssue({
+          code: "custom",
+          message: "The passwords do not match.",
+          path: ["confirmPassword"],
+        });
+      }
+    });
+}
+
+export type AuthFormValues = z.infer<ReturnType<typeof getAuthFormSchema>>;

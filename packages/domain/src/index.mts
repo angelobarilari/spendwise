@@ -1,4 +1,6 @@
 export * from "./civil-date.mjs";
+export * from "./calendar-view.mjs";
+export * from "./cashflow-projection.mjs";
 export * from "./daily-budget.mjs";
 export * from "./financial-runway.mjs";
 export * from "./financial-model.mjs";
