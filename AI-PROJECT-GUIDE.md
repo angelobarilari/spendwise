@@ -1,6 +1,6 @@
 # Spendwise Project Guide
 
-This is the Spendwise implementation entry point. Product scope, financial semantics, risks, and phase gates remain in the detailed documents. Planning only: no app packages, Firebase projects, tests, or services are initialized.
+This is the Spendwise implementation entry point. Product scope, financial semantics, risks, and phase gates remain in the detailed documents. The frontend, backend, shared packages, automated checks, and Firebase emulator setup are implemented; production services and real-user data remain blocked on the operational gates in the roadmap.
 
 ## Source documents
 
@@ -11,12 +11,12 @@ This is the Spendwise implementation entry point. Product scope, financial seman
 - [Stack](./docs/TECH_STACK.md), [architecture](./docs/ARCHITECTURE.md), and [decisions](./docs/DECISIONS.md)
 - [Technology decisions](./docs/TECHNOLOGY_DECISIONS.md) — reviewed Jungle Gaming patterns, Spendwise adoption/exclusion rationale, and Phase 1 compatibility spikes.
 - [Roadmap](./docs/ROADMAP.md), [security](./docs/SECURITY.md), and [data model](./docs/DATA_MODEL.md)
-- [Phase 0 decisions](./docs/DECISIONS.md) and [financial rules/examples](./docs/FINANCIAL_RULES.md) — approved product rules; follow them in Phase 1 spikes and implementation.
+- [Phase 0 decisions](./docs/DECISIONS.md) and [financial rules/examples](./docs/FINANCIAL_RULES.md) — approved product rules and their implementation constraints.
 - [Frontend](./docs/FRONTEND.md), [persistence/API contract](./docs/API_CONTRACTS.md), and [localization](./docs/LOCALIZATION.md)
-- [Screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md) — retained visual assets and planned transaction confirmation flow.
+- [Screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md) — retained visual assets and transaction-flow reference.
 - [Quality](./docs/QUALITY.md), [mocking](./docs/MOCKING.md), [performance](./docs/PERFORMANCE.md), and [test scenarios](./docs/TEST_SCENARIOS.md)
 
-## Stack and initial boundaries
+## Stack and boundaries
 
 - Monorepo layout: `frontend/`, `backend/`, and the genuinely shared `packages/contracts/` and `packages/domain/` at this product's repository root; the other products have separate repositories.
 - React + Vite + strict TypeScript + Tailwind CSS 4; TanStack Router + TanStack Query; Firebase Functions v2 + Express routing + Firebase Admin + Firestore Standard.
@@ -33,7 +33,7 @@ This is the Spendwise implementation entry point. Product scope, financial seman
 - Keep `packages/contracts` limited to transport schemas/DTOs and `packages/domain` limited to pure deterministic financial rules. Neither package may import React, Firebase, Express, or browser-only code; backend authorization and persistence remain in `backend/`.
 - Use feature-owned tests for behavior, Firebase Emulator tests for backend ownership/persistence, and Playwright for end-to-end flows with synthetic data.
 
-Install dependencies only at bootstrap and pin versions compatible with Firebase's supported Node runtime. Require Firebase account authentication for saved financial records. Add offline replay only after idempotency, conflict, and account-isolation behavior has been designed and tested. Do not treat user-entered projections as verified account balances.
+Manage dependencies through the root npm workspace and keep versions pinned in the lockfile. Require Firebase account authentication for saved financial records. Add offline replay only after idempotency, conflict, and account-isolation behavior has been designed and tested. Do not treat user-entered projections as verified account balances.
 
 ## Required instructions for AI contributors
 

@@ -4,9 +4,117 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. placeholder {0}: runway.estimatedDays
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "{0} days"
+msgstr "{0} days"
+
+#. placeholder {0}: formatMoney( overviewData.deficitMinor, walletData.currency, document.documentElement.lang, )
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "{0} short to cover bills and reserve."
+msgstr "{0} short to cover bills and reserve."
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "{runwayDays} days"
+msgstr "{runwayDays} days"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "A linked reversal preserves the original movement and its audit history."
+msgstr "A linked reversal preserves the original movement and its audit history."
+
+#. placeholder {0}: delay.firstShortfallDate
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "A shortfall may begin on {0}."
+msgstr "A shortfall may begin on {0}."
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "A simple way to know what you can spend, plan for your next income, and keep your finances in control."
 msgstr "A simple way to know what you can spend, plan for your next income, and keep your finances in control."
+
+#: src/features/settings/settings-page/SettingsPage.tsx
+msgid "Account"
+msgstr "Account"
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Account export could not be downloaded. Please try again."
+msgstr "Account export could not be downloaded. Please try again."
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Account export downloaded."
+msgstr "Account export downloaded."
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "Account time zone"
+msgstr "Account time zone"
+
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Add a movement"
+msgstr "Add a movement"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Add an income or expense to start your plan."
+msgstr "Add an income or expense to start your plan."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Add monthly essential expenses to estimate your runway."
+msgstr "Add monthly essential expenses to estimate your runway."
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Add movement"
+msgstr "Add movement"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Add recurrence"
+msgstr "Add recurrence"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Add recurring movement"
+msgstr "Add recurring movement"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "After this purchase"
+msgstr "After this purchase"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "All statuses"
+msgstr "All statuses"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "All tools"
+msgstr "All tools"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Amount paid"
+msgstr "Amount paid"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Amount received"
+msgstr "Amount received"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "An account with this email already exists."
+msgstr "An account with this email already exists."
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Anchor date"
+msgstr "Anchor date"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Authentication could not be completed. Check your connection and try again."
+msgstr "Authentication could not be completed. Check your connection and try again."
+
+#: src/features/dashboard/components/status-cards/DashboardStatusCards.tsx
+msgid "Available after bills and reserve"
+msgstr "Available after bills and reserve"
 
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Available to spend each day"
@@ -16,41 +124,350 @@ msgstr "Available to spend each day"
 msgid "Avoid surprises"
 msgstr "Avoid surprises"
 
+#: src/features/auth/auth-page/AuthPage.tsx
 #: src/features/calculators/tools-page/ToolsPage.tsx
 msgid "Back to home"
 msgstr "Back to home"
 
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Back to sign in"
+msgstr "Back to sign in"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Bills due by that date"
+msgstr "Bills due by that date"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Calculate"
+msgstr "Calculate"
+
 #: src/features/calculators/tools-page/ToolsPage.tsx
-msgid "Calculator setup will be added in the next implementation phase."
-msgstr "Calculator setup will be added in the next implementation phase."
+#~ msgid "Calculator setup will be added in the next implementation phase."
+#~ msgstr "Calculator setup will be added in the next implementation phase."
+
+#: src/components/layout/AppShell.tsx
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Calendar"
+msgstr "Calendar"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Calendar could not be loaded."
+msgstr "Calendar could not be loaded."
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Calendar month could not be calculated."
+msgstr "Calendar month could not be calculated."
 
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Can I afford it?"
 msgstr "Can I afford it?"
 
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Cancel pending movement"
+msgstr "Cancel pending movement"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Cancel this pending movement?"
+msgstr "Cancel this pending movement?"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Canceled"
+msgstr "Canceled"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Changing the time zone does not change any saved civil dates."
+msgstr "Changing the time zone does not change any saved civil dates."
+
+#: src/components/layout/AppShell.tsx
+msgid "Check the Firebase settings in your local environment and try again."
+msgstr "Check the Firebase settings in your local environment and try again."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Check the values and try again."
+msgstr "Check the values and try again."
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Check your inbox to verify your email before signing in."
+msgstr "Check your inbox to verify your email before signing in."
+
 #: src/features/calculators/tools-page/ToolsPage.tsx
 msgid "Choose a calculator to explore a financial decision using your own assumptions."
 msgstr "Choose a calculator to explore a financial decision using your own assumptions."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Choose a future date to calculate a daily amount."
+msgstr "Choose a future date to calculate a daily amount."
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Choose a new due date"
+msgstr "Choose a new due date"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Choose a password with at least eight characters."
+msgstr "Choose a password with at least eight characters."
+
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Choose account export file"
+msgstr "Choose account export file"
+
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Choose import file"
+msgstr "Choose import file"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Close"
+msgstr "Close"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Confirm"
+msgstr "Confirm"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Confirm movement"
+msgstr "Confirm movement"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+msgid "Confirm paid"
+msgstr "Confirm paid"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Confirm password"
+msgstr "Confirm password"
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Confirm permanent deletion"
+msgstr "Confirm permanent deletion"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+msgid "Confirm received"
+msgstr "Confirm received"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Confirm this movement?"
+msgstr "Confirm this movement?"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Confirmed"
+msgstr "Confirmed"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Continue with Google"
+msgstr "Continue with Google"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Correct"
+msgstr "Correct"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Correct confirmed details"
+msgstr "Correct confirmed details"
+
+#: src/components/layout/AppShell.tsx
+msgid "Could not sign out. Please try again."
+msgstr "Could not sign out. Please try again."
 
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Create a free account"
 msgstr "Create a free account"
 
+#: src/features/auth/auth-page/AuthPage.tsx
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Create account"
 msgstr "Create account"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Create an account"
+msgstr "Create an account"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Create your account"
+msgstr "Create your account"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "Currency"
+msgstr "Currency"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+#: src/features/dashboard/components/status-cards/DashboardStatusCards.tsx
+msgid "Current balance"
+msgstr "Current balance"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Current balance and estimates are based on your saved movements."
+msgstr "Current balance and estimates are based on your saved movements."
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Current password"
+msgstr "Current password"
 
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Daily budget"
 msgstr "Daily budget"
 
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Daily budget horizon"
+msgstr "Daily budget horizon"
+
+#. placeholder {0}: formatMoney(impact.dailyBudgetChangeMinor ?? 0, currency, locale)
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Daily estimate changes by {0}."
+msgstr "Daily estimate changes by {0}."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Delay in days"
+msgstr "Delay in days"
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Delete account"
+msgstr "Delete account"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Description"
+msgstr "Description"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+msgid "Does this movement still need attention?"
+msgstr "Does this movement still need attention?"
+
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Download account export"
+msgstr "Download account export"
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Download account export before deletion"
+msgstr "Download account export before deletion"
+
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Due date"
+msgstr "Due date"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+msgid "Due today or overdue items stay pending until you confirm or reschedule them."
+msgstr "Due today or overdue items stay pending until you confirm or reschedule them."
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Edit"
+msgstr "Edit"
+
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Edit planned movement"
+msgstr "Edit planned movement"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Edit recurring movement"
+msgstr "Edit recurring movement"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Effective date"
+msgstr "Effective date"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "eligible day"
+msgstr "eligible day"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "eligible days"
+msgstr "eligible days"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Email address"
+msgstr "Email address"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "End date (optional)"
+msgstr "End date (optional)"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address."
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Enter a valid monthly amount."
+msgstr "Enter a valid monthly amount."
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Enter the amount actually paid. Expected and actual values stay separate."
+msgstr "Enter the amount actually paid. Expected and actual values stay separate."
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Enter the amount actually received. Expected and actual values stay separate."
+msgstr "Enter the amount actually received. Expected and actual values stay separate."
+
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Estimate a daily amount until your next income."
 msgstr "Estimate a daily amount until your next income."
 
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Estimate how long the available balance could last using your own monthly cost."
+msgstr "Estimate how long the available balance could last using your own monthly cost."
+
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Estimate how long your balance could last."
 msgstr "Estimate how long your balance could last."
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Estimate runway"
+msgstr "Estimate runway"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Estimated available per day"
+msgstr "Estimated available per day"
+
+#. placeholder {0}: overviewData.dailyBudgetMinor === null ? ( <Trans>no eligible days</Trans> ) : ( formatMoney( overviewData.dailyBudgetMinor, walletData.currency, document.documentElement.lang, ) )
+#. placeholder {1}: overviewData.eligibleSpendingDays
+#. placeholder {2}: overviewData.eligibleSpendingDays === 1 ? ( <Trans>eligible day</Trans> ) : ( <Trans>eligible days</Trans> )
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Estimated available per day: {0} · {1} {2}"
+msgstr "Estimated available per day: {0} · {1} {2}"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Estimated financial runway"
+msgstr "Estimated financial runway"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Every two weeks"
+msgstr "Every two weeks"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Existing due, overdue, and confirmed movements remain in your history."
+msgstr "Existing due, overdue, and confirmed movements remain in your history."
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Expected amount"
+msgstr "Expected amount"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+msgid "Expected expense"
+msgstr "Expected expense"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+msgid "Expected income"
+msgstr "Expected income"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Expected income amount"
+msgstr "Expected income amount"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Expense"
+msgstr "Expense"
 
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Explore the effect of a delayed payment."
@@ -60,13 +477,42 @@ msgstr "Explore the effect of a delayed payment."
 msgid "Explore tools"
 msgstr "Explore tools"
 
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Export downloaded."
+msgstr "Export downloaded."
+
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Export or restore account data"
+msgstr "Export or restore account data"
+
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Exports include wallet, movements, recurrence rules, and adjustment history. Keep the downloaded file private."
+msgstr "Exports include wallet, movements, recurrence rules, and adjustment history. Keep the downloaded file private."
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Filter"
+msgstr "Filter"
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Financial clarity, one day at a time"
 msgstr "Financial clarity, one day at a time"
 
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Financial overview"
+msgstr "Financial overview"
+
 #: src/features/calculators/data/calculator-tools.tsx
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "Financial runway"
 msgstr "Financial runway"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "First day of month"
+msgstr "First day of month"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Forgot password?"
+msgstr "Forgot password?"
 
 #: src/features/calculators/tools-page/ToolsPage.tsx
 #: src/features/landing/landing-page/LandingPage.tsx
@@ -76,6 +522,10 @@ msgstr "Free financial tools"
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Free tools"
 msgstr "Free tools"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Frequency"
+msgstr "Frequency"
 
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Get started"
@@ -89,33 +539,264 @@ msgstr "How long can my money last?"
 msgid "How much can I spend until my next income?"
 msgstr "How much can I spend until my next income?"
 
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "I confirm I am restoring this file into an empty account."
+msgstr "I confirm I am restoring this file into an empty account."
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "I understand this permanently deletes my account data."
+msgstr "I understand this permanently deletes my account data."
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "If that account exists, a reset link is on its way."
+msgstr "If that account exists, a reset link is on its way."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Impact of the delayed payment"
+msgstr "Impact of the delayed payment"
+
+#. placeholder {0}: message.transactions
+#. placeholder {1}: message.recurrences
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Import complete. {0} movements and {1} recurring items restored."
+msgstr "Import complete. {0} movements and {1} recurring items restored."
+
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Import is only available for an empty account. It does not merge with or replace existing account data. Review the selected file before continuing."
+msgstr "Import is only available for an empty account. It does not merge with or replace existing account data. Review the selected file before continuing."
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "In 14 days"
 msgstr "In 14 days"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Income"
+msgstr "Income"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "items"
+msgstr "items"
+
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Keep editing later"
+msgstr "Keep editing later"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Keep series"
+msgstr "Keep series"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Label (optional)"
+msgstr "Label (optional)"
+
+#: src/features/localization/LocaleSwitcher.tsx
+msgid "Language"
+msgstr "Language"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Loading calendar…"
+msgstr "Loading calendar…"
+
+#: src/features/settings/settings-page/SettingsPage.tsx
+msgid "Loading settings…"
+msgstr "Loading settings…"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Loading transactions…"
+msgstr "Loading transactions…"
+
+#: src/components/layout/AppShell.tsx
+msgid "Loading your account…"
+msgstr "Loading your account…"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Loading your plan…"
+msgstr "Loading your plan…"
 
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Make better choices"
 msgstr "Make better choices"
 
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Monthly"
+msgstr "Monthly"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Monthly essential expenses"
+msgstr "Monthly essential expenses"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Movement type"
+msgstr "Movement type"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "movements"
+msgstr "movements"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Need to plan a one-time purchase or delayed payment?"
+msgstr "Need to plan a one-time purchase or delayed payment?"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Needs confirmation"
+msgstr "Needs confirmation"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "New due date"
+msgstr "New due date"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "New to Spendwise?"
+msgstr "New to Spendwise?"
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Next income"
 msgstr "Next income"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Next income date"
+msgstr "Next income date"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "No due movements need confirmation."
+msgstr "No due movements need confirmation."
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "no eligible days"
+msgstr "no eligible days"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "No eligible days in this plan"
+msgstr "No eligible days in this plan"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "No future income is scheduled. Choose a future date to calculate your estimate."
+msgstr "No future income is scheduled. Choose a future date to calculate your estimate."
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "No movements scheduled for this date."
+msgstr "No movements scheduled for this date."
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "No movements yet"
+msgstr "No movements yet"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "No recurring movements yet."
+msgstr "No recurring movements yet."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "No shortfall is projected before the delayed income date."
+msgstr "No shortfall is projected before the delayed income date."
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Not now"
+msgstr "Not now"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+msgid "Not yet"
+msgstr "Not yet"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Note (optional)"
+msgstr "Note (optional)"
+
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "One-time setup"
+msgstr "One-time setup"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Only pending movements can be canceled."
+msgstr "Only pending movements can be canceled."
+
+#: src/features/calculators/tools-page/ToolsPage.tsx
+msgid "Open calculator"
+msgstr "Open calculator"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Open free calculators"
+msgstr "Open free calculators"
+
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "Opening balance"
+msgstr "Opening balance"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "or"
+msgstr "or"
+
+#: src/components/layout/AppShell.tsx
+msgid "Overview"
+msgstr "Overview"
+
+#: src/routes/root-route.tsx
+msgid "Page not found"
+msgstr "Page not found"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Password"
+msgstr "Password"
 
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Payment delay"
 msgstr "Payment delay"
 
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Pending"
+msgstr "Pending"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Pending movements and recurring forecasts are not counted as current cash."
+msgstr "Pending movements and recurring forecasts are not counted as current cash."
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Permanently delete your account?"
+msgstr "Permanently delete your account?"
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Plan ahead"
 msgstr "Plan ahead"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Plan by date"
+msgstr "Plan by date"
+
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Plan expected movements and record what actually happened."
+msgstr "Plan expected movements and record what actually happened."
 
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Plan your money with confidence."
 msgstr "Plan your money with confidence."
 
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Planned amounts do not change your current balance. A completed movement records the actual amount and date."
+msgstr "Planned amounts do not change your current balance. A completed movement records the actual amount and date."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "Planned purchase"
+msgstr "Planned purchase"
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Preview"
 msgstr "Preview"
+
+#: src/features/dashboard/components/projection-chart/ProjectionChart.tsx
+msgid "Projected balance"
+msgstr "Projected balance"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Protected reserve"
+msgstr "Protected reserve"
 
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Quick calculations to help you make smarter financial decisions."
@@ -125,6 +806,98 @@ msgstr "Quick calculations to help you make smarter financial decisions."
 msgid "Ready to feel more in control?"
 msgstr "Ready to feel more in control?"
 
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Reason (optional)"
+msgstr "Reason (optional)"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Reason for voiding"
+msgstr "Reason for voiding"
+
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Record the amount received or paid and its effective date."
+msgstr "Record the amount received or paid and its effective date."
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Recurring forecast"
+msgstr "Recurring forecast"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Recurring movements"
+msgstr "Recurring movements"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Reference date"
+msgstr "Reference date"
+
+#: src/features/transactions/components/due-reminder/DueReminderHost.tsx
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Reschedule"
+msgstr "Reschedule"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Resend verification email"
+msgstr "Resend verification email"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+#: src/features/dashboard/components/status-cards/DashboardStatusCards.tsx
+msgid "Reserve"
+msgstr "Reserve"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Reserve amount"
+msgstr "Reserve amount"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Reserve saved."
+msgstr "Reserve saved."
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Reset your password"
+msgstr "Reset your password"
+
+#: src/features/settings/components/account-data-controls/AccountDataControls.tsx
+msgid "Restore from this file"
+msgstr "Restore from this file"
+
+#: src/components/layout/AppShell.tsx
+msgid "Retry"
+msgstr "Retry"
+
+#: src/routes/root-route.tsx
+msgid "Return home"
+msgstr "Return home"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Save correction"
+msgstr "Save correction"
+
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Save movement"
+msgstr "Save movement"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Save recurring movement"
+msgstr "Save recurring movement"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Save reserve"
+msgstr "Save reserve"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "Save wallet"
+msgstr "Save wallet"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Save your plan and keep your financial data private."
+msgstr "Save your plan and keep your financial data private."
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Second day of month"
+msgstr "Second day of month"
+
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "See how a planned purchase changes your budget."
 msgstr "See how a planned purchase changes your budget."
@@ -133,22 +906,218 @@ msgstr "See how a planned purchase changes your budget."
 msgid "See the impact of a purchase on your plan."
 msgstr "See the impact of a purchase on your plan."
 
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Send reset link"
+msgstr "Send reset link"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Series changes apply to future pending occurrences. Today and overdue items stay individually editable."
+msgstr "Series changes apply to future pending occurrences. Today and overdue items stay individually editable."
+
+#: src/components/layout/AppShell.tsx
+#: src/features/settings/settings-page/SettingsPage.tsx
+msgid "Settings"
+msgstr "Settings"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Sign in to see your plan and upcoming commitments."
+msgstr "Sign in to see your plan and upcoming commitments."
+
+#: src/components/layout/AppShell.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/components/layout/AppShell.tsx
+msgid "Sign-in is unavailable"
+msgstr "Sign-in is unavailable"
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Spendwise helps you plan. It does not provide financial advice."
 msgstr "Spendwise helps you plan. It does not provide financial advice."
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Start date"
+msgstr "Start date"
 
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Start with the free tools or create an account to save your plan."
 msgstr "Start with the free tools or create an account to save your plan."
 
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "Start with your current balance"
+msgstr "Start with your current balance"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Stop future"
+msgstr "Stop future"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Stop future occurrences?"
+msgstr "Stop future occurrences?"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Stopped"
+msgstr "Stopped"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "The email or password is incorrect."
+msgstr "The email or password is incorrect."
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "The movement stays pending until you confirm it."
+msgstr "The movement stays pending until you confirm it."
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "The next future income is selected automatically. You can choose another date."
+msgstr "The next future income is selected automatically. You can choose another date."
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "The original value is preserved in the audit history."
+msgstr "The original value is preserved in the audit history."
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "The passwords do not match."
+msgstr "The passwords do not match."
+
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "The snapshot is saved with the current time and your selected time zone. You can change the time zone later without changing stored transaction dates."
+msgstr "The snapshot is saved with the current time and your selected time zone. You can change the time zone later without changing stored transaction dates."
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "This amount is set aside once when calculating your available daily budget."
+msgstr "This amount is set aside once when calculating your available daily budget."
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "This blocks access immediately and schedules your account data for deletion. This action cannot be undone. Download an export first if you need a copy."
+msgstr "This blocks access immediately and schedules your account data for deletion. This action cannot be undone. Download an export first if you need a copy."
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "This estimate uses only the assumptions entered here. It does not include bank data or guarantee future income."
+msgstr "This estimate uses only the assumptions entered here. It does not include bank data or guarantee future income."
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "This happened after the opening balance was recorded."
+msgstr "This happened after the opening balance was recorded."
+
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "This is the opening snapshot for your wallet. Transactions dated before this local date cannot be counted as new cash movements."
+msgstr "This is the opening snapshot for your wallet. Transactions dated before this local date cannot be counted as new cash movements."
+
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "This movement already happened"
+msgstr "This movement already happened"
+
+#: src/features/calculators/calculator-page/CalculatorPage.tsx
+msgid "This purchase creates a shortfall against bills and reserve."
+msgstr "This purchase creates a shortfall against bills and reserve."
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Too many attempts. Wait a little and try again."
+msgstr "Too many attempts. Wait a little and try again."
+
+#: src/components/layout/AppShell.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Transactions"
+msgstr "Transactions"
+
+#: src/components/layout/AppShell.tsx
+msgid "Try again."
+msgstr "Try again."
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Try the free tools"
 msgstr "Try the free tools"
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Twice monthly"
+msgstr "Twice monthly"
+
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Type DELETE to confirm"
+msgstr "Type DELETE to confirm"
+
+#: src/features/dashboard/components/status-cards/DashboardStatusCards.tsx
+msgid "Upcoming commitments"
+msgstr "Upcoming commitments"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Verify your email before signing in."
+msgstr "Verify your email before signing in."
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "View all"
+msgstr "View all"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Void confirmation"
+msgstr "Void confirmation"
+
+#: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
+msgid "Void this confirmation?"
+msgstr "Void this confirmation?"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Wallet details"
+msgstr "Wallet details"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+#: src/features/wallets/wallet-setup/WalletSetup.tsx
+msgid "Wallet name"
+msgstr "Wallet name"
+
+#: src/features/settings/components/wallet-preferences/WalletPreferencesForm.tsx
+msgid "Wallet settings saved."
+msgstr "Wallet settings saved."
+
+#: src/components/layout/AppShell.tsx
+msgid "We could not load your wallet"
+msgstr "We could not load your wallet"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "We will email a password reset link if the account exists."
+msgstr "We will email a password reset link if the account exists."
+
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Weekly"
+msgstr "Weekly"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Welcome back"
+msgstr "Welcome back"
 
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "What happens if my income is late?"
 msgstr "What happens if my income is late?"
 
+#: src/features/transactions/transactions-page/TransactionsPage.tsx
+msgid "Your account"
+msgstr "Your account"
+
+#: src/features/landing/landing-page/LandingPage.tsx
+msgid "Your account deletion request has started. Access to your account is blocked."
+msgstr "Your account deletion request has started. Access to your account is blocked."
+
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Your daily budget"
 msgstr "Your daily budget"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Your plan"
+msgstr "Your plan"
+
+#: src/features/dashboard/dashboard-page/DashboardPage.tsx
+msgid "Your plan could not be loaded."
+msgstr "Your plan could not be loaded."
+
+#: src/features/settings/settings-page/SettingsPage.tsx
+msgid "Your session is unavailable. Please sign in again."
+msgstr "Your session is unavailable. Please sign in again."

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { fileURLToPath } from "node:url";
 import express, { type ErrorRequestHandler } from "express";
 import { accountRouter } from "./features/accounts/account-routes.js";
 import { recurrenceRouter } from "./features/recurrences/recurrence-routes.js";
+import { systemRouter } from "./features/system/system-routes.js";
 import { transactionRouter } from "./features/transactions/transaction-routes.js";
 import { walletRouter } from "./features/wallets/wallet-routes.js";
 import { HttpError } from "./lib/http-error.js";
@@ -16,16 +16,7 @@ app.use((_request, response, next) => {
 });
 app.use(express.json({ limit: "1mb", strict: true }));
 
-app.get("/api/v1/health", (_request, response) => {
-  response.status(200).json({ status: "ok", requestId: response.locals.requestId });
-});
-
-app.get("/api/v1/openapi.json", (_request, response) => {
-  response.sendFile("openapi.json", {
-    root: fileURLToPath(new URL("../../packages/contracts", import.meta.url)),
-  });
-});
-
+app.use("/api/v1", systemRouter);
 app.use("/api/v1", accountRouter);
 app.use("/api/v1", walletRouter);
 app.use("/api/v1", transactionRouter);

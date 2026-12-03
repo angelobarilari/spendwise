@@ -3,17 +3,12 @@ import { FieldValue } from "firebase-admin/firestore";
 import { transactionSchema, updateTransactionSchema } from "@spendwise/contracts";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
-import { idempotentResult, runIdempotent } from "../../../lib/idempotency.js";
+import { runIdempotent } from "../../../lib/idempotency/run-idempotent.js";
 import { HttpError } from "../../../lib/http-error.js";
 import { parseBody } from "../../../lib/request-validation.js";
-import {
-  buildViewBody,
-  getPathId,
-  getRefs,
-  nextVersion,
-  requireTransaction,
-  requireWallet,
-} from "../transaction-common.js";
+import { transactionView } from "../transaction-mapping.js";
+import { getPathId, nextVersion } from "../transaction-validation.js";
+import { getRefs, requireTransaction, requireWallet } from "../transaction-firestore.js";
 
 const router = Router();
 
@@ -66,12 +61,12 @@ router.patch("/transactions/:id", authenticate, async (request, response) => {
         updatedAt: new Date().toISOString(),
       });
       if (input.note === null) delete updated.note;
-      const body = buildViewBody(updated, wallet.timeZone);
+      const body = transactionView(updated, wallet.timeZone);
       transaction.update(transactionRef, {
         ...updated,
         ...(input.note === null ? { note: FieldValue.delete() } : {}),
       });
-      return idempotentResult(200, body);
+      return { status: 200, body };
     },
   });
   response.status(result.status).json(result.body);

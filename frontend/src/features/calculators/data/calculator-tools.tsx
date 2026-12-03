@@ -2,12 +2,21 @@ import { Trans } from "@lingui/react/macro";
 import { CalendarDays, Hourglass, ShoppingBag, Timer, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+export type CalculatorToolId = "daily-budget" | "affordability" | "runway" | "payment-delay";
+
 type CalculatorTool = {
   icon: LucideIcon;
   title: ReactNode;
   landingDescription: ReactNode;
   description: ReactNode;
 };
+
+export const calculatorToolIds = [
+  "daily-budget",
+  "affordability",
+  "runway",
+  "payment-delay",
+] as const satisfies readonly CalculatorToolId[];
 
 export const calculatorTools = {
   "daily-budget": {
@@ -34,4 +43,4 @@ export const calculatorTools = {
     landingDescription: <Trans>What happens if my income is late?</Trans>,
     description: <Trans>Explore the effect of a delayed payment.</Trans>,
   },
-} satisfies Record<string, CalculatorTool>;
+} satisfies Record<CalculatorToolId, CalculatorTool>;

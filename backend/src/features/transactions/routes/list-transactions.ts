@@ -1,15 +1,17 @@
 import { Router } from "express";
-import { civilDateSchema, transactionListSchema, transactionSchema } from "@spendwise/contracts";
+import {
+  civilDateSchema,
+  transactionListSchema,
+  transactionSchema,
+  transactionStatusFilterSchema,
+} from "@spendwise/contracts";
 import { civilDateAt } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
 import { HttpError } from "../../../lib/http-error.js";
-import {
-  accountTransactionLimit,
-  buildViewBody,
-  getRefs,
-  requireWallet,
-} from "../transaction-common.js";
+import { maxAccountTransactions } from "../../../config/limits.js";
+import { transactionView } from "../transaction-mapping.js";
+import { getRefs, requireWallet } from "../transaction-firestore.js";
 
 const router = Router();
 
@@ -18,10 +20,10 @@ router.get("/transactions", authenticate, async (request, response) => {
   const { walletRef, transactionCollection } = getRefs(uid);
   const [walletSnapshot, transactionSnapshot] = await Promise.all([
     walletRef.get(),
-    transactionCollection.limit(accountTransactionLimit + 1).get(),
+    transactionCollection.limit(maxAccountTransactions + 1).get(),
   ]);
   const wallet = requireWallet(walletSnapshot);
-  if (transactionSnapshot.size > accountTransactionLimit) {
+  if (transactionSnapshot.size > maxAccountTransactions) {
     throw new HttpError(
       413,
       "account_history_limit_exceeded",
@@ -30,18 +32,15 @@ router.get("/transactions", authenticate, async (request, response) => {
   }
 
   const today = civilDateAt(new Date(), wallet.timeZone);
-  const requestedStatus = request.query.status;
-  if (
-    requestedStatus !== undefined &&
-    (typeof requestedStatus !== "string" ||
-      !["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"].includes(requestedStatus))
-  ) {
+  const parsedStatus = transactionStatusFilterSchema.optional().safeParse(request.query.status);
+  if (!parsedStatus.success) {
     throw new HttpError(
       400,
       "invalid_status",
       "status must be PENDING, CONFIRMED, CANCELED, or OVERDUE.",
     );
   }
+  const requestedStatus = parsedStatus.data;
   const from = request.query.from;
   const to = request.query.to;
   if (from !== undefined && typeof from !== "string") {
@@ -65,7 +64,7 @@ router.get("/transactions", authenticate, async (request, response) => {
     transactionSchema.parse(document.data()),
   );
   const views = parsedTransactions
-    .map((item) => buildViewBody(item, wallet.timeZone))
+    .map((item) => transactionView(item, wallet.timeZone))
     .filter((item) => {
       const date = item.effectiveDate ?? item.dueDate;
       if (from !== undefined && date < from) return false;

@@ -19,7 +19,8 @@ import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
 import { firestore } from "../../../lib/firebase-admin.js";
 import { HttpError } from "../../../lib/http-error.js";
-import { accountTransactionLimit, getRefs, missingWallet } from "../wallet-common.js";
+import { maxAccountTransactions } from "../../../config/limits.js";
+import { getRefs, missingWallet } from "../wallet-common.js";
 
 const router = Router();
 
@@ -32,19 +33,19 @@ router.get("/financial-overview", authenticate, async (request, response) => {
       Promise.all([
         transaction.get(walletRef),
         transaction.get(reserveRef),
-        transaction.get(transactionsRef.limit(accountTransactionLimit + 1)),
-        transaction.get(recurrenceRef.limit(accountTransactionLimit + 1)),
+        transaction.get(transactionsRef.limit(maxAccountTransactions + 1)),
+        transaction.get(recurrenceRef.limit(maxAccountTransactions + 1)),
       ]),
     );
   if (!walletSnapshot.exists) missingWallet();
-  if (transactionSnapshot.size > accountTransactionLimit) {
+  if (transactionSnapshot.size > maxAccountTransactions) {
     throw new HttpError(
       413,
       "account_history_limit_exceeded",
       "The account exceeds the current overview history limit.",
     );
   }
-  if (recurrenceSnapshot.size > accountTransactionLimit) {
+  if (recurrenceSnapshot.size > maxAccountTransactions) {
     throw new HttpError(
       413,
       "recurrence_limit_exceeded",
@@ -191,7 +192,7 @@ router.get("/financial-overview", authenticate, async (request, response) => {
     for (const occurrence of occurrences) {
       if (materializedOccurrences.has(occurrence.occurrenceId)) continue;
       generatedExpenseCount += 1;
-      if (generatedExpenseCount > accountTransactionLimit) {
+      if (generatedExpenseCount > maxAccountTransactions) {
         throw new HttpError(
           413,
           "recurrence_occurrence_limit_exceeded",

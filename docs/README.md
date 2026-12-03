@@ -31,4 +31,4 @@
 - [Performance and audits](./PERFORMANCE.md)
 - [Test scenarios](./TEST_SCENARIOS.md)
 
-All documents describe planned work. The roadmap determines when each tool/gate becomes applicable; no document asserts that application code or dependencies already exist.
+These documents describe the current implementation, established engineering conventions, product decisions, and remaining roadmap work. Use the roadmap for phase status and [TECH_STACK.md](./TECH_STACK.md), [PROJECT_CONVENTIONS.md](./PROJECT_CONVENTIONS.md), and [QUALITY.md](./QUALITY.md) for the active implementation standards and validation gates.

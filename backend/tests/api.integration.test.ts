@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { addCivilDays, civilDateAt } from "@spendwise/domain";
+import { runAccountDeletionBatch } from "../.build/features/accounts/account-deletion-worker.js";
 
 const baseUrl = "http://127.0.0.1:5001/demo-spendwise/southamerica-east1/api";
 const apiV1Url = `${baseUrl}/api/v1`;
@@ -66,6 +67,7 @@ test("Functions emulator serves health and generated API contract", async () => 
   assert.ok(contract.paths["/api/v1/health"]);
   assert.ok(contract.paths["/api/v1/wallet"]);
   assert.ok(contract.paths["/api/v1/recurrences/{id}/occurrences"]);
+  assert.ok(contract.paths["/api/v1/account/deletion"]);
 });
 
 test("API returns an explicit JSON error for missing routes", async () => {
@@ -138,6 +140,50 @@ test("account import and export are authenticated, isolated, and atomic on rejec
   const preservedExport = await firstUserExportAfterRejections.json();
   assert.equal(preservedExport.wallet.id, payload.wallet.id);
   assert.equal(preservedExport.transactions.length, 1);
+});
+
+test("account deletion is recent-authenticated and blocks private API access immediately", async () => {
+  const user = await createEmulatorUser();
+  const headers = {
+    authorization: `Bearer ${user.idToken}`,
+    "content-type": "application/json",
+  };
+  const deletionResponse = await fetch(`${apiV1Url}/account/deletion`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ confirmation: "DELETE" }),
+  });
+  assert.equal(deletionResponse.status, 202);
+  const deletion = await deletionResponse.json();
+  assert.equal(deletion.status, "scheduled");
+  assert.equal(typeof deletion.requestedAt, "string");
+
+  const repeatedDeletionResponse = await fetch(`${apiV1Url}/account/deletion`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ confirmation: "DELETE" }),
+  });
+  assert.equal(repeatedDeletionResponse.status, 202);
+  assert.deepEqual(await repeatedDeletionResponse.json(), deletion);
+
+  const blockedWalletResponse = await fetch(`${apiV1Url}/wallet`, {
+    headers: { authorization: `Bearer ${user.idToken}` },
+  });
+  assert.equal(blockedWalletResponse.status, 410);
+  assert.equal((await blockedWalletResponse.json()).code, "account_deletion_pending");
+
+  const invalidConfirmationResponse = await fetch(`${apiV1Url}/account/deletion`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ confirmation: "delete" }),
+  });
+  assert.equal(invalidConfirmationResponse.status, 400);
+
+  await runAccountDeletionBatch();
+  const deletedUserResponse = await fetch(`${apiV1Url}/wallet`, {
+    headers: { authorization: `Bearer ${user.idToken}` },
+  });
+  assert.equal(deletedUserResponse.status, 401);
 });
 
 test("wallet and transaction API enforces ownership, versions, idempotency, and ledger rules", async () => {
@@ -349,7 +395,6 @@ test("wallet and transaction API enforces ownership, versions, idempotency, and 
     body: JSON.stringify({
       expectedVersion: 2,
       idempotencyKey: randomUUID(),
-      reason: "Entered by mistake",
     }),
   });
   assert.equal(cancelResponse.status, 200);

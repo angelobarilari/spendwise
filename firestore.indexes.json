@@ -4,6 +4,14 @@
       "collectionGroup": "adjustments",
       "queryScope": "COLLECTION_GROUP",
       "fields": [{ "fieldPath": "ownerUid", "order": "ASCENDING" }]
+    },
+    {
+      "collectionGroup": "accountDeletions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "nextAttemptAt", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

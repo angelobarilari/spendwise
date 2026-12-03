@@ -193,6 +193,21 @@ export const accountImportResultSchema = z
   })
   .strict();
 
+export const accountDeletionRequestSchema = z
+  .object({
+    confirmation: z.literal("DELETE"),
+  })
+  .strict();
+
+export const accountDeletionResponseSchema = z
+  .object({
+    status: z.literal("scheduled"),
+    requestedAt: z.string().datetime(),
+  })
+  .strict();
+
 export type AccountExport = z.infer<typeof accountExportSchema>;
 export type AccountImport = z.infer<typeof accountImportSchema>;
 export type AccountImportResult = z.infer<typeof accountImportResultSchema>;
+export type AccountDeletionRequest = z.infer<typeof accountDeletionRequestSchema>;
+export type AccountDeletionResponse = z.infer<typeof accountDeletionResponseSchema>;

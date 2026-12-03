@@ -50,4 +50,12 @@ export const apiErrorSchema = z
   })
   .strict();
 
+export const apiHealthResponseSchema = z
+  .object({
+    status: z.literal("ok"),
+    requestId: z.string().uuid(),
+  })
+  .strict();
+
 export type ApiError = z.infer<typeof apiErrorSchema>;
+export type ApiHealthResponse = z.infer<typeof apiHealthResponseSchema>;
