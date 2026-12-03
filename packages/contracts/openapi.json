@@ -1341,6 +1341,21 @@
         },
         "required": ["status", "importedTransactions"],
         "additionalProperties": false
+      },
+      "AccountDeletionRequest": {
+        "type": "object",
+        "properties": { "confirmation": { "type": "string", "enum": ["DELETE"] } },
+        "required": ["confirmation"],
+        "additionalProperties": false
+      },
+      "AccountDeletionResponse": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["scheduled"] },
+          "requestedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["status", "requestedAt"],
+        "additionalProperties": false
       }
     },
     "parameters": {},
@@ -1415,7 +1430,8 @@
               }
             }
           },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       },
       "post": {
@@ -1498,7 +1514,8 @@
             }
           },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Wallet already exists or idempotency conflict" }
+          "409": { "description": "Wallet already exists or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       },
       "patch": {
@@ -1562,7 +1579,8 @@
             }
           },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Version or idempotency conflict" }
+          "409": { "description": "Version or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -1589,7 +1607,8 @@
               }
             }
           },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       },
       "patch": {
@@ -1632,7 +1651,8 @@
             }
           },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Version or idempotency conflict" }
+          "409": { "description": "Version or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -1688,7 +1708,8 @@
               }
             }
           },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -1825,7 +1846,8 @@
               }
             }
           },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       },
       "post": {
@@ -1961,7 +1983,8 @@
             }
           },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Version, ID, or idempotency conflict" }
+          "409": { "description": "Version, ID, or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -2049,7 +2072,8 @@
               }
             }
           },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       },
       "patch": {
@@ -2160,7 +2184,8 @@
             }
           },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Version or lifecycle conflict" }
+          "409": { "description": "Version or lifecycle conflict" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -2277,6 +2302,7 @@
           },
           "401": { "description": "Authentication required" },
           "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" },
           "422": { "description": "Invalid financial operation" }
         }
       }
@@ -2383,6 +2409,7 @@
           },
           "401": { "description": "Authentication required" },
           "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" },
           "422": { "description": "Invalid financial operation" }
         }
       }
@@ -2489,6 +2516,7 @@
           },
           "401": { "description": "Authentication required" },
           "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" },
           "422": { "description": "Invalid financial operation" }
         }
       }
@@ -2607,6 +2635,7 @@
           },
           "401": { "description": "Authentication required" },
           "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" },
           "422": { "description": "Invalid financial operation" }
         }
       }
@@ -2713,6 +2742,7 @@
           },
           "401": { "description": "Authentication required" },
           "409": { "description": "Version, lifecycle, or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" },
           "422": { "description": "Invalid financial operation" }
         }
       }
@@ -2783,7 +2813,8 @@
               }
             }
           },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       },
       "post": {
@@ -2900,7 +2931,8 @@
             }
           },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Recurrence ID or idempotency conflict" }
+          "409": { "description": "Recurrence ID or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -3061,7 +3093,8 @@
             }
           },
           "400": { "description": "Invalid or oversized date range" },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -3160,7 +3193,8 @@
             }
           },
           "401": { "description": "Authentication required" },
-          "409": { "description": "Version or idempotency conflict" }
+          "409": { "description": "Version or idempotency conflict" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -3576,7 +3610,8 @@
               }
             }
           },
-          "401": { "description": "Authentication required" }
+          "401": { "description": "Authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     },
@@ -3979,7 +4014,48 @@
           "400": { "description": "Invalid account data" },
           "401": { "description": "Authentication required" },
           "409": { "description": "Account already contains data" },
+          "410": { "description": "Account access is blocked pending deletion" },
           "413": { "description": "Account data exceeds the atomic import limit" }
+        }
+      }
+    },
+    "/api/v1/account/deletion": {
+      "post": {
+        "summary": "Block access and schedule deletion of the authenticated account",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "confirmation": { "type": "string", "enum": ["DELETE"] } },
+                "required": ["confirmation"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Block access and schedule deletion of the authenticated account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["scheduled"] },
+                    "requestedAt": { "type": "string", "format": "date-time" }
+                  },
+                  "required": ["status", "requestedAt"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid deletion confirmation" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Recent authentication required" },
+          "410": { "description": "Account access is blocked pending deletion" }
         }
       }
     }

@@ -2,7 +2,7 @@
 
 ## Status
 
-The product owner approved the Phase 0 product and operating defaults below on 2026-12-02. The decisions and documentation are merged into `develop`; Phase 1 implementation and verification are in progress. These rules are the source of truth for technical spikes and later implementation; do not silently change them. Remaining legal, pricing, and restore validation is required before using real financial data or provisioning production services.
+The product owner approved the Phase 0 product and operating defaults below on 2026-12-02. The decisions and documentation are merged into `develop`; Phases 1–4 have implemented the approved local product flows. These rules are the source of truth for technical spikes and later implementation; do not silently change them. Remaining legal, pricing, and restore validation is required before using real financial data or provisioning production services.
 
 ## Approved product and platform direction
 
@@ -53,9 +53,11 @@ The product rules and worked examples are approved; no owner product-decision ga
 
 These are implementation/operations checks, not unresolved product choices. Production provisioning and real-user data remain blocked until the relevant checks pass.
 
+Phase 4 implements account deletion, but the current `accountDeletions` tombstones are stored in the same Firestore instance as the backed-up account data. This does not meet the approved requirement to keep tombstones outside restorable backups; externalize tombstones or prove authoritative replay before reopening restored data.
+
 ## Deferred or excluded from P1
 
-Offline mutation queues, open banking, automatic bank imports, multiple wallets, multiple currencies per account, credit/loans, payment processing, personalized recommendations, and push/email notifications are out of scope. Basic authenticated account export/import and in-app due confirmations remain planned. Each deferred feature needs a separate product, security, and cost review.
+Offline mutation queues, open banking, automatic bank imports, multiple wallets, multiple currencies per account, credit/loans, payment processing, personalized recommendations, and push/email notifications are out of scope. Basic authenticated account export/import, in-app due confirmations, and account deletion are implemented locally in Phase 4; release and restore gates still apply. Each deferred feature needs a separate product, security, and cost review.
 
 ## Localization
 

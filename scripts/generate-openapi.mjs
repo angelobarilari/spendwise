@@ -14,6 +14,8 @@ const {
   accountExportSchema,
   accountImportSchema,
   accountImportResultSchema,
+  accountDeletionRequestSchema,
+  accountDeletionResponseSchema,
   cancelTransactionSchema,
   confirmTransactionSchema,
   correctTransactionSchema,
@@ -61,6 +63,8 @@ for (const [name, schema] of [
   ["AccountExport", accountExportSchema],
   ["AccountImport", accountImportSchema],
   ["AccountImportResult", accountImportResultSchema],
+  ["AccountDeletionRequest", accountDeletionRequestSchema],
+  ["AccountDeletionResponse", accountDeletionResponseSchema],
 ]) {
   registry.register(name, schema.openapi(name));
 }
@@ -117,7 +121,12 @@ function registerEndpoint({
         description: summary,
         ...(responseSchema ? { content: { "application/json": { schema: responseSchema } } } : {}),
       },
-      ...(authenticated ? { 401: { description: "Authentication required" } } : {}),
+      ...(authenticated
+        ? {
+            401: { description: "Authentication required" },
+            410: { description: "Account access is blocked pending deletion" },
+          }
+        : {}),
       ...additionalResponses,
     },
   });
@@ -279,6 +288,18 @@ registerEndpoint({
     400: { description: "Invalid account data" },
     409: { description: "Account already contains data" },
     413: { description: "Account data exceeds the atomic import limit" },
+  },
+});
+registerEndpoint({
+  method: "post",
+  path: "/api/v1/account/deletion",
+  summary: "Block access and schedule deletion of the authenticated account",
+  requestSchema: accountDeletionRequestSchema,
+  responseSchema: accountDeletionResponseSchema,
+  successStatus: 202,
+  additionalResponses: {
+    400: { description: "Invalid deletion confirmation" },
+    403: { description: "Recent authentication required" },
   },
 });
 

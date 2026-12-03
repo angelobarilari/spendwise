@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { ArrowRight, CalendarCheck2, ChartNoAxesCombined, ShieldCheck, Wallet } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { buttonClassNames } from "../../../components/ui/button";
 import { calculatorTools } from "../../calculators/data/calculator-tools";
 import { LocaleSwitcher } from "../../localization/LocaleSwitcher";
@@ -22,8 +23,27 @@ const budgetChartBars = {
 };
 
 export function LandingPage() {
+  const [deletionNotice, setDeletionNotice] = useState(false);
+
+  useEffect(() => {
+    if (window.sessionStorage.getItem("spendwise.account-deletion-started") === "true") {
+      window.sessionStorage.removeItem("spendwise.account-deletion-started");
+      setDeletionNotice(true);
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#f7f8f5]">
+      {deletionNotice && (
+        <p
+          role="status"
+          className="bg-emerald-900 px-5 py-3 text-center text-sm font-semibold text-white"
+        >
+          <Trans>
+            Your account deletion request has started. Access to your account is blocked.
+          </Trans>
+        </p>
+      )}
       <header className="border-b border-emerald-950/10 bg-white/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
           <Link
@@ -38,12 +58,15 @@ export function LandingPage() {
               <Trans>Free tools</Trans>
             </a>
             <LocaleSwitcher />
-            <a
-              href="#account"
+            <Link to="/sign-in" className="text-sm font-semibold text-slate-700">
+              <Trans>Sign in</Trans>
+            </Link>
+            <Link
+              to="/sign-up"
               className={`${buttonClassNames("primary", "sm")} hidden sm:inline-flex`}
             >
               <Trans>Create account</Trans>
-            </a>
+            </Link>
           </nav>
         </div>
       </header>
@@ -69,9 +92,9 @@ export function LandingPage() {
                 <Trans>Try the free tools</Trans>
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
-              <a href="#account" className={buttonClassNames("outline", "lg")}>
+              <Link to="/sign-up" className={buttonClassNames("outline", "lg")}>
                 <Trans>Create a free account</Trans>
-              </a>
+              </Link>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
               {Object.entries(benefits).map(([id, { icon: Icon, label }]) => (
@@ -166,7 +189,7 @@ export function LandingPage() {
                 <Trans>Start with the free tools or create an account to save your plan.</Trans>
               </p>
             </div>
-            <Link to="/tools" className={buttonClassNames("light", "lg")}>
+            <Link to="/sign-up" className={buttonClassNames("light", "lg")}>
               <Trans>Get started</Trans>
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>

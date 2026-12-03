@@ -2,6 +2,8 @@ import { Trans } from "@lingui/react/macro";
 import { CalendarDays, Hourglass, ShoppingBag, Timer, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+export type CalculatorToolId = "daily-budget" | "affordability" | "runway" | "payment-delay";
+
 type CalculatorTool = {
   icon: LucideIcon;
   title: ReactNode;
@@ -9,7 +11,14 @@ type CalculatorTool = {
   description: ReactNode;
 };
 
-export const calculatorTools = {
+export const calculatorToolIds = [
+  "daily-budget",
+  "affordability",
+  "runway",
+  "payment-delay",
+] as const satisfies readonly CalculatorToolId[];
+
+export const calculatorTools: Record<CalculatorToolId, CalculatorTool> = {
   "daily-budget": {
     icon: CalendarDays,
     title: <Trans>Daily budget</Trans>,

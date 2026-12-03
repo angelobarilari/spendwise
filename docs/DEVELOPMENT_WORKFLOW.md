@@ -38,7 +38,7 @@ CI runs the dependency-free Markdown link check plus the consolidated root-works
 
 ## Local foundation setup
 
-From a clean clone, use Node.js 22 and Java 21 or later, then run `npm ci` at the repository root. Build shared workspaces with `npm run build`; start the Firebase Auth, Firestore, and Functions emulators with `npm run emulators` and the Vite app separately with `npm run dev`. The only configured Firebase project is the safe `demo-spendwise` emulator ID; never replace it with production credentials for local tests. The frontend Vite server proxies `/api` calls to the Functions emulator.
+From a clean clone, use Node.js 22 and Java 21 or later, then run `npm ci` at the repository root. Build shared workspaces with `npm run build`; start the Firebase Auth, Firestore, and Functions emulators with `npm run emulators` and the Vite app separately with `npm run dev`. `npm run test:e2e` builds the Functions bundle and starts its own Auth, Firestore, Functions, and Pub/Sub emulators before launching Playwright. The only configured Firebase project is the safe `demo-spendwise` emulator ID; never replace it with production credentials for local tests. The frontend Vite server proxies `/api` calls to the Functions emulator.
 
 Synthetic demo data can only be seeded when `FIRESTORE_EMULATOR_HOST` is set and `GCLOUD_PROJECT` starts with `demo-`. Keep credentials in ignored `.env` files; `.env.example` contains placeholders only. Run `npm run check` for routine local verification and `npm run check:ci` for the emulator and browser E2E gates. Generate shared API documentation with `npm run contracts:generate`; `npm run contracts:check` fails when the checked-in OpenAPI artifact drifts.
 

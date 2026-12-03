@@ -65,7 +65,7 @@ router.post("/transactions/:id/cancel", authenticate, async (request, response) 
         action: "TRANSACTION_CANCEL",
         transactionId: id,
         actorUid: uid,
-        reason: input.reason,
+        ...(input.reason === undefined ? {} : { reason: input.reason }),
         requestId: response.locals.requestId,
         createdAt: FieldValue.serverTimestamp(),
       });
