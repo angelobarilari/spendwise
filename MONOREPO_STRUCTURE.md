@@ -24,7 +24,11 @@ spendwise/
       index.ts                # Firebase Functions exports
       app.ts                  # Express application and route mounting
       middleware/             # Authentication, validation/error boundary
-      features/               # API use cases organized by product domain
+      features/
+        <feature>/
+          routes/             # One module per HTTP method + path endpoint
+          <feature>-routes.ts # Compose and export that feature's routers
+          *-common.ts         # Helpers shared by multiple route modules
       infrastructure/         # Firebase Admin initialization and adapters
   packages/
     contracts/
@@ -65,7 +69,7 @@ Generic React hooks shared by multiple features belong in `frontend/src/hooks/`,
 
 ## Backend feature organization
 
-Keep HTTP handlers and use cases near the backend feature they serve. Group routes by cohesive feature responsibilities rather than creating one file per endpoint; split a route module when it combines independent resources or read/write workflows. Keep request validation, authenticated request context, and idempotency in separate cross-cutting helpers. A feature may add a `repository.ts` when it needs a clear Firestore boundary; simple operations do not need a repository/service/controller layer just to satisfy a template. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
+Keep each HTTP endpoint (one method + path) in its own `features/<feature>/routes/<action>-<resource>.ts` module. That module registers exactly one endpoint and owns its HTTP-level parsing and response mapping. The feature's `<feature>-routes.ts` only composes and exports those route routers; it must not contain endpoint handlers. Put helpers shared by multiple routes in a feature `*-common.ts` module rather than duplicating them. Keep request validation, authenticated request context, and idempotency in their existing cross-cutting helpers. A feature may add a `repository.ts` when it needs a clear Firestore boundary; do not introduce service/controller layers without a distinct responsibility. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
 
 ## Package boundaries
 
@@ -77,6 +81,6 @@ Keep HTTP handlers and use cases near the backend feature they serve. Group rout
 
 ## Testing placement
 
-Keep focused frontend component tests beside behavior-bearing components and shared-package unit tests in that package's `tests/` directory. Backend unit/API tests belong in `backend/tests/`, separate from `backend/src/` so test code is never compiled into Firebase Functions. Keep Firebase Emulator integration tests in the backend test boundary and end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production Firebase projects.
+Keep focused frontend component tests beside behavior-bearing components and shared-package unit tests in that package's `tests/` directory. Backend unit and endpoint-focused tests belong under `backend/tests/features/<feature>/`, separate from `backend/src/` so test code is never compiled into Firebase Functions. Keep multi-route Firebase Emulator scenarios in the backend test boundary and end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production Firebase projects.
 
 The `frontend/` and `backend/` directories are planning placeholders until Phase 2. P0 calculators run locally in the frontend without an account or API. P1 adds Firebase Authentication, the Functions API, and Firestore as the backend-owned source of truth. Keep development and production Firebase projects separate.

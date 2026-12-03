@@ -1,17 +1,15 @@
 import { Router } from "express";
 import { civilDateSchema, transactionListSchema, transactionSchema } from "@spendwise/contracts";
 import { civilDateAt } from "@spendwise/domain";
-import { authenticate } from "../../middleware/authenticate.js";
-import { getUid } from "../../lib/auth-context.js";
-import { HttpError } from "../../lib/http-error.js";
+import { authenticate } from "../../../middleware/authenticate.js";
+import { getUid } from "../../../lib/auth-context.js";
+import { HttpError } from "../../../lib/http-error.js";
 import {
   accountTransactionLimit,
   buildViewBody,
-  getPathId,
   getRefs,
-  requireTransaction,
   requireWallet,
-} from "./transaction-common.js";
+} from "../transaction-common.js";
 
 const router = Router();
 
@@ -86,18 +84,4 @@ router.get("/transactions", authenticate, async (request, response) => {
     .json(transactionListSchema.parse({ transactions: views, accountLocalToday: today }));
 });
 
-router.get("/transactions/:id", authenticate, async (request, response) => {
-  const uid = getUid(response.locals);
-  const { walletRef, transactionRef } = getRefs(uid, getPathId(request.params.id));
-  if (!transactionRef)
-    throw new HttpError(400, "invalid_transaction_id", "A transaction ID is required.");
-  const [walletSnapshot, transactionSnapshot] = await Promise.all([
-    walletRef.get(),
-    transactionRef.get(),
-  ]);
-  const wallet = requireWallet(walletSnapshot);
-  const current = requireTransaction(transactionSnapshot);
-  response.status(200).json(buildViewBody(current, wallet.timeZone));
-});
-
-export { router as transactionQueryRouter };
+export { router as listTransactionsRouter };
