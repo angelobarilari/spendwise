@@ -1,6 +1,11 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
-import { createWalletSchema, reserveSchema, walletSchema } from "@spendwise/contracts";
+import {
+  createWalletResponseSchema,
+  createWalletSchema,
+  reserveSchema,
+  walletSchema,
+} from "@spendwise/contracts";
 import { civilDateAt, civilDateTimeAt } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
@@ -44,7 +49,7 @@ router.post("/wallet", authenticate, async (request, response) => {
       return idempotentResult(201, { wallet });
     },
   });
-  response.status(result.status).json(result.body);
+  response.status(result.status).json(createWalletResponseSchema.parse(result.body));
 });
 
 export { router as createWalletRouter };

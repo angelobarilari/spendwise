@@ -10,10 +10,8 @@ import {
 } from "../../../../components/ui/dialog";
 import { formatMoney } from "../../../../lib/money";
 import { useTransactionsQuery } from "../../api";
-import {
-  TransactionActionDialog,
-  type TransactionAction,
-} from "../transaction-action-dialog/TransactionActionDialog";
+import { TransactionActionDialog } from "../transaction-action-dialog/TransactionActionDialog";
+import type { TransactionAction } from "../../schemas/transaction-action-form-schema";
 
 export function DueReminderHost({ uid, wallet }: { uid: string; wallet: Wallet }) {
   const transactions = useTransactionsQuery(uid);

@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   cancelTransactionSchema,
-  civilDateSchema,
   confirmTransactionSchema,
   correctTransactionSchema,
   rescheduleTransactionSchema,
@@ -12,7 +11,6 @@ import {
 import { Trans } from "@lingui/react/macro";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Button } from "../../../../components/ui/button";
 import {
   DialogContent,
@@ -30,54 +28,11 @@ import {
   useRescheduleTransactionMutation,
   useReverseTransactionMutation,
 } from "../../api";
-
-export type TransactionAction = "confirm" | "reschedule" | "cancel" | "correct" | "reverse";
-
-const moneyInputPattern = /^\d+(?:\.\d{0,2})?$/;
-
-function actionFormSchema(action: TransactionAction, snapshotDate: string) {
-  return z
-    .object({
-      amount: z.string(),
-      date: civilDateSchema,
-      sameDaySnapshotAcknowledged: z.boolean(),
-      reason: z.string().max(500),
-    })
-    .superRefine((values, context) => {
-      if (action === "confirm" || action === "correct") {
-        if (!moneyInputPattern.test(values.amount)) {
-          context.addIssue({
-            code: "custom",
-            message: "Enter the actual amount.",
-            path: ["amount"],
-          });
-        }
-        if (values.date < snapshotDate) {
-          context.addIssue({
-            code: "custom",
-            message: "A completed movement cannot be dated before the opening snapshot.",
-            path: ["date"],
-          });
-        }
-        if (values.date === snapshotDate && !values.sameDaySnapshotAcknowledged) {
-          context.addIssue({
-            code: "custom",
-            message: "Confirm that this movement happened after the opening snapshot.",
-            path: ["sameDaySnapshotAcknowledged"],
-          });
-        }
-      }
-      if (action === "reverse" && values.reason.trim().length === 0) {
-        context.addIssue({
-          code: "custom",
-          message: "Explain why this confirmation is being voided.",
-          path: ["reason"],
-        });
-      }
-    });
-}
-
-type FormValues = z.infer<ReturnType<typeof actionFormSchema>>;
+import {
+  createTransactionActionFormSchema,
+  type TransactionAction,
+  type TransactionActionFormValues,
+} from "../../schemas/transaction-action-form-schema";
 
 export function TransactionActionDialog({
   open,
@@ -101,8 +56,8 @@ export function TransactionActionDialog({
   const cancel = useCancelTransactionMutation(uid);
   const correct = useCorrectTransactionMutation(uid);
   const reverse = useReverseTransactionMutation(uid);
-  const form = useForm<FormValues>({
-    resolver: zodResolver(actionFormSchema(action, wallet.snapshotLocalDate)),
+  const form = useForm<TransactionActionFormValues>({
+    resolver: zodResolver(createTransactionActionFormSchema(action, wallet.snapshotLocalDate)),
     defaultValues: initialValues(transaction, action),
   });
   const { reset } = form;
@@ -291,7 +246,10 @@ export function TransactionActionDialog({
   );
 }
 
-function initialValues(transaction: TransactionView, action: TransactionAction): FormValues {
+function initialValues(
+  transaction: TransactionView,
+  action: TransactionAction,
+): TransactionActionFormValues {
   return {
     amount: formatMinorUnitsInput(
       transaction.confirmedAmountMinor ?? transaction.expectedAmountMinor,

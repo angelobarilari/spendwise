@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import type { TransactionView, Wallet } from "@spendwise/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "../../../localization/i18n";
-import { TransactionActionDialog, type TransactionAction } from "./TransactionActionDialog";
+import type { TransactionAction } from "../../schemas/transaction-action-form-schema";
+import { TransactionActionDialog } from "./TransactionActionDialog";
 
 const mocks = vi.hoisted(() => ({
   confirm: vi.fn(),

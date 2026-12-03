@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { civilDateSchema, transactionListSchema, transactionSchema } from "@spendwise/contracts";
+import {
+  civilDateSchema,
+  transactionListSchema,
+  transactionSchema,
+  transactionStatusFilterSchema,
+} from "@spendwise/contracts";
 import { civilDateAt } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
@@ -30,18 +35,15 @@ router.get("/transactions", authenticate, async (request, response) => {
   }
 
   const today = civilDateAt(new Date(), wallet.timeZone);
-  const requestedStatus = request.query.status;
-  if (
-    requestedStatus !== undefined &&
-    (typeof requestedStatus !== "string" ||
-      !["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"].includes(requestedStatus))
-  ) {
+  const parsedStatus = transactionStatusFilterSchema.optional().safeParse(request.query.status);
+  if (!parsedStatus.success) {
     throw new HttpError(
       400,
       "invalid_status",
       "status must be PENDING, CONFIRMED, CANCELED, or OVERDUE.",
     );
   }
+  const requestedStatus = parsedStatus.data;
   const from = request.query.from;
   const to = request.query.to;
   if (from !== undefined && typeof from !== "string") {

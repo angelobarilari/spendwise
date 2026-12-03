@@ -1,6 +1,7 @@
 import {
   transactionSchema,
   transactionViewSchema,
+  entityIdSchema,
   walletSchema,
   type Transaction,
 } from "@spendwise/contracts";
@@ -45,10 +46,11 @@ export function nextVersion(version: number, label: string): number {
 }
 
 export function getPathId(value: string | string[] | undefined): string {
-  if (typeof value !== "string" || value.length === 0 || value.includes("/")) {
+  const parsedId = entityIdSchema.safeParse(value);
+  if (!parsedId.success) {
     throw new HttpError(400, "invalid_transaction_id", "A valid transaction ID is required.");
   }
-  return value;
+  return parsedId.data;
 }
 
 export function transactionView(

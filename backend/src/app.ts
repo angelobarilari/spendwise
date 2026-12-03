@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import express, { type ErrorRequestHandler } from "express";
+import { apiHealthResponseSchema } from "@spendwise/contracts";
 import { accountRouter } from "./features/accounts/account-routes.js";
 import { recurrenceRouter } from "./features/recurrences/recurrence-routes.js";
 import { transactionRouter } from "./features/transactions/transaction-routes.js";
@@ -17,7 +18,9 @@ app.use((_request, response, next) => {
 app.use(express.json({ limit: "1mb", strict: true }));
 
 app.get("/api/v1/health", (_request, response) => {
-  response.status(200).json({ status: "ok", requestId: response.locals.requestId });
+  response
+    .status(200)
+    .json(apiHealthResponseSchema.parse({ status: "ok", requestId: response.locals.requestId }));
 });
 
 app.get("/api/v1/openapi.json", (_request, response) => {

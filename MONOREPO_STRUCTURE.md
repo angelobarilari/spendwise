@@ -10,7 +10,10 @@ spendwise/
     src/
       app/                    # Router, providers, session/locale startup
       routes/                 # Thin route modules that compose feature screens
+        schemas/              # URL parameter and search validators
       features/               # Product capabilities, grouped by domain
+        <feature>/
+          schemas/            # Feature-local form/config validators, when needed
       components/
         ui/                   # Reusable accessible primitives
         layout/               # App shells and shared navigation
@@ -24,9 +27,12 @@ spendwise/
       index.ts                # Firebase Functions exports
       app.ts                  # Express application and route mounting
       middleware/             # Authentication, validation/error boundary
+      config/
+        schemas/              # Runtime environment validators
       features/
         <feature>/
           routes/             # One module per HTTP method + path endpoint
+          schemas/            # Private feature validators only, when needed
           <feature>-routes.ts # Compose and export that feature's routers
           *-common.ts         # Helpers shared by multiple route modules
       infrastructure/         # Firebase Admin initialization and adapters
@@ -59,7 +65,7 @@ features/transactions/
   query-keys.ts                # Feature query-key factory, when needed
 ```
 
-Create only the feature folders a capability actually needs; this is a menu, not a required template. `api/` calls the shared HTTP adapter, `hooks/` owns feature queries/mutations, `schemas/` contains feature-only form validation, and `types/` contains feature-only view types. Infer transport DTOs from `packages/contracts/` rather than duplicating them in feature types. Keep financial rules in `packages/domain/`; feature `utils/` is for presentation-only helpers.
+Create only the feature folders a capability actually needs; this is a menu, not a required template. `api/` calls the shared HTTP adapter, `hooks/` owns feature queries/mutations, `schemas/` contains feature-only form/config validation, and `types/` contains feature-only view types. Keep schemas and inferred form values out of React component files. Put route parameter/search validators in `routes/schemas/`. Infer transport DTOs from `packages/contracts/` rather than duplicating them in feature types or local API modules. Keep financial rules in `packages/domain/`; feature `utils/` is for presentation-only helpers.
 
 Routes own URL parsing and page composition; features own their screens, API calls, and interaction state. Feature modules must not import route modules. Put generic, domain-independent controls in `components/ui`; shared app shells belong in `components/layout`. Feature code must use shared UI wrappers consistently; implementations that directly wrap native controls or Radix primitives stay inside `components/ui`.
 
@@ -69,13 +75,13 @@ Generic React hooks shared by multiple features belong in `frontend/src/hooks/`,
 
 ## Backend feature organization
 
-Keep each HTTP endpoint (one method + path) in its own `features/<feature>/routes/<action>-<resource>.ts` module. That module registers exactly one endpoint and owns its HTTP-level parsing and response mapping. The feature's `<feature>-routes.ts` only composes and exports those route routers; it must not contain endpoint handlers. Put helpers shared by multiple routes in a feature `*-common.ts` module rather than duplicating them. Keep request validation, authenticated request context, and idempotency in their existing cross-cutting helpers. A feature may add a `repository.ts` when it needs a clear Firestore boundary; do not introduce service/controller layers without a distinct responsibility. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
+Keep each HTTP endpoint (one method + path) in its own `features/<feature>/routes/<action>-<resource>.ts` module. That module registers exactly one endpoint and owns its HTTP-level parsing and response mapping. The feature's `<feature>-routes.ts` only composes and exports those route routers; it must not contain endpoint handlers. Put helpers shared by multiple routes in a feature `*-common.ts` module rather than duplicating them. Backend request/response validation uses the canonical schemas from `packages/contracts/`; never copy a public transport schema into `backend/src/features/`. Put genuinely private feature validators in `features/<feature>/schemas/` and runtime environment validation in `config/schemas/`. Keep request validation, authenticated request context, and idempotency in their existing cross-cutting helpers. A feature may add a `repository.ts` when it needs a clear Firestore boundary; do not introduce service/controller layers without a distinct responsibility. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
 
 ## Package boundaries
 
-- `packages/contracts` owns transport schemas and DTOs shared across the browser and API. Use Zod 4 and generate OpenAPI from those contracts.
+- `packages/contracts` owns all public request and response schemas/DTOs shared across the browser and API, organized by domain file in `src/`. Use Zod 4 and generate OpenAPI from those contracts.
 - `packages/domain` owns only pure, deterministic money, date, projection, and recurrence rules needed by both browser previews and the authoritative backend. It must not import React, Firebase, Express, browser globals, or transport schemas.
-- The backend validates requests using `contracts`, maps them to domain inputs, runs authoritative rules from `domain`, then persists through Firebase Admin.
+- The backend validates requests and responses using `contracts`, maps them to domain inputs, runs authoritative rules from `domain`, then persists through Firebase Admin. Do not duplicate these schemas in backend feature modules.
 - The frontend may use `domain` for immediate previews, but displayed persisted results must come from the API. UI form schemas may refine presentation requirements but must not duplicate transport contracts or financial rules.
 - Do not add a package for a single-layer helper, framework wrapper, or speculative future feature. Keep offline/Dexie code out of the initial structure.
 

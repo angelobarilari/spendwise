@@ -8,10 +8,8 @@ import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { useAuthSession } from "../../auth/auth-session";
 import { useTransactionsQuery } from "../../transactions/api";
-import {
-  TransactionActionDialog,
-  type TransactionAction,
-} from "../../transactions/components/transaction-action-dialog/TransactionActionDialog";
+import { TransactionActionDialog } from "../../transactions/components/transaction-action-dialog/TransactionActionDialog";
+import type { TransactionAction } from "../../transactions/schemas/transaction-action-form-schema";
 import { TransactionForm } from "../../transactions/components/transaction-form/TransactionForm";
 import { useRecurrencesQuery } from "../../recurrences/api";
 import { useOverviewQuery, useWalletQuery } from "../../wallets/api";

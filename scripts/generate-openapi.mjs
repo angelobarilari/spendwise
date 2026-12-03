@@ -16,12 +16,16 @@ const {
   accountImportResultSchema,
   accountDeletionRequestSchema,
   accountDeletionResponseSchema,
+  apiHealthResponseSchema,
   cancelTransactionSchema,
+  civilDateSchema,
   confirmTransactionSchema,
   correctTransactionSchema,
   createRecurrenceSchema,
   createTransactionSchema,
   createWalletSchema,
+  createWalletResponseSchema,
+  entityIdSchema,
   financialOverviewSchema,
   recurrenceListSchema,
   recurrenceOccurrenceListSchema,
@@ -30,6 +34,7 @@ const {
   reverseTransactionSchema,
   rescheduleTransactionSchema,
   transactionListSchema,
+  transactionStatusFilterSchema,
   transactionViewSchema,
   updateRecurrenceSchema,
   updateTransactionSchema,
@@ -41,6 +46,7 @@ const {
 for (const [name, schema] of [
   ["Wallet", walletSchema],
   ["CreateWallet", createWalletSchema],
+  ["CreateWalletResponse", createWalletResponseSchema],
   ["UpdateWallet", updateWalletSchema],
   ["Reserve", reserveSchema],
   ["UpdateReserve", updateReserveSchema],
@@ -65,6 +71,8 @@ for (const [name, schema] of [
   ["AccountImportResult", accountImportResultSchema],
   ["AccountDeletionRequest", accountDeletionRequestSchema],
   ["AccountDeletionResponse", accountDeletionResponseSchema],
+  ["ApiHealthResponse", apiHealthResponseSchema],
+  ["TransactionStatusFilter", transactionStatusFilterSchema],
 ]) {
   registry.register(name, schema.openapi(name));
 }
@@ -74,19 +82,19 @@ const pathId = {
   name: "id",
   in: "path",
   required: true,
-  schema: z.string(),
+  schema: entityIdSchema,
 };
 const queryDate = (name, required = false) => ({
   name,
   in: "query",
   required,
-  schema: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  schema: civilDateSchema,
 });
-const queryEnum = (name, values) => ({
+const querySchema = (name, schema) => ({
   name,
   in: "query",
   required: false,
-  schema: z.enum(values),
+  schema,
 });
 
 function registerEndpoint({
@@ -136,7 +144,7 @@ registerEndpoint({
   method: "get",
   path: "/api/v1/health",
   summary: "API health status",
-  responseSchema: z.object({ status: z.literal("ok"), requestId: z.string().uuid() }),
+  responseSchema: apiHealthResponseSchema,
   authenticated: false,
 });
 registerEndpoint({
@@ -150,7 +158,7 @@ registerEndpoint({
   path: "/api/v1/wallet",
   summary: "Create the authenticated wallet",
   requestSchema: createWalletSchema,
-  responseSchema: z.object({ wallet: walletSchema }),
+  responseSchema: createWalletResponseSchema,
   successStatus: 201,
   additionalResponses: { 409: { description: "Wallet already exists or idempotency conflict" } },
 });
@@ -191,7 +199,7 @@ registerEndpoint({
   parameters: [
     queryDate("from"),
     queryDate("to"),
-    queryEnum("status", ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]),
+    querySchema("status", transactionStatusFilterSchema),
   ],
 });
 registerEndpoint({

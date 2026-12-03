@@ -55,6 +55,45 @@
         ],
         "additionalProperties": false
       },
+      "CreateWalletResponse": {
+        "type": "object",
+        "properties": {
+          "wallet": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9._:-]+$"
+              },
+              "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
+              "openingBalanceMinor": { "type": "integer" },
+              "snapshotLocalDate": { "type": "string" },
+              "snapshotAtUtc": { "type": "string", "format": "date-time" },
+              "snapshotLocalDateTime": { "type": "string", "minLength": 16, "maxLength": 40 },
+              "snapshotTimeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "timeZone": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "version": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
+              "createdAt": { "type": "string", "format": "date-time" },
+              "updatedAt": { "type": "string", "format": "date-time" }
+            },
+            "required": [
+              "id",
+              "name",
+              "currency",
+              "openingBalanceMinor",
+              "snapshotLocalDate",
+              "timeZone",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": ["wallet"],
+        "additionalProperties": false
+      },
       "UpdateWallet": {
         "type": "object",
         "properties": {
@@ -1356,6 +1395,19 @@
         },
         "required": ["status", "requestedAt"],
         "additionalProperties": false
+      },
+      "ApiHealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["ok"] },
+          "requestId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["status", "requestId"],
+        "additionalProperties": false
+      },
+      "TransactionStatusFilter": {
+        "type": "string",
+        "enum": ["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]
       }
     },
     "parameters": {},
@@ -1378,7 +1430,8 @@
                     "status": { "type": "string", "enum": ["ok"] },
                     "requestId": { "type": "string", "format": "uuid" }
                   },
-                  "required": ["status", "requestId"]
+                  "required": ["status", "requestId"],
+                  "additionalProperties": false
                 }
               }
             }
@@ -1508,7 +1561,8 @@
                       "additionalProperties": false
                     }
                   },
-                  "required": ["wallet"]
+                  "required": ["wallet"],
+                  "additionalProperties": false
                 }
               }
             }
@@ -1664,7 +1718,16 @@
             "name": "targetDate",
             "in": "query",
             "required": false,
-            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+            "schema": {
+              "def": {
+                "type": "string",
+                "checks": [{ "def": { "type": "custom", "check": "custom" }, "type": "custom" }]
+              },
+              "type": "string",
+              "minLength": null,
+              "maxLength": null,
+              "format": null
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -1721,13 +1784,31 @@
             "name": "from",
             "in": "query",
             "required": false,
-            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+            "schema": {
+              "def": {
+                "type": "string",
+                "checks": [{ "def": { "type": "custom", "check": "custom" }, "type": "custom" }]
+              },
+              "type": "string",
+              "minLength": null,
+              "maxLength": null,
+              "format": null
+            }
           },
           {
             "name": "to",
             "in": "query",
             "required": false,
-            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+            "schema": {
+              "def": {
+                "type": "string",
+                "checks": [{ "def": { "type": "custom", "check": "custom" }, "type": "custom" }]
+              },
+              "type": "string",
+              "minLength": null,
+              "maxLength": null,
+              "format": null
+            }
           },
           {
             "name": "status",
@@ -1996,7 +2077,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -2083,7 +2170,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -2197,7 +2290,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -2315,7 +2414,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -2422,7 +2527,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -2529,7 +2640,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -2648,7 +2765,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -2944,19 +3067,43 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           },
           {
             "name": "from",
             "in": "query",
             "required": true,
-            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+            "schema": {
+              "def": {
+                "type": "string",
+                "checks": [{ "def": { "type": "custom", "check": "custom" }, "type": "custom" }]
+              },
+              "type": "string",
+              "minLength": null,
+              "maxLength": null,
+              "format": null
+            }
           },
           {
             "name": "to",
             "in": "query",
             "required": true,
-            "schema": { "def": { "type": "string", "checks": [{}] }, "type": "string" }
+            "schema": {
+              "def": {
+                "type": "string",
+                "checks": [{ "def": { "type": "custom", "check": "custom" }, "type": "custom" }]
+              },
+              "type": "string",
+              "minLength": null,
+              "maxLength": null,
+              "format": null
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],
@@ -3106,7 +3253,13 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "def": { "type": "string" }, "type": "string" }
+            "schema": {
+              "def": { "type": "string", "checks": [{}, {}, {}] },
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "format": "regex"
+            }
           }
         ],
         "security": [{ "bearerAuth": [] }],

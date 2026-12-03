@@ -175,8 +175,15 @@ export const reverseTransactionSchema = z
   })
   .strict();
 
+export const transactionStatusFilterSchema = z.enum([
+  "PENDING",
+  "CONFIRMED",
+  "CANCELED",
+  "OVERDUE",
+]);
+
 export const transactionViewSchema = transactionSchema.extend({
-  displayStatus: z.enum(["PENDING", "CONFIRMED", "CANCELED", "OVERDUE"]),
+  displayStatus: transactionStatusFilterSchema,
   accountLocalToday: civilDateSchema,
 });
 
@@ -224,3 +231,4 @@ export type ReverseTransaction = z.infer<typeof reverseTransactionSchema>;
 export type TransactionView = z.infer<typeof transactionViewSchema>;
 export type TransactionList = z.infer<typeof transactionListSchema>;
 export type TransactionAdjustment = z.infer<typeof transactionAdjustmentSchema>;
+export type TransactionStatusFilter = z.infer<typeof transactionStatusFilterSchema>;

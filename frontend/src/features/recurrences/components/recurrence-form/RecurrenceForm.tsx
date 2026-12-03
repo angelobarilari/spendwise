@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  civilDateSchema,
   createRecurrenceSchema,
   updateRecurrenceSchema,
   type Recurrence,
@@ -10,7 +9,6 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect } from "react";
 import { useForm, type UseFormRegister } from "react-hook-form";
 import type { ReactNode } from "react";
-import { z } from "zod";
 import { civilDateAt } from "@spendwise/domain";
 import { Button } from "../../../../components/ui/button";
 import {
@@ -24,60 +22,10 @@ import { Label } from "../../../../components/ui/label";
 import { Select } from "../../../../components/ui/select";
 import { parseAmountToMinorUnits } from "../../../../lib/money";
 import { useCreateRecurrenceMutation, useUpdateRecurrenceMutation } from "../../api";
-
-const recurrenceFormSchema = z
-  .object({
-    type: z.enum(["income", "expense"]),
-    description: z.string().trim().min(1).max(160),
-    expectedAmount: z.string().regex(/^\d+(?:\.\d{0,2})?$/),
-    frequency: z.enum(["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]),
-    startDate: civilDateSchema,
-    anchorDate: civilDateSchema,
-    firstDay: z.string(),
-    secondDay: z.string(),
-    endDate: z.string(),
-    note: z.string().max(500),
-  })
-  .superRefine((values, context) => {
-    if (values.anchorDate < values.startDate) {
-      context.addIssue({
-        code: "custom",
-        message: "The recurrence anchor cannot precede its start date.",
-        path: ["anchorDate"],
-      });
-    }
-    if (values.endDate) {
-      const endDate = civilDateSchema.safeParse(values.endDate);
-      if (!endDate.success || values.endDate < values.startDate) {
-        context.addIssue({
-          code: "custom",
-          message: "Choose an end date on or after the start date.",
-          path: ["endDate"],
-        });
-      }
-    }
-    if (values.frequency === "TWICE_MONTHLY") {
-      const firstDay = Number(values.firstDay);
-      const secondDay = Number(values.secondDay);
-      if (
-        !Number.isInteger(firstDay) ||
-        !Number.isInteger(secondDay) ||
-        firstDay < 1 ||
-        firstDay > 28 ||
-        secondDay < 1 ||
-        secondDay > 28 ||
-        firstDay >= secondDay
-      ) {
-        context.addIssue({
-          code: "custom",
-          message: "Choose two different days from 1 through 28, in ascending order.",
-          path: ["secondDay"],
-        });
-      }
-    }
-  });
-
-type FormValues = z.infer<typeof recurrenceFormSchema>;
+import {
+  recurrenceFormSchema,
+  type RecurrenceFormValues,
+} from "../../schemas/recurrence-form-schema";
 
 export function RecurrenceForm({
   open,
@@ -94,7 +42,7 @@ export function RecurrenceForm({
 }) {
   const createRecurrence = useCreateRecurrenceMutation(uid);
   const updateRecurrence = useUpdateRecurrenceMutation(uid);
-  const form = useForm<FormValues>({
+  const form = useForm<RecurrenceFormValues>({
     resolver: zodResolver(recurrenceFormSchema),
     defaultValues: initialValues(recurrence, wallet.timeZone),
   });
@@ -298,7 +246,7 @@ export function RecurrenceForm({
   );
 }
 
-function initialValues(recurrence: Recurrence | undefined, timeZone: string): FormValues {
+function initialValues(recurrence: Recurrence | undefined, timeZone: string): RecurrenceFormValues {
   const today = civilDateAt(new Date(), timeZone);
   return {
     type: recurrence?.type ?? "expense",
@@ -327,7 +275,7 @@ function DayInput({
   id: string;
   label: ReactNode;
   name: "firstDay" | "secondDay";
-  register: UseFormRegister<FormValues>;
+  register: UseFormRegister<RecurrenceFormValues>;
 }) {
   return (
     <div className="space-y-2">

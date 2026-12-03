@@ -7,10 +7,8 @@ import { useAuthSession } from "../../auth/auth-session";
 import { useWalletQuery } from "../../wallets/api";
 import { formatMoney } from "../../../lib/money";
 import { useTransactionsQuery, type StatusFilter } from "../api";
-import {
-  TransactionActionDialog,
-  type TransactionAction,
-} from "../components/transaction-action-dialog/TransactionActionDialog";
+import { TransactionActionDialog } from "../components/transaction-action-dialog/TransactionActionDialog";
+import type { TransactionAction } from "../schemas/transaction-action-form-schema";
 import { TransactionForm } from "../components/transaction-form/TransactionForm";
 import { transactionsRoute } from "../../../routes/transactions-route";
 

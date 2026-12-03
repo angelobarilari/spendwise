@@ -1,4 +1,5 @@
 import {
+  createWalletResponseSchema,
   financialOverviewSchema,
   reserveSchema,
   walletSchema,
@@ -7,11 +8,8 @@ import {
   type UpdateWallet,
 } from "@spendwise/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
 import { apiRequest } from "../../lib/api/client";
 import { privateQueryKeys } from "../../lib/query/private-query-keys";
-
-const createdWalletResponseSchema = z.object({ wallet: walletSchema }).strict();
 
 export function useWalletQuery(uid: string) {
   return useQuery({
@@ -51,7 +49,7 @@ export function useCreateWalletMutation(uid: string) {
       apiRequest(
         "/api/v1/wallet",
         { method: "POST", auth: "required", body: JSON.stringify(input) },
-        (value) => createdWalletResponseSchema.parse(value).wallet,
+        (value) => createWalletResponseSchema.parse(value).wallet,
       ),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: privateQueryKeys.user(uid) });

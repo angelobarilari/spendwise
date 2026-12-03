@@ -4,6 +4,8 @@
 
 The planned MVP uses an authenticated HTTPS REST API at `/api/v1`, hosted by Firebase Cloud Functions v2 with Express routing. Shared Zod schemas and inferred DTO types live in `packages/contracts/`; the OpenAPI contract is generated from them. The frontend obtains a Firebase ID token and sends it as `Authorization: Bearer <token>` through one typed native `fetch` adapter, with TanStack Query managing remote state. The backend verifies the token with Firebase Admin, validates payloads with the shared Zod schemas, and accesses Firestore. The browser never accesses Firestore directly.
 
+Every public request, path/query parameter, and success-response shape—including wrapper objects such as wallet creation responses—must have one schema in the domain module under `packages/contracts/src/`. Frontend API adapters parse responses with those contracts; backend routes validate requests and construct/parse responses with the same contracts. Keep form/config-only schemas in `frontend/src/features/<feature>/schemas/`, route URL validators in `frontend/src/routes/schemas/`, and backend runtime configuration schemas in `backend/src/config/schemas/`. Put backend-private validators in a feature `schemas/` folder only when they are not public transport contracts. Do not duplicate public contracts in frontend API modules or backend feature code.
+
 All wallet and transaction routes require a verified Firebase account; the public calculator must not read or write saved records. Derive the owner UID from the verified token, never from request data. API errors use `{ requestId, code, message, fieldErrors? }`; do not expose Firestore internals, stack traces, or another account's record existence.
 
 ## Core routes

@@ -4,7 +4,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { signOut, type User } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import type { ReactNode } from "react";
 import { Button } from "../../../../components/ui/button";
 import {
@@ -19,42 +18,12 @@ import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
 import { startAccountDeletion } from "../../../accounts/api";
 import { downloadAccountExportFile } from "../../../accounts/download-account-export";
+import {
+  createAccountDeletionFormSchema,
+  type AccountDeletionFormValues,
+} from "../../../accounts/schemas/account-deletion-form-schema";
 import { getFirebaseAuth } from "../../../auth/firebase";
 import { reauthenticateUser } from "../../../auth/auth-service";
-
-function createDeletionFormSchema(requiresPassword: boolean) {
-  return z
-    .object({
-      currentPassword: z.string(),
-      confirmation: z.string(),
-      confirmed: z.boolean(),
-    })
-    .superRefine((values, context) => {
-      if (requiresPassword && !values.currentPassword) {
-        context.addIssue({
-          code: "custom",
-          message: "Enter your current password.",
-          path: ["currentPassword"],
-        });
-      }
-      if (values.confirmation !== "DELETE") {
-        context.addIssue({
-          code: "custom",
-          message: "Type DELETE exactly to confirm.",
-          path: ["confirmation"],
-        });
-      }
-      if (!values.confirmed) {
-        context.addIssue({
-          code: "custom",
-          message: "Confirm that you understand this action.",
-          path: ["confirmed"],
-        });
-      }
-    });
-}
-
-type DeletionFormValues = z.infer<ReturnType<typeof createDeletionFormSchema>>;
 
 export function AccountDeletionDialog({ user }: { user: User }) {
   const navigate = useNavigate();
@@ -65,8 +34,8 @@ export function AccountDeletionDialog({ user }: { user: User }) {
   const [exportError, setExportError] = useState<ReactNode>(null);
   const [exportDownloaded, setExportDownloaded] = useState(false);
   const requiresPassword = user.providerData.some(({ providerId }) => providerId === "password");
-  const form = useForm<DeletionFormValues>({
-    resolver: zodResolver(createDeletionFormSchema(requiresPassword)),
+  const form = useForm<AccountDeletionFormValues>({
+    resolver: zodResolver(createAccountDeletionFormSchema(requiresPassword)),
     mode: "onChange",
     defaultValues: { currentPassword: "", confirmation: "", confirmed: false },
   });

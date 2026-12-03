@@ -1,5 +1,6 @@
 import {
   transactionListSchema,
+  type TransactionStatusFilter,
   transactionViewSchema,
   type CancelTransaction,
   type ConfirmTransaction,
@@ -13,7 +14,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "../../lib/api/client";
 import { privateQueryKeys } from "../../lib/query/private-query-keys";
 
-export type StatusFilter = "PENDING" | "CONFIRMED" | "CANCELED" | "OVERDUE";
+export type StatusFilter = TransactionStatusFilter;
 
 export function useTransactionsQuery(uid: string, status?: StatusFilter) {
   const query: `/api/v1/${string}` = status

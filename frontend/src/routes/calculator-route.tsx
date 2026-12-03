@@ -1,9 +1,7 @@
 import { createRoute } from "@tanstack/react-router";
-import { z } from "zod";
 import { CalculatorPage } from "../features/calculators/calculator-page/CalculatorPage";
 import { rootRoute } from "./root-route";
-
-const calculatorIdSchema = z.enum(["daily-budget", "affordability", "runway", "payment-delay"]);
+import { calculatorIdSchema } from "./schemas/calculator-route-params-schema";
 
 export const calculatorRoute = createRoute({
   getParentRoute: () => rootRoute,
