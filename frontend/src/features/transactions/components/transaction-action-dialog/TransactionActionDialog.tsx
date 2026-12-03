@@ -21,7 +21,7 @@ import {
 } from "../../../../components/ui/dialog";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
-import { parseAmountToMinorUnits } from "../../../../lib/money";
+import { formatMinorUnitsInput, parseAmountToMinorUnits } from "../../../../lib/money";
 import {
   useCancelTransactionMutation,
   useConfirmTransactionMutation,
@@ -262,11 +262,6 @@ function initialValues(
     sameDaySnapshotAcknowledged: false,
     reason: "",
   };
-}
-
-function formatMinorUnitsInput(amountMinor: number): string {
-  const amount = BigInt(amountMinor);
-  return `${amount / 100n}.${(amount % 100n).toString().padStart(2, "0")}`;
 }
 
 function getActionTitle(action: TransactionAction) {

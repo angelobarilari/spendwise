@@ -12,7 +12,7 @@ import { Button } from "../../../../components/ui/button";
 import { FieldError } from "../../../../components/ui/field-error";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
-import { parseAmountToMinorUnits } from "../../../../lib/money";
+import { formatMinorUnitsInput, parseAmountToMinorUnits } from "../../../../lib/money";
 import { useUpdateReserveMutation, useUpdateWalletMutation } from "../../../wallets/api";
 import {
   reserveFormSchema,
@@ -41,7 +41,7 @@ export function WalletPreferencesForm({
   const reserveForm = useForm<ReserveFormValues>({
     resolver: zodResolver(reserveFormSchema),
     defaultValues: {
-      amount: minorUnitsInput(reserve.amountMinor),
+      amount: formatMinorUnitsInput(reserve.amountMinor),
       label: reserve.label ?? "",
     },
   });
@@ -52,7 +52,10 @@ export function WalletPreferencesForm({
     resetWallet({ name: wallet.name, timeZone: wallet.timeZone });
   }, [resetWallet, wallet]);
   useEffect(() => {
-    resetReserve({ amount: minorUnitsInput(reserve.amountMinor), label: reserve.label ?? "" });
+    resetReserve({
+      amount: formatMinorUnitsInput(reserve.amountMinor),
+      label: reserve.label ?? "",
+    });
   }, [resetReserve, reserve]);
 
   const saveWallet = walletForm.handleSubmit(async (values) => {
@@ -179,8 +182,4 @@ export function WalletPreferencesForm({
       </form>
     </div>
   );
-}
-
-function minorUnitsInput(amount: number): string {
-  return `${Math.floor(amount / 100)}.${String(amount % 100).padStart(2, "0")}`;
 }

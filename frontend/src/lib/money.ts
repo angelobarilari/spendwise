@@ -21,6 +21,17 @@ export function parseAmountToMinorUnits(value: string, allowNegative = false): n
   return Number(signedMinor);
 }
 
+export function formatMinorUnitsInput(amountMinor: number): string {
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new RangeError("The amount is outside the supported range.");
+  }
+
+  const amount = BigInt(amountMinor);
+  const absolute = amount < 0n ? -amount : amount;
+  const fraction = (absolute % 100n).toString().padStart(2, "0");
+  return `${amount < 0n ? "-" : ""}${absolute / 100n}.${fraction}`;
+}
+
 export function formatMoney(amountMinor: number, currency: CurrencyCode, locale: string): string {
   return formatCurrencyMinorUnits(amountMinor, currency, locale);
 }

@@ -19,6 +19,7 @@ import {
   DialogRoot,
   DialogTitle,
 } from "../../../components/ui/dialog";
+import { formatCivilDate } from "../../../lib/date";
 import { formatMoney } from "../../../lib/money";
 import { useAuthSession } from "../../auth/auth-session";
 import { useRecurrencesQuery, useUpdateRecurrenceMutation } from "../../recurrences/api";
@@ -100,15 +101,11 @@ export function CalendarPage() {
   const selectedItems = entriesByDate.get(selectedDate) ?? [];
   const weekdays = grid
     .slice(0, 7)
-    .map((date) =>
-      new Intl.DateTimeFormat(document.documentElement.lang, { weekday: "short" }).format(
-        new Date(`${date}T12:00:00Z`),
-      ),
-    );
-  const monthLabel = new Intl.DateTimeFormat(document.documentElement.lang, {
+    .map((date) => formatCivilDate(date, document.documentElement.lang, { weekday: "short" }));
+  const monthLabel = formatCivilDate(`${month}-01`, document.documentElement.lang, {
     month: "long",
     year: "numeric",
-  }).format(new Date(`${month}-01T12:00:00Z`));
+  });
 
   function navigateToMonth(nextMonth: string) {
     void navigate({
@@ -249,9 +246,9 @@ export function CalendarPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="font-bold text-emerald-950">
             <time dateTime={selectedDate}>
-              {new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "full" }).format(
-                new Date(`${selectedDate}T12:00:00Z`),
-              )}
+              {formatCivilDate(selectedDate, document.documentElement.lang, {
+                dateStyle: "full",
+              })}
             </time>
           </h2>
           {selectedItems.length === 0 ? (

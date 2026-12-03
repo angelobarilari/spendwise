@@ -5,6 +5,7 @@ import { Button } from "../../../components/ui/button";
 import { Select } from "../../../components/ui/select";
 import { useAuthSession } from "../../auth/auth-session";
 import { useWalletQuery } from "../../wallets/api";
+import { formatCivilDate } from "../../../lib/date";
 import { formatMoney } from "../../../lib/money";
 import { useTransactionsQuery, type StatusFilter } from "../api";
 import { TransactionActionDialog } from "../components/transaction-action-dialog/TransactionActionDialog";
@@ -154,7 +155,11 @@ export function TransactionsPage() {
                         <Trans>Expense</Trans>
                       )}
                       {" · "}
-                      <time dateTime={date}>{formatDate(date)}</time>
+                      <time dateTime={date}>
+                        {formatCivilDate(date, document.documentElement.lang, {
+                          dateStyle: "medium",
+                        })}
+                      </time>
                     </p>
                   </div>
                   <p
@@ -252,12 +257,6 @@ export function TransactionsPage() {
         />
       )}
     </section>
-  );
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "medium" }).format(
-    new Date(`${value}T12:00:00Z`),
   );
 }
 

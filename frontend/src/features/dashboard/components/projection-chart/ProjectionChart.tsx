@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type { CashflowProjectionPoint } from "@spendwise/domain";
+import { formatCivilDate } from "../../../../lib/date";
 import { formatMoney } from "../../../../lib/money";
 
 export function ProjectionChart({
@@ -23,12 +24,8 @@ export function ProjectionChart({
     return `${x},${y}`;
   });
   const locale = document.documentElement.lang;
-  const firstDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-    new Date(`${firstPoint.date}T12:00:00Z`),
-  );
-  const lastDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-    new Date(`${lastPoint.date}T12:00:00Z`),
-  );
+  const firstDate = formatCivilDate(firstPoint.date, locale, { dateStyle: "medium" });
+  const lastDate = formatCivilDate(lastPoint.date, locale, { dateStyle: "medium" });
 
   return (
     <figure className="rounded-2xl bg-white p-4 sm:p-5">

@@ -20,6 +20,8 @@ spendwise/
       hooks/                  # Generic React hooks shared across features
       lib/
         http/                 # Typed fetch adapter
+        date.ts               # Shared civil-date presentation formatting
+        money.ts              # Shared frontend money input/output adapters
         query/                # QueryClient and app-wide query defaults
       mocks/                  # Client HTTP fixtures/handlers
   backend/
@@ -73,11 +75,11 @@ features/transactions/
   hooks/                      # Query/mutation hooks and feature query keys
   schemas/                    # Feature-only form schemas, when needed
   types/                      # Feature-only UI/view types, when needed
-  utils/                      # Presentation-only helpers, not financial rules
+  utils/                      # Feature-only helpers, not cross-feature adapters
   query-keys.ts                # Feature query-key factory, when needed
 ```
 
-Create only the feature folders a capability actually needs; this is a menu, not a required template. `api/` calls the shared HTTP adapter, `hooks/` owns feature queries/mutations, `schemas/` contains feature-only form/config validation, and `types/` contains feature-only view types. Keep schemas and inferred form values out of React component files. Put route parameter/search validators in `routes/schemas/`. Infer transport DTOs from `packages/contracts/` rather than duplicating them in feature types or local API modules. Keep financial rules in `packages/domain/`; feature `utils/` is for presentation-only helpers.
+Create only the feature folders a capability actually needs; this is a menu, not a required template. `api/` calls the shared HTTP adapter, `hooks/` owns feature queries/mutations, `schemas/` contains feature-only form/config validation, and `types/` contains feature-only view types. Keep schemas and inferred form values out of React component files. Put route parameter/search validators in `routes/schemas/`. Infer transport DTOs from `packages/contracts/` rather than duplicating them in feature types or local API modules. Put cross-feature frontend parsing/formatting adapters, such as money input conversion and civil-date presentation, in domain-named modules under `frontend/src/lib/` and reuse them instead of reimplementing the same behavior in features. Keep financial rules in `packages/domain/`; feature `utils/` is for behavior unique to that feature.
 
 Routes own URL parsing and page composition; features own their screens, API calls, and interaction state. Feature modules must not import route modules. Put generic, domain-independent controls in `components/ui`; shared app shells belong in `components/layout`. Feature code must use shared UI wrappers consistently; implementations that directly wrap native controls or Radix primitives stay inside `components/ui`.
 

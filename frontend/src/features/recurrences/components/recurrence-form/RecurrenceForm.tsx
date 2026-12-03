@@ -20,7 +20,7 @@ import { FieldError } from "../../../../components/ui/field-error";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
 import { Select } from "../../../../components/ui/select";
-import { parseAmountToMinorUnits } from "../../../../lib/money";
+import { formatMinorUnitsInput, parseAmountToMinorUnits } from "../../../../lib/money";
 import { useCreateRecurrenceMutation, useUpdateRecurrenceMutation } from "../../api";
 import {
   recurrenceFormSchema,
@@ -252,7 +252,7 @@ function initialValues(recurrence: Recurrence | undefined, timeZone: string): Re
   return {
     type: recurrence?.type ?? "expense",
     description: recurrence?.description ?? "",
-    expectedAmount: recurrence ? minorUnitsInput(recurrence.expectedAmountMinor) : "",
+    expectedAmount: recurrence ? formatMinorUnitsInput(recurrence.expectedAmountMinor) : "",
     frequency: recurrence?.frequency ?? "MONTHLY",
     startDate: recurrence?.startDate ?? today,
     anchorDate: recurrence?.anchorDate ?? today,
@@ -261,8 +261,4 @@ function initialValues(recurrence: Recurrence | undefined, timeZone: string): Re
     endDate: recurrence?.endDate ?? "",
     note: recurrence?.note ?? "",
   };
-}
-
-function minorUnitsInput(amount: number): string {
-  return `${Math.floor(amount / 100)}.${String(amount % 100).padStart(2, "0")}`;
 }
