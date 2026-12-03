@@ -84,6 +84,8 @@ export function TransactionsPage() {
           </span>
           <Select
             id="transaction-status-filter"
+            containerClassName="w-auto shrink-0"
+            className="w-auto shrink-0"
             value={status ?? ""}
             onChange={(event) => {
               const parsedStatus = transactionStatusFilterSchema.safeParse(
