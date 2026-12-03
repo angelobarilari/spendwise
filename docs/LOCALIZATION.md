@@ -11,6 +11,7 @@ Lingui is integrated in the frontend with pinned dependencies, English and pt-BR
 - English (`en`) is the source/fallback locale; `pt-BR` is the translated locale.
 - If no preference is saved, prefer `pt-BR` when it appears in `navigator.languages`; otherwise use English.
 - Provide a visible language selector. Persist only the locale preference locally; API records and any Dexie cache/outbox are locale-independent.
+- Keep the language control easy to find at the right side of the public header; test switching in both directions repeatedly and verify translated content, the selected option, and the document `lang` stay synchronized.
 - Missing translations fall back to the English source message, never a blank string or message ID.
 - Update the document `lang` attribute and accessible language-switch label when the active locale changes.
 
