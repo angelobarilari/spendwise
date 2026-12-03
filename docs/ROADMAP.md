@@ -187,6 +187,7 @@ Users can complete the main task and explain forecast vs actual and server-confi
 - [ ] Add CI for formatting, lint, types, unit/API/emulator tests, Lingui catalogs, and build; add E2E with synthetic fixtures.
 - [ ] Add dependency/security checks and secret scanning appropriate to the repository; fail PR checks on contract drift, authorization regressions, or committed credentials.
 - [ ] Review accessibility, privacy, account deletion/export, retention, session revocation, dependency licenses, secrets, and incidents.
+- [ ] Replace generic loading states on authenticated screens with accessible, content-matched skeletons that preserve layout and respect reduced-motion preferences.
 - [ ] Validate PWA installation/update/cache behavior if retained; never cache personal API responses in shared/service-worker caches.
 - [ ] Audit `/` and representative public `/tools/*` calculators with reproducible Lighthouse runs; keep authenticated finance pages private/non-indexable and exclude user inputs/results from prerender/cache.
 - [ ] Document restore, support, rollback, and no-bank-integration scope.
