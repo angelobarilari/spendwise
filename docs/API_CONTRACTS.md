@@ -2,7 +2,7 @@
 
 ## Transport and authority
 
-The planned MVP uses an authenticated HTTPS REST API at `/api/v1`, hosted by Firebase Cloud Functions v2 with Express routing. Shared Zod schemas and inferred DTO types live in `packages/contracts/`; the OpenAPI contract is generated from them. The frontend obtains a Firebase ID token and sends it as `Authorization: Bearer <token>` through one typed native `fetch` adapter, with TanStack Query managing remote state. The backend verifies the token with Firebase Admin, validates payloads with the shared Zod schemas, and accesses Firestore. The browser never accesses Firestore directly.
+The implemented online MVP uses an authenticated HTTPS REST API at `/api/v1`, hosted by Firebase Cloud Functions v2 with Express routing. Shared Zod schemas and inferred DTO types live in `packages/contracts/`; the OpenAPI contract is generated from them and checked for drift. The frontend obtains a Firebase ID token and sends it as `Authorization: Bearer <token>` through one typed native `fetch` adapter, with TanStack Query managing remote state. The backend verifies the token with Firebase Admin, validates payloads with the shared Zod schemas, and accesses Firestore. The browser never accesses Firestore directly.
 
 Every public request, path/query parameter, and success-response shape—including wrapper objects such as wallet creation responses—must have one schema in the domain module under `packages/contracts/src/`. Frontend API adapters parse responses with those contracts; backend routes validate requests and construct/parse responses with the same contracts. Keep form/config-only schemas in `frontend/src/features/<feature>/schemas/`, route URL validators in `frontend/src/routes/schemas/`, and backend runtime configuration schemas in `backend/src/config/schemas/`. Put backend-private validators in a feature `schemas/` folder only when they are not public transport contracts. Do not duplicate public contracts in frontend API modules or backend feature code.
 
@@ -25,10 +25,10 @@ All wallet and transaction routes require a verified Firebase account; the publi
 - No general hard-delete route for financial transactions. Cancel pending items, correct confirmed items, or append a reversal for an erroneous confirmation.
 - `GET /api/v1/recurrences`, `POST /api/v1/recurrences`, and `PATCH /api/v1/recurrences/:id` — manage account-scoped series with optimistic versions and idempotent writes.
 - `GET /api/v1/recurrences/:id/occurrences?from=&to=` — expand stable civil-date occurrence IDs over a maximum 3,660-day range and attach any existing transaction. Series updates affect pending occurrences strictly after account-local today; confirmed, overdue, and due-today records are not rewritten.
-- `GET /api/v1/calendar?from=&to=` — planned; the route is not implemented yet.
+- The calendar view is composed by the frontend from the transaction and recurrence APIs; there is no dedicated `/api/v1/calendar` endpoint.
 - `GET /api/v1/account/export` — authenticated version-2 export containing the wallet, up to 400 transactions, recurrence series, and correction/reversal audit records. Export returns `413` when the combined transaction, recurrence, and adjustment count exceeds 498; this keeps the corresponding import within Firestore's 500-write transaction limit.
 - `POST /api/v1/account/import` — authenticated version-1 and version-2 import. Require `confirmImport: true`, validate the complete payload (including unique IDs, wallet-currency consistency, and adjustment links) before writes, and atomically create the wallet, records, and metadata-only audit entry. Version 1 remains accepted for backward compatibility. Import only works for an account with no wallet or transactions; an occupied account receives `409` and is not changed.
-- `POST /api/v1/account/deletion` — planned; deletion jobs and tombstone replay are not implemented yet.
+- `POST /api/v1/account/deletion` — requires recent authentication and schedules an idempotent deletion job. The worker blocks access and deletes account data; tombstone isolation/replay from backups remains an operational release gate documented in [SECURITY.md](./SECURITY.md).
 
 Never accept a client-computed balance as authoritative.
 

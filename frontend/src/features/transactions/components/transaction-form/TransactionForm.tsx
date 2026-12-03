@@ -15,6 +15,8 @@ import {
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
 import { Select } from "../../../../components/ui/select";
+import { Checkbox } from "../../../../components/ui/checkbox";
+import { Textarea } from "../../../../components/ui/textarea";
 import { formatMinorUnitsInput, parseAmountToMinorUnits } from "../../../../lib/money";
 import { useCreateTransactionMutation, useUpdateTransactionMutation } from "../../api";
 import {
@@ -149,10 +151,13 @@ export function TransactionForm({
             </div>
           </div>
           {!transaction && (
-            <label className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950">
-              <input
-                type="checkbox"
-                className="mt-1 size-4 accent-emerald-800"
+            <label
+              htmlFor="transaction-completed"
+              className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950"
+            >
+              <Checkbox
+                id="transaction-completed"
+                className="mt-1"
                 {...form.register("completed")}
               />
               <span>
@@ -195,10 +200,13 @@ export function TransactionForm({
                 </div>
               </div>
               {form.watch("effectiveDate") === wallet.snapshotLocalDate && (
-                <label className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-4 accent-emerald-800"
+                <label
+                  htmlFor="transaction-same-day-snapshot-acknowledgment"
+                  className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+                >
+                  <Checkbox
+                    id="transaction-same-day-snapshot-acknowledgment"
+                    className="mt-1"
                     {...form.register("sameDaySnapshotAcknowledged")}
                   />
                   <span>
@@ -213,13 +221,7 @@ export function TransactionForm({
             <Label htmlFor="transaction-note">
               <Trans>Note (optional)</Trans>
             </Label>
-            <textarea
-              id="transaction-note"
-              maxLength={500}
-              rows={2}
-              className="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20"
-              {...form.register("note")}
-            />
+            <Textarea id="transaction-note" maxLength={500} rows={2} {...form.register("note")} />
           </div>
           {form.formState.errors.root?.server && (
             <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">

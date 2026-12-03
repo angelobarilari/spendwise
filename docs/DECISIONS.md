@@ -12,10 +12,10 @@ The product owner approved the Phase 0 product and operating defaults below on 2
 - The online MVP is the priority. Dexie/IndexedDB and offline write replay are deferred and must not become a second source of truth.
 - Use the Video Content Analyst baseline where compatible, enriched by the reviewed Jungle Gaming patterns: React, Vite, strict TypeScript, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Biome for linting, Prettier for formatting, and Vitest/Testing Library.
 - English is the source locale and Brazilian Portuguese is the initial translation through Lingui. Locale, currency, and timezone are independent settings.
-- Expected and confirmed financial movements remain distinct. Income and expense confirmations, due reminders, rescheduling, pending cancellation, actual-amount capture, corrections, and voiding erroneous confirmations are in the planned MVP.
+- Expected and confirmed financial movements remain distinct. Income and expense confirmations, due reminders, rescheduling, pending cancellation, actual-amount capture, corrections, and voiding erroneous confirmations are implemented in the online product.
 - Cross-account data isolation is mandatory. A UI route, client UID, or record ID is never authorization.
 - Vercel for the frontend and Firebase for the API, authentication, and database are the planned hosting direction, not a production deployment approval.
-- The technology adoption/exclusion rationale is in [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md). Axios and Socket.IO are intentionally excluded from P1; Phase 1 validates isolated spikes, and Phase 2 consolidates the chosen dependencies into the root workspace.
+- The technology adoption/exclusion rationale is in [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md). Axios and Socket.IO are intentionally excluded from P1; Phase 1 compatibility spikes are complete and the selected dependencies are consolidated in the root workspace.
 
 ## Approved financial and account rules
 
@@ -61,4 +61,4 @@ Offline mutation queues, open banking, automatic bank imports, multiple wallets,
 
 ## Localization
 
-Author product UI and source messages in English (`en`) and ship Brazilian Portuguese (`pt-BR`) as a selectable translation. Use Lingui for extraction/catalogs/React/Vite integration; use `Intl` for currency, number, and date formatting. Detect `pt-BR` from browser preferences when no choice is saved, fall back to English, and persist the locale preference locally only. Pin compatible Lingui versions at bootstrap. Details and QA are in [LOCALIZATION.md](./LOCALIZATION.md).
+Author product UI and source messages in English (`en`) and ship Brazilian Portuguese (`pt-BR`) as a selectable translation. Use Lingui for extraction/catalogs/React/Vite integration; use `Intl` for currency, number, and date formatting. Detect `pt-BR` from browser preferences when no choice is saved, fall back to English, and persist the locale preference locally only. Lingui dependencies and catalog workflow are implemented; details and QA are in [LOCALIZATION.md](./LOCALIZATION.md).

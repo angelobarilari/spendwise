@@ -18,7 +18,7 @@ export const calculatorToolIds = [
   "payment-delay",
 ] as const satisfies readonly CalculatorToolId[];
 
-export const calculatorTools: Record<CalculatorToolId, CalculatorTool> = {
+export const calculatorTools = {
   "daily-budget": {
     icon: CalendarDays,
     title: <Trans>Daily budget</Trans>,
@@ -43,4 +43,4 @@ export const calculatorTools: Record<CalculatorToolId, CalculatorTool> = {
     landingDescription: <Trans>What happens if my income is late?</Trans>,
     description: <Trans>Explore the effect of a delayed payment.</Trans>,
   },
-} satisfies Record<string, CalculatorTool>;
+} satisfies Record<CalculatorToolId, CalculatorTool>;

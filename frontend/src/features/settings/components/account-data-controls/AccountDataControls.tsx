@@ -1,13 +1,10 @@
-import {
-  accountExportSchema,
-  accountImportSchema,
-  type AccountExport,
-  type AccountImport,
-} from "@spendwise/contracts";
+import { accountExportSchema, type AccountImport } from "@spendwise/contracts";
 import { Trans } from "@lingui/react/macro";
 import { useRef, useState } from "react";
 import { Button } from "../../../../components/ui/button";
+import { Checkbox } from "../../../../components/ui/checkbox";
 import { Label } from "../../../../components/ui/label";
+import { toAccountImport } from "../../../accounts/account-import-mapping";
 import { importAccount } from "../../../accounts/api";
 import { downloadAccountExportFile } from "../../../accounts/download-account-export";
 
@@ -46,7 +43,7 @@ export function AccountDataControls() {
     try {
       const content: unknown = JSON.parse(await file.text());
       const parsed = accountExportSchema.parse(content);
-      setImportData(toImportData(parsed));
+      setImportData(toAccountImport(parsed));
     } catch (importError) {
       if (!(importError instanceof Error)) throw importError;
       setError(importError.message);
@@ -119,10 +116,13 @@ export function AccountDataControls() {
               existing account data. Review the selected file before continuing.
             </Trans>
           </p>
-          <label className="mt-3 flex items-start gap-3 text-sm text-amber-950">
-            <input
-              type="checkbox"
-              className="mt-1 size-4 accent-emerald-800"
+          <label
+            htmlFor="account-import-confirmation"
+            className="mt-3 flex items-start gap-3 text-sm text-amber-950"
+          >
+            <Checkbox
+              id="account-import-confirmation"
+              className="mt-1"
               checked={confirmed}
               onChange={(event) => setConfirmed(event.currentTarget.checked)}
             />
@@ -159,23 +159,4 @@ export function AccountDataControls() {
       )}
     </section>
   );
-}
-
-function toImportData(data: AccountExport): AccountImport {
-  if (data.formatVersion === 1) {
-    return accountImportSchema.parse({
-      formatVersion: 1,
-      wallet: data.wallet,
-      transactions: data.transactions,
-      confirmImport: true,
-    });
-  }
-  return accountImportSchema.parse({
-    formatVersion: 2,
-    wallet: data.wallet,
-    transactions: data.transactions,
-    recurrences: data.recurrences,
-    adjustments: data.adjustments,
-    confirmImport: true,
-  });
 }

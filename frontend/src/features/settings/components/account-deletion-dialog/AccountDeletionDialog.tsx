@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../../../components/ui/dialog";
+import { Checkbox } from "../../../../components/ui/checkbox";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
 import { startAccountDeletion } from "../../../accounts/api";
@@ -163,10 +164,13 @@ export function AccountDeletionDialog({ user }: { user: User }) {
           </Label>
           <Input id="delete-confirmation" autoComplete="off" {...form.register("confirmation")} />
         </div>
-        <label className="mt-4 flex items-start gap-3 text-sm leading-6 text-slate-700">
-          <input
-            type="checkbox"
-            className="mt-1 size-4 accent-red-700"
+        <label
+          htmlFor="delete-account-confirmation"
+          className="mt-4 flex items-start gap-3 text-sm leading-6 text-slate-700"
+        >
+          <Checkbox
+            id="delete-account-confirmation"
+            className="mt-1 accent-red-700"
             {...form.register("confirmed")}
           />
           <span>

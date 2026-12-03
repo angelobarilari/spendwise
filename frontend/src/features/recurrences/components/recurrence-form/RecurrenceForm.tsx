@@ -20,6 +20,7 @@ import { FieldError } from "../../../../components/ui/field-error";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
 import { Select } from "../../../../components/ui/select";
+import { Textarea } from "../../../../components/ui/textarea";
 import { formatMinorUnitsInput, parseAmountToMinorUnits } from "../../../../lib/money";
 import { useCreateRecurrenceMutation, useUpdateRecurrenceMutation } from "../../api";
 import {
@@ -220,13 +221,7 @@ export function RecurrenceForm({
             <Label htmlFor="recurrence-note">
               <Trans>Note (optional)</Trans>
             </Label>
-            <textarea
-              id="recurrence-note"
-              rows={2}
-              maxLength={500}
-              className="w-full rounded-xl border border-slate-300 p-3 text-sm"
-              {...form.register("note")}
-            />
+            <Textarea id="recurrence-note" rows={2} maxLength={500} {...form.register("note")} />
           </div>
           {form.formState.errors.root?.server && (
             <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">

@@ -1,7 +1,15 @@
 import type { Recurrence } from "@spendwise/contracts";
 import { Trans } from "@lingui/react/macro";
+import type { ReactNode } from "react";
 import { Button } from "../../../../components/ui/button";
 import { formatMoney } from "../../../../lib/money";
+
+const frequencyLabels = {
+  WEEKLY: <Trans>Weekly</Trans>,
+  BIWEEKLY: <Trans>Every two weeks</Trans>,
+  TWICE_MONTHLY: <Trans>Twice monthly</Trans>,
+  MONTHLY: <Trans>Monthly</Trans>,
+} satisfies Record<Recurrence["frequency"], ReactNode>;
 
 export function RecurrenceRow({
   recurrence,
@@ -47,8 +55,5 @@ export function RecurrenceRow({
 }
 
 function frequencyLabel(frequency: Recurrence["frequency"]) {
-  if (frequency === "WEEKLY") return <Trans>Weekly</Trans>;
-  if (frequency === "BIWEEKLY") return <Trans>Every two weeks</Trans>;
-  if (frequency === "TWICE_MONTHLY") return <Trans>Twice monthly</Trans>;
-  return <Trans>Monthly</Trans>;
+  return frequencyLabels[frequency];
 }

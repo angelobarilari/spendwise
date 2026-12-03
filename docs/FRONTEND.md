@@ -2,27 +2,32 @@
 
 ## Routes
 
-- `/`: indexable landing page.
-- `/tools/:tool?`: public calculator hub with dedicated daily-budget, purchase-impact, financial-runway, and payment-delay routes. Keep `/calculator` only as a legacy redirect if required.
-- `/dashboard`: safe-to-spend, daily budget, next payment, and projection.
-- `/transactions`: filter movements by type and state; provide Add transaction and Edit transaction dialogs.
-- `/calendar`: forecast income and bills.
-- `/reports`: category summary.
-- `/account`: sign-in/session state, export/import, and account deletion.
+- `/`: public landing page.
+- `/tools`: public calculator hub.
+- `/tools/:toolId`: dedicated daily-budget, purchase-impact, financial-runway, and payment-delay calculators.
+- `/sign-in`, `/sign-up`, and `/forgot-password`: public authentication flows.
+- `/app/dashboard`: safe-to-spend, daily budget, next payment, and projection.
+- `/app/transactions`: filter movements by type and state; provide Add transaction and Edit transaction dialogs.
+- `/app/calendar`: forecast income and bills from transaction and recurrence data.
+- `/app/settings`: account settings, data export/import, and account deletion.
+
+These paths are registered in `frontend/src/router.tsx`; the `/app` parent applies the authenticated route gate to its child screens. There are no `/reports`, `/account`, or `/calculator` routes in the current route tree.
 
 Use TanStack Router for the SPA, including typed route params and validated, non-sensitive search state. Wallet and transaction routes require an authenticated account. Keep the public calculator independent where possible; never treat route guards as API authorization. Keep balances, transaction amounts/dates, notes, category/merchant details, and private IDs out of URLs.
 
 ## Module organization
 
-For static UI content selected by a finite code or action union, use a typed `Record` rather than a chain of conditional expressions; guard external strings before lookup and provide a fallback. Keep simple binary choices conditional and reserve `switch` statements for distinct behavior or calculations.
+For static UI content selected by a finite code or action union, use a typed `Record` (`satisfies Record<Union, Value>` for object maps) rather than a chain of conditional expressions; validate external strings with the canonical schema before lookup and provide a fallback. Keep simple binary choices conditional and reserve `switch` statements for distinct behavior or calculations.
 
 Follow [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): `app/` owns router/providers/session startup, `routes/` stays thin and composes screens, and `features/` owns domain-specific components, client API operations, and Query hooks. Put feature-local form/config schemas and inferred form values in `features/<feature>/schemas/`, never inline in React components; put URL parameter/search validators in `routes/schemas/`. Shared request/response and API parameter contracts and inferred DTOs belong in `packages/contracts/` and are consumed by both client and API. Do not duplicate transport schemas in frontend API modules. A feature may add `api/`, `components/`, `hooks/`, `schemas/`, `types/`, `utils/`, and a query-key factory as its needs arise; do not create unused template folders. Feature types describe feature-only UI/view models and must not duplicate transport or domain types. Financial calculations belong in `packages/domain/`, not feature utilities.
 
-Keep generic accessible primitives in `components/ui/`, shared shells in `components/layout/`, cross-feature hooks in `hooks/`, and transport/query infrastructure plus cross-feature value adapters in `lib/`. Group shared adapters by domain (for example, money input parsing/formatting in `lib/money.ts` and civil-date display in `lib/date.ts`) and reuse them across features instead of duplicating conversion logic. Keep UI-specific adapters in the frontend; pure rules shared with the backend belong in `packages/domain/`. Feature `utils/` are for behavior unique to that feature. Feature code uses shared wrappers such as `Button`, `Label`, `Input`, `Select`, and `Checkbox`; native controls and direct Radix composition are centralized in `components/ui/`. Keep these primitives domain-independent and style them consistently with Tailwind utilities. Feature components receive typed data/actions and render presentation; use focused controllers to coordinate genuinely complex flows, not as a mandatory layer for every page.
+Keep generic accessible primitives in `components/ui/`, shared shells in `components/layout/`, cross-feature hooks in `hooks/`, and transport/query infrastructure plus cross-feature value adapters in `lib/`. Group shared adapters by domain (for example, money input parsing/formatting in `lib/money.ts` and civil-date display in `lib/date.ts`) and reuse them across features instead of duplicating conversion logic. Keep UI-specific adapters in the frontend; pure rules shared with the backend belong in `packages/domain/`. Feature `utils/` are for behavior unique to that feature. Feature code uses shared wrappers such as `Button`, `Label`, `Input`, `Select`, `Checkbox`, and `Textarea`; native controls and direct Radix composition are centralized in `components/ui/`. A specialized native file input may remain in feature markup when a generic wrapper is unsuitable for its visually hidden browser file-picker behavior. Keep shared primitives domain-independent and style them consistently with Tailwind utilities. Feature components receive typed data/actions and render presentation; use focused controllers to coordinate genuinely complex flows, not as a mandatory layer for every page.
 
 Keep each React component in its own implementation module; do not declare non-exported function components inside pages or other component files. Put feature-specific components under `features/<feature>/components/` and generic, domain-independent controls under `components/ui/`. Keep tightly related small components as separate files in the closest existing component folder rather than creating nested folders for trivial JSX fragments. Give behavior-bearing components their own kebab-case folder when they have meaningful logic or focused tests, and colocate their tests there (for example, `confirmation-form/ConfirmationForm.tsx` and `ConfirmationForm.test.tsx`). Route modules may contain one thin adapter component only when it binds validated route state to a feature screen. Inline trivial markup instead of making it a component; keep tests beside code, never in a test-only tree.
 
 Prefer Tailwind/CSS media utilities for responsive presentation. A generic `hooks/use-media-query.ts` hook is appropriate only when JavaScript behavior itself must vary by viewport, such as selecting a desktop dialog or mobile sheet. If needed, implement it with `window.matchMedia` and `useSyncExternalStore`, clean up listeners, and test subscription changes; do not mirror CSS breakpoints in JavaScript without a behavioral reason. Avoid empty or speculative folders.
+
+Keep non-trivial deterministic feature-data transformations out of page/component modules. Put feature-specific transformations in responsibility-named feature modules and colocate their unit tests; components should render UI, not serve as containers for non-visual data preparation. Small form initial-value construction and local event handlers may remain beside their owning component when tightly coupled.
 
 ## State and UI behavior
 

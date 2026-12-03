@@ -20,8 +20,10 @@ import {
   DialogRoot,
   DialogTitle,
 } from "../../../../components/ui/dialog";
+import { Checkbox } from "../../../../components/ui/checkbox";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
+import { Textarea } from "../../../../components/ui/textarea";
 import { formatMinorUnitsInput, parseAmountToMinorUnits } from "../../../../lib/money";
 import {
   useCancelTransactionMutation,
@@ -231,10 +233,13 @@ export function TransactionActionDialog({
           )}
           {(action === "confirm" || action === "correct") &&
             form.watch("date") === wallet.snapshotLocalDate && (
-              <label className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-                <input
-                  type="checkbox"
-                  className="mt-1 size-4 accent-emerald-800"
+              <label
+                htmlFor="action-same-day-snapshot-acknowledgment"
+                className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+              >
+                <Checkbox
+                  id="action-same-day-snapshot-acknowledgment"
+                  className="mt-1"
                   {...form.register("sameDaySnapshotAcknowledged")}
                 />
                 <span>
@@ -252,13 +257,7 @@ export function TransactionActionDialog({
                   <Trans>Reason (optional)</Trans>
                 )}
               </Label>
-              <textarea
-                id="action-reason"
-                rows={3}
-                maxLength={500}
-                className="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/20"
-                {...form.register("reason")}
-              />
+              <Textarea id="action-reason" rows={3} maxLength={500} {...form.register("reason")} />
               <FieldError message={form.formState.errors.reason?.message} />
             </div>
           )}

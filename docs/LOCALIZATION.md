@@ -4,7 +4,7 @@
 
 Author UI/source messages in English (`en`) and ship English plus Brazilian Portuguese (`pt-BR`). Use Lingui (`@lingui/core`, `@lingui/react`, `@lingui/cli`, `@lingui/vite-plugin`) with ICU messages and PO catalogs. Official references: [Lingui introduction](https://lingui.dev/introduction) and [Vite plugin](https://lingui.dev/ref/vite-plugin).
 
-Lingui has been validated in the Phase 1 frontend spike. Pin final compatible versions during Phase 2 bootstrap and complete extraction, development loading, production build, and catalog checks before localizing the full UI.
+Lingui is integrated in the frontend with pinned dependencies, English and pt-BR catalogs, a locale switcher, extraction/compile scripts, and production-build integration. UI messages use English as the source and Brazilian Portuguese as the translated locale.
 
 ## Locale behavior
 
@@ -20,8 +20,8 @@ Use `src/locales/en.po` as the source catalog and `src/locales/pt-BR.po` for rev
 
 Format currency, amounts, and dates with `Intl.NumberFormat`/`Intl.DateTimeFormat` using the active locale and wallet currency. The shared currency formatter accepts integer minor units, derives fraction digits from `Intl` currency metadata, and formats an exact decimal string rather than a floating-point amount. Initial currencies are BRL, USD, EUR, and GBP; do not implement FX conversion in the MVP. Use Temporal for calendar/business calculations, account-local civil dates, and recurrence date arithmetic; never use localized display strings as stored values. Transaction descriptions and category names entered by users are data, not translation messages.
 
-## Bootstrap and QA
+## Catalog workflow and QA
 
-Add scripts for extraction, catalog compilation, and catalog consistency checks; pin exact CLI flags after selecting a compatible Lingui version. CI fails on stale extraction, invalid catalogs, or missing required translations. Do not ship machine-translated text without review.
+Run `npm run lingui:extract --workspace=@spendwise/frontend` after changing translatable UI copy, then update and review both catalogs. Frontend tests, typecheck, and build compile Lingui catalogs. Do not ship machine-translated text without review.
 
 Test both locales for amounts/dates, plural counts, forecasts, negative balances, validation/error copy, accessible announcements, and mobile layouts. Locale switching changes presentation only, never persisted financial state. Project documentation remains English.

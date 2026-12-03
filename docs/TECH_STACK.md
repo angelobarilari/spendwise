@@ -1,10 +1,10 @@
 # Technical Stack — Spendwise
 
-## Planned stack
+## Selected and implemented stack
 
-This is the approved direction for the Spendwise foundation, informed by the Jungle Gaming implementation but adapted to a private financial application. Phase 1 uses isolated spike workspaces; the production application and its single root lockfile are not bootstrapped yet. Finalize and consolidate versions during Phase 2.
+This is the implemented application stack, adapted to a private financial product. Exact dependency versions are pinned in the root workspace lockfile. Production cloud resources are not provisioned; local development and integration tests use Firebase emulators.
 
-| Area | Planned technology | Spendwise-specific use |
+| Area | Selected technology | Spendwise-specific use |
 | --- | --- | --- |
 | Runtime and workspace | Firebase-supported Node.js LTS, npm workspaces | One repository with `frontend/`, `backend/`, `packages/contracts/`, `packages/domain/`, and root documentation |
 | Language | Strict TypeScript, ESM | Frontend, Functions API, shared contracts, and pure domain rules |
@@ -16,7 +16,7 @@ This is the approved direction for the Spendwise foundation, informed by the Jun
 | Forms | React Hook Form + Zod resolver | Multi-field account and transaction forms; local state remains suitable for trivial controls |
 | UI/style | Tailwind CSS 4 with official Vite plugin; selected shadcn/ui components backed by Radix UI; Lucide React icons | Accessible, customizable dialogs, sheets, fields, selectors, and consistent icons |
 | Runtime contracts | Zod 4 in `packages/contracts/` | Shared request/response validation and inferred types for frontend and backend |
-| API documentation | `@asteasolutions/zod-to-openapi` generated from shared Zod schemas | Generator works in the Firebase spike; add a committed artifact and CI drift check during Phase 2 |
+| API documentation | `@asteasolutions/zod-to-openapi` generated from shared Zod schemas | Generated artifact is checked in and CI checks for schema drift |
 | HTTP client | Firebase Authentication SDK + one typed native `fetch` adapter | Attach Firebase ID tokens, normalize safe errors, and support `AbortSignal`; Axios is not needed |
 | Backend/API | Firebase Cloud Functions v2 HTTP function with Express routing | Authenticated REST API; API remains the only client data-access path |
 | Database | Cloud Firestore Standard + Firebase Admin SDK | Authoritative server-side records; no SQL or relational joins |
@@ -59,18 +59,18 @@ Use Tailwind utility classes in component markup and shared generic controls fro
 
 Do not use Socket.IO in P1: there is no approved realtime collaboration or feed requirement. After successful mutations, invalidate or update relevant TanStack Query data; refetch on reconnect and foreground as appropriate. Revisit push/event transport only against a documented product need and cost/security review.
 
-Phase 1 rejected custom static prerendering: the current prototype has no public SEO content, and no measurable benefit offsets the extra rendering/cache complexity. Vite serves a static application shell; authenticated data and user-entered values remain runtime-only. Reassess if public landing/help/calculator pages acquire a measurable SEO or performance requirement. Never prerender authenticated routes, financial records, session state, or user-entered calculator values into static/shared HTML caches.
+Custom static prerendering was not adopted because it did not provide a measured benefit that justified the additional rendering/cache complexity. Vite serves the application shell; authenticated data and user-entered values remain runtime-only. Reassess if public landing/help/calculator pages acquire a measurable SEO or performance requirement. Never prerender authenticated routes, financial records, session state, or user-entered calculator values into static/shared HTML caches.
 
 ## Hosting and cost controls
 
 Deploy the SPA from its monorepo workspace to Vercel and the API to Firebase Cloud Functions v2. São Paulo (`southamerica-east1`) is the approved initial region for Firestore Standard and Functions v2, subject to compatibility and data-processing review before provisioning; Firestore's location cannot be changed after database creation. Firebase Functions requires the Blaze billing plan; free quotas do not cap spending. The initial pilot budget reference is R$ 50/month, with alerts at 50%, 80%, and 100%, `minInstances: 0`, and a load-tested maximum instance count. Alerts do not cap charges. Daily backups with 14-day retention and a tested restore procedure are required before storing real data; provider backups/PITR may cost extra. See [DECISIONS.md](./DECISIONS.md) for remaining verification gates.
 
-Keep the frontend and backend in one repository but configure separate Vercel and Firebase deployment targets. No account, project, or cloud resource is provisioned by this plan.
+Keep the frontend and backend in one repository but configure separate Vercel and Firebase deployment targets. No production Firebase/Vercel project or billing resources are provisioned.
 
 ## Deliberate exclusions
 
 Do not add Axios, Socket.IO, Zustand, Mantine, Recharts, NestJS, Dinero.js, or a second schema-validation library by default. Keep bank connections, open banking, payment processing, and third-party financial-data imports out of the MVP. [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md) records the rationale and criteria for revisiting exclusions.
 
-## Bootstrap gates
+## Bootstrap verification and operational gates
 
-The Phase 1 spikes use isolated manifests and lockfiles, including a separate domain-package lockfile for Temporal because the final npm-workspace root is intentionally deferred. Phase 2 consolidates these into one root lockfile. Phase 1 verifies Firebase-supported Node, Functions v2 + Express routing, Auth token verification, Zod 4/OpenAPI compatibility, Temporal date/time behavior, exact Intl currency presentation, TanStack Router/Query cache isolation, React Hook Form/resolver, selected shadcn/Radix components, Firestore document/index design, Emulator Suite, Vercel-to-Functions CORS, Tailwind/Vite compatibility, Lingui extraction/build, and the decision to defer static prerender. Real backup/restore, exact pricing, and billing controls remain external operational gates.
+The compatibility spikes informed the consolidated workspace and its pinned dependencies. Automated checks cover TypeScript, shared contracts/OpenAPI drift, Lingui catalogs, unit and component tests, Firebase emulator integration, production builds, and desktop/mobile browser flows. Real backup/restore, production billing controls, and deployment configuration remain operational gates; see [DECISIONS.md](./DECISIONS.md).

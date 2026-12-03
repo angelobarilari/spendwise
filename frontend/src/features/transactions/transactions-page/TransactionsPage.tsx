@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { transactionStatusFilterSchema } from "@spendwise/contracts";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/button";
@@ -16,7 +17,7 @@ import { transactionsRoute } from "../../../routes/transactions-route";
 
 export function TransactionsPage() {
   const { user } = useAuthSession();
-  const status = transactionsRoute.useSearch().status as StatusFilter | undefined;
+  const status = transactionsRoute.useSearch().status;
   const navigate = transactionsRoute.useNavigate();
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -261,8 +262,6 @@ export function TransactionsPage() {
 }
 
 function asStatusFilter(value: string): StatusFilter | undefined {
-  if (value === "PENDING" || value === "CONFIRMED" || value === "CANCELED" || value === "OVERDUE") {
-    return value;
-  }
-  return undefined;
+  const result = transactionStatusFilterSchema.safeParse(value);
+  return result.success ? result.data : undefined;
 }

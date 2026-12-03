@@ -87,7 +87,11 @@ Keep each React component in its own implementation module; do not declare non-e
 
 Generic React hooks shared by multiple features belong in `frontend/src/hooks/`, not inside an arbitrary feature. A `useMediaQuery` hook is a useful shared pattern only when JavaScript must make a responsive behavior decision (for example, choosing a dialog versus a mobile sheet). Prefer Tailwind/CSS responsive utilities for visual layout; do not mirror breakpoints in JavaScript without a behavioral need. If implemented, use `window.matchMedia` with `useSyncExternalStore` and clean up its change listener.
 
-Use a typed `Record<Union, Presentation>` for finite codes or actions that select static UI content, so each union member has a required mapping. Guard arbitrary external string codes before lookup and provide an explicit fallback. Keep conditionals for simple binary choices and `switch` statements for distinct behavior or calculations, not static lookup tables.
+Keep non-trivial deterministic feature-data transformations out of page/component modules. Put them in responsibility-named feature modules, export result types when consumers need them, and colocate focused tests. Small form initial-value construction and local event handlers may remain beside their owning component when tightly coupled. Do not wrap data preparation in a React component; components render UI.
+
+Use a typed `Record<Union, Presentation>` for finite codes or actions that select static UI content, so each union member has a required mapping. Guard arbitrary external string codes with the canonical validator before lookup and provide an explicit fallback. Keep conditionals for simple binary choices and `switch` statements for distinct behavior or calculations, not static lookup tables. Use `satisfies Record<Union, Value>` when defining a typed object map.
+
+Feature forms should use the shared controls in `components/ui/`, including `Checkbox` and `Textarea`; keep raw controls there. A file input may remain native when its browser file-picker behavior and visually hidden accessibility treatment make the generic input wrapper unsuitable.
 
 ## Backend feature organization
 

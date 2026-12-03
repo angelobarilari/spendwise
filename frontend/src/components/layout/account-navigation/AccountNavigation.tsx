@@ -23,7 +23,7 @@ const navigationItems = {
     icon: <Settings aria-hidden="true" className="size-4" />,
     label: <Trans>Settings</Trans>,
   },
-} satisfies Record<string, AccountNavLinkProps>;
+} satisfies Record<"overview" | "transactions" | "calendar" | "settings", AccountNavLinkProps>;
 
 export function AccountNavigation() {
   return (

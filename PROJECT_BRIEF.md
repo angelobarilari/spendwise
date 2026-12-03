@@ -1,6 +1,6 @@
 # Spendwise — Financial Planning for Unpredictable Income
 
-Status: pre-project planning. Spendwise is a working brand, not a cleared trademark or verified domain.
+Status: product brief and original scope proposal. Consult the current [frontend routes](./docs/FRONTEND.md) and [roadmap](./docs/ROADMAP.md) for implemented behavior and delivery status. Spendwise is a working brand, not a cleared trademark or verified domain.
 
 ## Vision and positioning
 
@@ -46,13 +46,14 @@ Savings goals, multiple wallets, multiple currencies per account, CSV import, ad
 ## Primary screens and routes
 
 1. Landing — `/`
-2. Free Tools — `/tools/:tool?`, with dedicated URLs for `/tools/daily-budget`, `/tools/can-i-afford-it`, `/tools/financial-runway`, and `/tools/payment-delay`
-3. Authentication — `/auth/:mode?`
-4. Onboarding — `/onboarding`
-5. Dashboard — `/dashboard`
-6. Transactions — `/transactions`
-7. Financial Planner — `/planner`
-8. Settings — `/settings`
+2. Free Tools — `/tools` and `/tools/:toolId` (daily budget, affordability, runway, and payment delay)
+3. Authentication — `/sign-in`, `/sign-up`, and `/forgot-password`
+4. Dashboard — `/app/dashboard`
+5. Transactions — `/app/transactions`
+6. Calendar — `/app/calendar`
+7. Settings — `/app/settings`
+
+This list reflects the current route tree; it does not imply a separate onboarding, reports, or planner route.
 
 The Transactions screen provides an **Add transaction** modal with Income/Expense modes and an **Edit transaction** modal. On narrow screens these may become full-screen dialogs/sheets. Planned movements stay pending until confirmed; due and overdue items surface an in-app reminder asking whether income arrived or an expense was paid. Public calculator results remain usable without registration. Offer “Create account & save my budget” only when saving is implemented. Authenticated screens are private and non-indexable. Mobile uses bottom navigation with a central add-transaction action; desktop uses a sidebar. Loading, error, empty, confirmation, and responsive states are additional design work. See the [screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md) for the PNG flow and overlap between the overview images.
 
@@ -93,7 +94,7 @@ Example: BRL 2,150 balance, BRL 800 commitments, no reserve, and seven days prod
 - **Predictive calendar:** start from actual balance, add expected inflows and subtract unpaid scheduled outflows by date. Distinguish forecast from actual, flag the first negative closing-balance date, and do not imply intraday solvency.
 - Handle overdue unpaid bills explicitly. Avoid double-counting discretionary/essential spending assumptions.
 
-The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. Phase 1 must verify these rules with deterministic tests.
+The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. These rules are covered by deterministic domain and emulator tests; production restore and operational gates remain tracked in the roadmap.
 
 ## Product data
 
@@ -121,12 +122,12 @@ Enforce ownership in the backend. Use idempotency for retried writes and recurre
 - Dexie/IndexedDB may be added after the online MVP as a local cache/outbox; it is not the source of truth and does not enable offline writes in P1.
 - Lingui for English source (`en`) and Brazilian Portuguese (`pt-BR`); `Intl` formats currency, numbers, and dates. Locale, currency, and timezone are independent.
 - Biome for linting, Prettier for formatting, Vitest, Testing Library, MSW, Firebase Emulator Suite, and Playwright after the main flow.
-- Lighthouse for measured public-page performance/accessibility audits. Static prerendering is limited to public routes and conditional on a safe Phase 1 spike.
+- Lighthouse for measured public-page performance/accessibility audits. The application currently uses the Vite SPA shell without custom static prerendering; revisit only if public pages show a measurable SEO/performance need.
 - Vercel for the frontend; Firebase for Functions, Authentication, and Firestore. Use separate Firebase projects per product and environment.
-- Firebase Functions currently documents Node.js 22 and 20 runtimes; target the newest Firebase-supported runtime, verify again at bootstrap, and do not assume the Video Content Analyst Node.js 26 runtime is deployable here.
+- The Functions runtime is pinned to Node.js 22 and was verified against Firebase compatibility during Phase 1; do not assume the Video Content Analyst Node.js 26 runtime is deployable here.
 - Firestore backups/PITR and usage beyond free quotas may cost extra. Select region, backup/restore, billing alerts, and spend controls before storing real financial data. Budget alerts do not automatically stop spending.
 
-The technology comparison and adoption rationale are recorded in [TECHNOLOGY_DECISIONS.md](./docs/TECHNOLOGY_DECISIONS.md); validate compatibility in Phase 1 and pin dependency versions only at the Phase 2 bootstrap.
+The technology comparison and adoption rationale are recorded in [TECHNOLOGY_DECISIONS.md](./docs/TECHNOLOGY_DECISIONS.md); the selected versions are pinned in the root workspace lockfile.
 
 ## Visual identity and localization
 
@@ -160,7 +161,7 @@ The earlier 10–15-day estimate is not a delivery commitment and must be re-est
 - Integration-test Firebase Auth token verification, ownership, idempotent confirmation/rescheduling/cancellation, Firestore transactions/indexes, draft import, export, deletion, and failure states using the Firebase Emulator Suite.
 - Firebase Admin bypasses Firestore Security Rules: deny direct client Firestore access and enforce authorization in every API handler.
 - Minimize collection; use TLS, secret management, least privilege, redacted logs, backups, restore drills, and defined retention/deletion. Review applicable LGPD/GDPR obligations.
-- Remaining product work includes trademark/domain, verified competitor audit, and visual assets/accessibility audit. Phase 1 validates account deletion/retention, backup restore, budget alerts, region compatibility, and exact currency precision/test coverage before real data or production provisioning.
+- Remaining product work includes trademark/domain, verified competitor audit, and visual assets/accessibility audit. Before real data or production provisioning, complete privacy/legal review, backup pricing and restore drill (including deletion-tombstone replay), budget alert/load-limit verification, and the remaining RPO/RTO checks. Region compatibility, Node.js runtime, currency precision, and core financial rules have already been validated.
 - Offline synchronization is deferred; any future Dexie outbox needs idempotency and explicit conflict resolution. Bank access and AI remain out of scope.
 
 Spendwise is a feasible experiment, not a validated business. Start with the smallest public release, learn from usage, then decide whether to build the full authenticated product.

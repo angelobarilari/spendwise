@@ -1,14 +1,5 @@
-import {
-  calendarMonthGrid,
-  recurrenceOccurrencesBetween,
-  shiftCalendarMonth,
-} from "@spendwise/domain";
-import {
-  civilDateSchema,
-  updateRecurrenceSchema,
-  type Recurrence,
-  type TransactionView,
-} from "@spendwise/contracts";
+import { calendarMonthGrid, shiftCalendarMonth } from "@spendwise/domain";
+import { civilDateSchema, updateRecurrenceSchema, type Recurrence } from "@spendwise/contracts";
 import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -28,17 +19,8 @@ import { useTransactionsQuery } from "../../transactions/api";
 import { TransactionForm } from "../../transactions/components/transaction-form/TransactionForm";
 import { useWalletQuery } from "../../wallets/api";
 import { calendarRoute } from "../../../routes/calendar-route";
+import { createCalendarItems, type CalendarItem } from "../calendar-items";
 import { RecurrenceRow } from "../components/recurrence-row/RecurrenceRow";
-
-type CalendarItem = {
-  id: string;
-  date: string;
-  description: string;
-  type: "income" | "expense";
-  amountMinor: number;
-  status: string;
-  isForecast: boolean;
-};
 
 export function CalendarPage() {
   const { user } = useAuthSession();
@@ -360,60 +342,4 @@ export function CalendarPage() {
       </DialogRoot>
     </section>
   );
-}
-
-function createCalendarItems(
-  fromDate: string,
-  toDate: string,
-  transactions: readonly TransactionView[],
-  recurrences: readonly Recurrence[],
-): CalendarItem[] {
-  const items: CalendarItem[] = transactions.map((transaction) => ({
-    id: transaction.id,
-    date: transaction.effectiveDate ?? transaction.dueDate,
-    description: transaction.description,
-    type: transaction.type,
-    amountMinor: transaction.confirmedAmountMinor ?? transaction.expectedAmountMinor,
-    status: transaction.displayStatus,
-    isForecast: false,
-  }));
-  const materializedOccurrences = new Set(
-    transactions.flatMap((transaction) =>
-      transaction.occurrenceId ? [transaction.occurrenceId] : [],
-    ),
-  );
-  for (const recurrence of recurrences) {
-    if (recurrence.status !== "ACTIVE") continue;
-    const startDate = recurrence.startDate > fromDate ? recurrence.startDate : fromDate;
-    if (
-      startDate > toDate ||
-      (recurrence.endDate !== undefined && recurrence.endDate < startDate)
-    ) {
-      continue;
-    }
-    const occurrences = recurrenceOccurrencesBetween({
-      seriesId: recurrence.id,
-      frequency: recurrence.frequency,
-      anchorDate: recurrence.anchorDate,
-      ...(recurrence.twiceMonthlyDays === undefined
-        ? {}
-        : { twiceMonthlyDays: recurrence.twiceMonthlyDays }),
-      fromDate: startDate,
-      toDate,
-      ...(recurrence.endDate === undefined ? {} : { endDate: recurrence.endDate }),
-    });
-    for (const occurrence of occurrences) {
-      if (materializedOccurrences.has(occurrence.occurrenceId)) continue;
-      items.push({
-        id: occurrence.occurrenceId,
-        date: occurrence.date,
-        description: recurrence.description,
-        type: recurrence.type,
-        amountMinor: recurrence.expectedAmountMinor,
-        status: "PENDING",
-        isForecast: true,
-      });
-    }
-  }
-  return items.filter((item) => item.date >= fromDate && item.date <= toDate);
 }
