@@ -1,16 +1,19 @@
+import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Label } from "../../components/ui/label";
 import { Select } from "../../components/ui/select";
-import { i18n } from "./i18n";
 
 export function LocaleSwitcher() {
+  const { i18n } = useLingui();
+
   return (
-    <div className="flex items-center gap-2">
+    <>
       <Label htmlFor="locale" className="sr-only">
         <Trans>Language</Trans>
       </Label>
       <Select
         id="locale"
+        containerClassName="w-32"
         value={i18n.locale}
         onChange={(event) => {
           const locale = event.currentTarget.value;
@@ -21,11 +24,11 @@ export function LocaleSwitcher() {
           i18n.activate(locale);
           document.documentElement.lang = locale;
         }}
-        className="border-0 bg-transparent py-2 text-sm font-medium text-emerald-950"
+        className="whitespace-nowrap border-slate-200 bg-white text-sm font-medium text-emerald-950"
       >
         <option value="en">English</option>
         <option value="pt-BR">Português</option>
       </Select>
-    </div>
+    </>
   );
 }

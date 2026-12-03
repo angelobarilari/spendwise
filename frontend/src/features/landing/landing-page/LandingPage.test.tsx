@@ -53,4 +53,40 @@ describe("LandingPage", () => {
       await screen.findByRole("heading", { name: "Planeje seu dinheiro com confiança." }),
     ).toBeVisible();
   });
+
+  it("switches from Portuguese to English and back in the same session", async () => {
+    i18n.activate("pt-BR");
+    document.documentElement.lang = "pt-BR";
+    renderLandingPage();
+    const language = await screen.findByRole("combobox");
+
+    expect(
+      screen.getByRole("heading", { name: "Planeje seu dinheiro com confiança." }),
+    ).toBeVisible();
+
+    fireEvent.change(language, { target: { value: "en" } });
+    expect(
+      await screen.findByRole("heading", { name: "Plan your money with confidence." }),
+    ).toBeVisible();
+    expect(screen.getByRole("combobox")).toHaveValue("en");
+    expect(document.documentElement.lang).toBe("en");
+
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "pt-BR" } });
+    expect(
+      await screen.findByRole("heading", { name: "Planeje seu dinheiro com confiança." }),
+    ).toBeVisible();
+    expect(screen.getByRole("combobox")).toHaveValue("pt-BR");
+    expect(document.documentElement.lang).toBe("pt-BR");
+  });
+
+  it("persists each selected locale", async () => {
+    renderLandingPage();
+    const language = await screen.findByRole("combobox");
+
+    fireEvent.change(language, { target: { value: "pt-BR" } });
+    expect(window.localStorage.getItem("spendwise.locale")).toBe("pt-BR");
+
+    fireEvent.change(language, { target: { value: "en" } });
+    expect(window.localStorage.getItem("spendwise.locale")).toBe("en");
+  });
 });

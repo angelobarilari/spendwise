@@ -45,29 +45,40 @@ export function LandingPage() {
         </p>
       )}
       <header className="border-b border-emerald-950/10 bg-white/90">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:flex-nowrap sm:px-8 sm:py-4">
           <Link
             to="/"
-            className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-emerald-950"
+            className="flex shrink-0 items-center gap-1.5 text-base font-extrabold tracking-tight text-emerald-950 sm:gap-2 sm:text-xl"
           >
-            <Wallet aria-hidden="true" className="size-6 text-emerald-700" />
+            <Wallet aria-hidden="true" className="size-5 text-emerald-700 sm:size-6" />
             spendwise<span className="text-emerald-600">.</span>
           </Link>
-          <nav aria-label="Main navigation" className="flex items-center gap-3 sm:gap-6">
-            <a href="#tools" className="hidden text-sm font-semibold text-slate-700 sm:inline">
-              <Trans>Free tools</Trans>
-            </a>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <nav
+              aria-label="Main navigation"
+              className="hidden items-center gap-3 sm:flex sm:gap-4"
+            >
+              <a href="#tools" className="hidden text-sm font-semibold text-slate-700 lg:inline">
+                <Trans>Free tools</Trans>
+              </a>
+              <Link to="/sign-in" className="text-sm font-semibold text-slate-700">
+                <Trans>Sign in</Trans>
+              </Link>
+              <Link
+                to="/sign-up"
+                className={`${buttonClassNames("primary", "sm")} hidden md:inline-flex`}
+              >
+                <Trans>Create account</Trans>
+              </Link>
+            </nav>
             <LocaleSwitcher />
-            <Link to="/sign-in" className="text-sm font-semibold text-slate-700">
+            <Link
+              to="/sign-in"
+              className={`${buttonClassNames("primary", "sm")} whitespace-nowrap sm:hidden`}
+            >
               <Trans>Sign in</Trans>
             </Link>
-            <Link
-              to="/sign-up"
-              className={`${buttonClassNames("primary", "sm")} hidden sm:inline-flex`}
-            >
-              <Trans>Create account</Trans>
-            </Link>
-          </nav>
+          </div>
         </div>
       </header>
 
@@ -87,13 +98,23 @@ export function LandingPage() {
                 finances in control.
               </Trans>
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/tools" className={buttonClassNames("primary", "lg")}>
-                <Trans>Try the free tools</Trans>
+            <div className="mt-8 flex flex-col gap-3 lg:flex-row">
+              <Link
+                to="/tools"
+                className={`${buttonClassNames("primary", "lg")} w-full min-w-0 lg:flex-1`}
+              >
+                <span className="min-w-0 flex-1 text-center leading-snug">
+                  <Trans>Try the free tools</Trans>
+                </span>
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
-              <Link to="/sign-up" className={buttonClassNames("outline", "lg")}>
-                <Trans>Create a free account</Trans>
+              <Link
+                to="/sign-up"
+                className={`${buttonClassNames("outline", "lg")} w-full min-w-0 lg:flex-1`}
+              >
+                <span className="min-w-0 flex-1 text-center leading-snug">
+                  <Trans>Create a free account</Trans>
+                </span>
               </Link>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
