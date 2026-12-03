@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trans } from "@lingui/react/macro";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { SUPPORTED_CURRENCIES } from "@spendwise/domain";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
@@ -9,15 +8,7 @@ import { Label } from "../../../components/ui/label";
 import { Select } from "../../../components/ui/select";
 import { parseAmountToMinorUnits } from "../../../lib/money";
 import { useCreateWalletMutation } from "../api";
-
-const walletSetupSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  openingBalance: z.string().regex(/^\d+(?:\.\d{0,2})?$/),
-  currency: z.enum(SUPPORTED_CURRENCIES),
-  timeZone: z.string().trim().min(1),
-});
-
-type WalletSetupValues = z.infer<typeof walletSetupSchema>;
+import { walletSetupSchema, type WalletSetupValues } from "../schemas/wallet-setup-schema";
 
 export function WalletSetup({ uid }: { uid: string }) {
   const createWallet = useCreateWalletMutation(uid);

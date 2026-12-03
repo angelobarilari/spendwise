@@ -8,25 +8,17 @@ import {
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Button } from "../../../../components/ui/button";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
 import { parseAmountToMinorUnits } from "../../../../lib/money";
 import { useUpdateReserveMutation, useUpdateWalletMutation } from "../../../wallets/api";
-
-const walletFormSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  timeZone: z.string().trim().min(1),
-});
-
-const reserveFormSchema = z.object({
-  amount: z.string().regex(/^\d+(?:\.\d{0,2})?$/),
-  label: z.string().max(80),
-});
-
-type WalletValues = z.infer<typeof walletFormSchema>;
-type ReserveValues = z.infer<typeof reserveFormSchema>;
+import {
+  reserveFormSchema,
+  walletFormSchema,
+  type ReserveFormValues,
+  type WalletFormValues,
+} from "../../schemas/wallet-preferences-schema";
 
 export function WalletPreferencesForm({
   uid,
@@ -41,11 +33,11 @@ export function WalletPreferencesForm({
   const updateReserve = useUpdateReserveMutation(uid);
   const [walletSaved, setWalletSaved] = useState(false);
   const [reserveSaved, setReserveSaved] = useState(false);
-  const walletForm = useForm<WalletValues>({
+  const walletForm = useForm<WalletFormValues>({
     resolver: zodResolver(walletFormSchema),
     defaultValues: { name: wallet.name, timeZone: wallet.timeZone },
   });
-  const reserveForm = useForm<ReserveValues>({
+  const reserveForm = useForm<ReserveFormValues>({
     resolver: zodResolver(reserveFormSchema),
     defaultValues: {
       amount: minorUnitsInput(reserve.amountMinor),

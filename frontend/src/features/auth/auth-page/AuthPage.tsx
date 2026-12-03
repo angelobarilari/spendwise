@@ -4,10 +4,10 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Wallet } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
+import { getAuthFormSchema, type AuthFormValues, type AuthMode } from "../schemas/auth-form-schema";
 import {
   AuthFlowError,
   registerWithEmail,
@@ -16,35 +16,6 @@ import {
   signInWithEmail,
   signInWithGoogle,
 } from "../auth-service";
-
-type AuthMode = "sign-in" | "sign-up" | "recovery";
-
-function getAuthFormSchema(mode: AuthMode) {
-  return z
-    .object({
-      email: z.string().email(),
-      password: z.string(),
-      confirmPassword: z.string(),
-    })
-    .superRefine((values, context) => {
-      if (mode === "sign-up" && values.password.length < 8) {
-        context.addIssue({
-          code: "custom",
-          message: "Choose a password with at least eight characters.",
-          path: ["password"],
-        });
-      }
-      if (mode === "sign-up" && values.password !== values.confirmPassword) {
-        context.addIssue({
-          code: "custom",
-          message: "The passwords do not match.",
-          path: ["confirmPassword"],
-        });
-      }
-    });
-}
-
-type AuthFormValues = z.infer<ReturnType<typeof getAuthFormSchema>>;
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const [errorCode, setErrorCode] = useState<string | null>(null);
