@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { Link, Navigate, Outlet } from "@tanstack/react-router";
 import { signOut } from "firebase/auth";
-import { CalendarDays, ChartNoAxesCombined, LogOut, Settings, WalletCards } from "lucide-react";
-import type { ReactNode } from "react";
+import { LogOut, WalletCards } from "lucide-react";
 import { Button } from "../ui/button";
 import { LocaleSwitcher } from "../../features/localization/LocaleSwitcher";
 import { useAuthSession } from "../../features/auth/auth-session";
@@ -12,6 +11,7 @@ import { ApiRequestError } from "../../lib/api/client";
 import { useWalletQuery } from "../../features/wallets/api";
 import { WalletSetup } from "../../features/wallets/wallet-setup/WalletSetup";
 import { DueReminderHost } from "../../features/transactions/components/due-reminder/DueReminderHost";
+import { AccountNavigation } from "./account-navigation/AccountNavigation";
 
 export function AppRouteGate() {
   const session = useAuthSession();
@@ -81,32 +81,7 @@ function AuthenticatedApp({ uid, email }: { uid: string; email: string }) {
             <WalletCards aria-hidden="true" className="size-5 text-emerald-700" />
             spendwise
           </Link>
-          <nav aria-label="Account navigation" className="flex items-center gap-1 sm:gap-3">
-            <AppNavLink
-              to="/app/dashboard"
-              icon={<ChartNoAxesCombined aria-hidden="true" className="size-4" />}
-            >
-              <Trans>Overview</Trans>
-            </AppNavLink>
-            <AppNavLink
-              to="/app/transactions"
-              icon={<WalletCards aria-hidden="true" className="size-4" />}
-            >
-              <Trans>Transactions</Trans>
-            </AppNavLink>
-            <AppNavLink
-              to="/app/calendar"
-              icon={<CalendarDays aria-hidden="true" className="size-4" />}
-            >
-              <Trans>Calendar</Trans>
-            </AppNavLink>
-            <AppNavLink
-              to="/app/settings"
-              icon={<Settings aria-hidden="true" className="size-4" />}
-            >
-              <Trans>Settings</Trans>
-            </AppNavLink>
-          </nav>
+          <AccountNavigation />
           <div className="flex items-center gap-2">
             <span className="hidden max-w-40 truncate text-xs text-slate-500 sm:block">
               {email}
@@ -137,46 +112,6 @@ function AuthenticatedApp({ uid, email }: { uid: string; email: string }) {
       </main>
       {wallet.data && <DueReminderHost uid={uid} wallet={wallet.data} />}
     </div>
-  );
-}
-
-function AppNavLink({
-  to,
-  icon,
-  children,
-}: {
-  to: "/app/dashboard" | "/app/transactions" | "/app/calendar" | "/app/settings";
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  const className =
-    "inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 sm:px-3 sm:text-sm";
-  const childrenContent = (
-    <>
-      {icon}
-      <span className="sr-only sm:not-sr-only">{children}</span>
-    </>
-  );
-  if (to === "/app/dashboard") {
-    return (
-      <Link
-        to={to}
-        search={(previous) => ({ targetDate: previous.targetDate })}
-        className={className}
-        activeProps={{ className: "bg-emerald-50 text-emerald-900" }}
-      >
-        {childrenContent}
-      </Link>
-    );
-  }
-  return (
-    <Link
-      to={to}
-      className={className}
-      activeProps={{ className: "bg-emerald-50 text-emerald-900" }}
-    >
-      {childrenContent}
-    </Link>
   );
 }
 
