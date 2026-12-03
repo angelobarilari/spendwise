@@ -25,16 +25,28 @@ spendwise/
   backend/
     src/
       index.ts                # Firebase Functions exports
-      app.ts                  # Express application and route mounting
+      app.ts                  # Cross-cutting middleware and router mounting
       middleware/             # Authentication, validation/error boundary
       config/
+        limits.ts             # Shared server-side account limits
         schemas/              # Runtime environment validators
       features/
+        system/
+          routes/             # Health and OpenAPI endpoints
+          system-routes.ts    # Compose system endpoints
         <feature>/
           routes/             # One module per HTTP method + path endpoint
           schemas/            # Private feature validators only, when needed
           <feature>-routes.ts # Compose and export that feature's routers
-          *-common.ts         # Helpers shared by multiple route modules
+          *-<responsibility>.ts # Cohesive helpers shared by feature routes
+        transactions/
+          transaction-firestore.ts   # Transaction Firestore refs and parsing
+          transaction-validation.ts   # Shared transaction validation
+          transaction-mapping.ts      # Domain and API transaction mappings
+      lib/
+        idempotency/
+          hash.ts             # Canonical request and key hashing
+          run-idempotent.ts   # Idempotent Firestore operation
       infrastructure/         # Firebase Admin initialization and adapters
   packages/
     contracts/
@@ -69,13 +81,13 @@ Create only the feature folders a capability actually needs; this is a menu, not
 
 Routes own URL parsing and page composition; features own their screens, API calls, and interaction state. Feature modules must not import route modules. Put generic, domain-independent controls in `components/ui`; shared app shells belong in `components/layout`. Feature code must use shared UI wrappers consistently; implementations that directly wrap native controls or Radix primitives stay inside `components/ui`.
 
-Give each behavior-bearing feature component its own kebab-case folder when it has meaningful logic or focused tests, with the component and test together (for example, `components/transaction-form/TransactionForm.tsx` and `TransactionForm.test.tsx`). Small, purely presentational pieces may stay with their parent component. Do not create a folder for every trivial JSX fragment or create a separate test-only tree.
+Keep each React component in its own implementation module; do not declare non-exported function components inside pages or other component files. Put feature-specific components under `features/<feature>/components/` and generic, domain-independent controls under `components/ui/`. Keep tightly related small components as separate files in the closest existing component folder instead of creating nested folders for trivial JSX fragments. Give behavior-bearing components their own kebab-case folder when they have meaningful logic or focused tests, and colocate their tests (for example, `components/transaction-form/TransactionForm.tsx` and `TransactionForm.test.tsx`). Route modules may contain one thin adapter component only when it binds validated route state to a feature screen. Inline trivial markup instead of creating a component for it; do not create test-only trees.
 
 Generic React hooks shared by multiple features belong in `frontend/src/hooks/`, not inside an arbitrary feature. A `useMediaQuery` hook is a useful shared pattern only when JavaScript must make a responsive behavior decision (for example, choosing a dialog versus a mobile sheet). Prefer Tailwind/CSS responsive utilities for visual layout; do not mirror breakpoints in JavaScript without a behavioral need. If implemented, use `window.matchMedia` with `useSyncExternalStore` and clean up its change listener.
 
 ## Backend feature organization
 
-Keep each HTTP endpoint (one method + path) in its own `features/<feature>/routes/<action>-<resource>.ts` module. That module registers exactly one endpoint and owns its HTTP-level parsing and response mapping. The feature's `<feature>-routes.ts` only composes and exports those route routers; it must not contain endpoint handlers. Put helpers shared by multiple routes in a feature `*-common.ts` module rather than duplicating them. Backend request/response validation uses the canonical schemas from `packages/contracts/`; never copy a public transport schema into `backend/src/features/`. Put genuinely private feature validators in `features/<feature>/schemas/` and runtime environment validation in `config/schemas/`. Keep request validation, authenticated request context, and idempotency in their existing cross-cutting helpers. A feature may add a `repository.ts` when it needs a clear Firestore boundary; do not introduce service/controller layers without a distinct responsibility. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
+Keep each HTTP endpoint (one method + path) in its own `features/<feature>/routes/<action>-<resource>.ts` module, including system endpoints such as health and OpenAPI. That module registers exactly one endpoint and owns its HTTP-level parsing and response mapping. `app.ts` installs cross-cutting middleware and mounts routers; each feature's `<feature>-routes.ts` only composes and exports its route routers. Keep helpers shared by multiple routes in responsibility-named feature modules; use `*-common.ts` only when its helpers share one cohesive responsibility, not as a catch-all. Keep a private one-use helper beside its owning operation when extracting it would create an artificial layer. Backend request/response validation uses the canonical schemas from `packages/contracts/`; never copy a public transport schema into `backend/src/features/`. Put genuinely private feature validators in `features/<feature>/schemas/` and runtime environment validation in `config/schemas/`. Keep shared operational limits in `config/limits.ts`, request validation, authenticated request context, and idempotency in their cross-cutting helpers. A feature may add a `repository.ts` when it needs a clear Firestore boundary; do not introduce service/controller layers without a distinct responsibility. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
 
 ## Package boundaries
 

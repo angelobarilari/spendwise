@@ -3,7 +3,7 @@ import { createRecurrenceSchema, recurrenceSchema, walletSchema } from "@spendwi
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
 import { firestore } from "../../../lib/firebase-admin.js";
-import { idempotentResult, runIdempotent } from "../../../lib/idempotency.js";
+import { runIdempotent } from "../../../lib/idempotency/run-idempotent.js";
 import { HttpError } from "../../../lib/http-error.js";
 import { parseBody } from "../../../lib/request-validation.js";
 import { maxRecurrences } from "../recurrence-common.js";
@@ -70,7 +70,7 @@ router.post("/recurrences", authenticate, async (request, response) => {
         updatedAt: now,
       });
       transaction.create(recurrenceDocument, recurrence);
-      return idempotentResult(201, recurrence);
+      return { status: 201, body: recurrence };
     },
   });
 

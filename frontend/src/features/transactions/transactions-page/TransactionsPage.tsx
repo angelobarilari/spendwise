@@ -8,6 +8,7 @@ import { useWalletQuery } from "../../wallets/api";
 import { formatMoney } from "../../../lib/money";
 import { useTransactionsQuery, type StatusFilter } from "../api";
 import { TransactionActionDialog } from "../components/transaction-action-dialog/TransactionActionDialog";
+import { TransactionStatusBadge } from "../components/transaction-status-badge/TransactionStatusBadge";
 import type { TransactionAction } from "../schemas/transaction-action-form-schema";
 import { TransactionForm } from "../components/transaction-form/TransactionForm";
 import { transactionsRoute } from "../../../routes/transactions-route";
@@ -144,7 +145,7 @@ export function TransactionsPage() {
                       <h2 className="truncate font-bold text-emerald-950">
                         {transaction.description}
                       </h2>
-                      <StatusBadge status={transaction.displayStatus} />
+                      <TransactionStatusBadge status={transaction.displayStatus} />
                     </div>
                     <p className="mt-1 text-sm text-slate-600">
                       {transaction.type === "income" ? (
@@ -252,28 +253,6 @@ export function TransactionsPage() {
       )}
     </section>
   );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const classes =
-    status === "CONFIRMED"
-      ? "bg-emerald-100 text-emerald-900"
-      : status === "OVERDUE"
-        ? "bg-amber-100 text-amber-950"
-        : status === "CANCELED"
-          ? "bg-slate-100 text-slate-600"
-          : "bg-blue-50 text-blue-900";
-  const label =
-    status === "OVERDUE" ? (
-      <Trans>Needs confirmation</Trans>
-    ) : status === "CONFIRMED" ? (
-      <Trans>Confirmed</Trans>
-    ) : status === "CANCELED" ? (
-      <Trans>Canceled</Trans>
-    ) : (
-      <Trans>Pending</Trans>
-    );
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${classes}`}>{label}</span>;
 }
 
 function formatDate(value: string) {

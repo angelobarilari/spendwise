@@ -12,6 +12,7 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "../../../../components/ui/button";
+import { FieldError } from "../../../../components/ui/field-error";
 import {
   DialogContent,
   DialogDescription,
@@ -290,12 +291,4 @@ function getActionDescription(action: TransactionAction, transaction: Transactio
   if (action === "correct")
     return <Trans>The original value is preserved in the audit history.</Trans>;
   return <Trans>A linked reversal preserves the original movement and its audit history.</Trans>;
-}
-
-function FieldError({ message }: { message: string | undefined }) {
-  return message ? (
-    <p role="alert" className="text-sm text-red-700">
-      {message}
-    </p>
-  ) : null;
 }

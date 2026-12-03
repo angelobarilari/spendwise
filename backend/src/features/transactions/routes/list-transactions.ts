@@ -9,12 +9,9 @@ import { civilDateAt } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
 import { HttpError } from "../../../lib/http-error.js";
-import {
-  accountTransactionLimit,
-  buildViewBody,
-  getRefs,
-  requireWallet,
-} from "../transaction-common.js";
+import { maxAccountTransactions } from "../../../config/limits.js";
+import { transactionView } from "../transaction-mapping.js";
+import { getRefs, requireWallet } from "../transaction-firestore.js";
 
 const router = Router();
 
@@ -23,10 +20,10 @@ router.get("/transactions", authenticate, async (request, response) => {
   const { walletRef, transactionCollection } = getRefs(uid);
   const [walletSnapshot, transactionSnapshot] = await Promise.all([
     walletRef.get(),
-    transactionCollection.limit(accountTransactionLimit + 1).get(),
+    transactionCollection.limit(maxAccountTransactions + 1).get(),
   ]);
   const wallet = requireWallet(walletSnapshot);
-  if (transactionSnapshot.size > accountTransactionLimit) {
+  if (transactionSnapshot.size > maxAccountTransactions) {
     throw new HttpError(
       413,
       "account_history_limit_exceeded",
@@ -67,7 +64,7 @@ router.get("/transactions", authenticate, async (request, response) => {
     transactionSchema.parse(document.data()),
   );
   const views = parsedTransactions
-    .map((item) => buildViewBody(item, wallet.timeZone))
+    .map((item) => transactionView(item, wallet.timeZone))
     .filter((item) => {
       const date = item.effectiveDate ?? item.dueDate;
       if (from !== undefined && date < from) return false;

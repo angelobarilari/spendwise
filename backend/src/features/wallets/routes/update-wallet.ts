@@ -2,7 +2,7 @@ import { Router } from "express";
 import { updateWalletSchema, walletSchema } from "@spendwise/contracts";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
-import { idempotentResult, runIdempotent } from "../../../lib/idempotency.js";
+import { runIdempotent } from "../../../lib/idempotency/run-idempotent.js";
 import { HttpError } from "../../../lib/http-error.js";
 import { parseBody } from "../../../lib/request-validation.js";
 import { getRefs, missingWallet } from "../wallet-common.js";
@@ -38,7 +38,7 @@ router.patch("/wallet", authenticate, async (request, response) => {
         ...updated,
         updatedAt: new Date().toISOString(),
       });
-      return idempotentResult(200, updated);
+      return { status: 200, body: updated };
     },
   });
   response.status(result.status).json(result.body);

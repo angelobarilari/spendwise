@@ -11,7 +11,7 @@ import { civilDateAt } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
 import { firestore } from "../../../lib/firebase-admin.js";
-import { idempotentResult, runIdempotent } from "../../../lib/idempotency.js";
+import { runIdempotent } from "../../../lib/idempotency/run-idempotent.js";
 import { HttpError } from "../../../lib/http-error.js";
 import { parseBody } from "../../../lib/request-validation.js";
 import { maxRecurrences, getPathId, requireRecurrence } from "../recurrence-common.js";
@@ -136,7 +136,7 @@ router.patch("/recurrences/:id", authenticate, async (request, response) => {
         requestId: response.locals.requestId,
         createdAt: FieldValue.serverTimestamp(),
       });
-      return idempotentResult(200, updated);
+      return { status: 200, body: updated };
     },
   });
   response.status(result.status).json(result.body);

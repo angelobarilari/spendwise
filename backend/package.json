@@ -23,6 +23,6 @@
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "test:compile": "tsc --project tsconfig.tests.json",
     "seed": "node scripts/seed-emulator.mjs",
-    "test": "npm run build && npm run test:compile && node --test test-build/app.test.js test-build/request-validation.test.js"
+    "test": "npm run build && npm run test:compile && node --test test-build/app.test.js test-build/request-validation.test.js test-build/idempotency.test.js"
   }
 }

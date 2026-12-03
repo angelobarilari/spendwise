@@ -4,16 +4,13 @@ import { assertEffectiveDateAllowed, recurrenceOccurrencesBetween } from "@spend
 import { authenticate } from "../../../middleware/authenticate.js";
 import { getUid } from "../../../lib/auth-context.js";
 import { firestore } from "../../../lib/firebase-admin.js";
-import { idempotentResult, runIdempotent } from "../../../lib/idempotency.js";
+import { runIdempotent } from "../../../lib/idempotency/run-idempotent.js";
 import { HttpError } from "../../../lib/http-error.js";
 import { parseBody } from "../../../lib/request-validation.js";
-import {
-  accountTransactionLimit,
-  assertWalletCurrency,
-  buildViewBody,
-  getRefs,
-  requireWallet,
-} from "../transaction-common.js";
+import { maxAccountTransactions } from "../../../config/limits.js";
+import { transactionView } from "../transaction-mapping.js";
+import { assertWalletCurrency } from "../transaction-validation.js";
+import { getRefs, requireWallet } from "../transaction-firestore.js";
 
 const router = Router();
 
@@ -32,7 +29,7 @@ router.post("/transactions", authenticate, async (request, response) => {
       const [walletSnapshot, existingTransaction, currentTransactions] = await Promise.all([
         transaction.get(walletRef),
         transaction.get(transactionRef),
-        transaction.get(transactionCollection.limit(accountTransactionLimit + 1)),
+        transaction.get(transactionCollection.limit(maxAccountTransactions + 1)),
       ]);
       const wallet = requireWallet(walletSnapshot);
       if (existingTransaction.exists) {
@@ -42,7 +39,7 @@ router.post("/transactions", authenticate, async (request, response) => {
           "This transaction ID already exists.",
         );
       }
-      if (currentTransactions.size >= accountTransactionLimit) {
+      if (currentTransactions.size >= maxAccountTransactions) {
         throw new HttpError(
           409,
           "account_history_limit_exceeded",
@@ -146,9 +143,9 @@ router.post("/transactions", authenticate, async (request, response) => {
         createdAt: now,
         updatedAt: now,
       });
-      const body = buildViewBody(created, wallet.timeZone);
+      const body = transactionView(created, wallet.timeZone);
       transaction.create(transactionRef, created);
-      return idempotentResult(201, body);
+      return { status: 201, body };
     },
   });
   response.status(result.status).json(result.body);

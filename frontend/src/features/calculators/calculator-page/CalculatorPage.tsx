@@ -14,8 +14,8 @@ import {
 import { civilDateSchema } from "@spendwise/contracts";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "../../../components/ui/button";
+import { FormField } from "../../../components/ui/form-field";
 import { Input } from "../../../components/ui/input";
-import { Label } from "../../../components/ui/label";
 import { Select } from "../../../components/ui/select";
 import { formatMoney, parseAmountToMinorUnits } from "../../../lib/money";
 import { calculatorTools, type CalculatorToolId } from "../data/calculator-tools";
@@ -64,98 +64,111 @@ export function CalculatorPage({ toolId }: Props) {
         expenses,
       };
 
-      if (toolId === "daily-budget") {
-        const budget = calculateDailyBudget(common);
-        setResult({
-          title: <Trans>Estimated available per day</Trans>,
-          details:
-            budget.dailyBudgetMinor === null ? (
-              <Trans>Choose a future date to calculate a daily amount.</Trans>
-            ) : (
-              <p className="text-4xl font-extrabold text-emerald-800">
-                {formatMoney(budget.dailyBudgetMinor, currency, locale)}
-              </p>
+      switch (toolId) {
+        case "daily-budget": {
+          const budget = calculateDailyBudget(common);
+          setResult({
+            title: <Trans>Estimated available per day</Trans>,
+            details:
+              budget.dailyBudgetMinor === null ? (
+                <Trans>Choose a future date to calculate a daily amount.</Trans>
+              ) : (
+                <p className="text-4xl font-extrabold text-emerald-800">
+                  {formatMoney(budget.dailyBudgetMinor, currency, locale)}
+                </p>
+              ),
+          });
+          break;
+        }
+        case "affordability": {
+          const impact = calculatePurchaseImpact({
+            ...common,
+            purchaseAmountMinor: parseAmountToMinorUnits(purchaseInput),
+          });
+          setResult({
+            title: <Trans>After this purchase</Trans>,
+            details: (
+              <div className="space-y-2">
+                <p className="text-3xl font-extrabold text-emerald-800">
+                  {impact.after.dailyBudgetMinor === null ? (
+                    <Trans>No eligible days in this plan</Trans>
+                  ) : (
+                    formatMoney(impact.after.dailyBudgetMinor, currency, locale)
+                  )}
+                </p>
+                <p className="text-sm text-slate-600">
+                  {impact.createsDeficit ? (
+                    <Trans>This purchase creates a shortfall against bills and reserve.</Trans>
+                  ) : (
+                    <Trans>
+                      Daily estimate changes by{" "}
+                      {formatMoney(impact.dailyBudgetChangeMinor ?? 0, currency, locale)}.
+                    </Trans>
+                  )}
+                </p>
+              </div>
             ),
-        });
-      } else if (toolId === "affordability") {
-        const impact = calculatePurchaseImpact({
-          ...common,
-          purchaseAmountMinor: parseAmountToMinorUnits(purchaseInput),
-        });
-        setResult({
-          title: <Trans>After this purchase</Trans>,
-          details: (
-            <div className="space-y-2">
-              <p className="text-3xl font-extrabold text-emerald-800">
-                {impact.after.dailyBudgetMinor === null ? (
-                  <Trans>No eligible days in this plan</Trans>
-                ) : (
-                  formatMoney(impact.after.dailyBudgetMinor, currency, locale)
-                )}
-              </p>
-              <p className="text-sm text-slate-600">
-                {impact.createsDeficit ? (
-                  <Trans>This purchase creates a shortfall against bills and reserve.</Trans>
-                ) : (
-                  <Trans>
-                    Daily estimate changes by{" "}
-                    {formatMoney(impact.dailyBudgetChangeMinor ?? 0, currency, locale)}.
-                  </Trans>
-                )}
-              </p>
-            </div>
-          ),
-        });
-      } else if (toolId === "runway") {
-        const availableFundsMinor = Math.max(currentBalanceMinor - reserveMinor, 0);
-        const runway = calculateFinancialRunway({
-          currency,
-          availableFundsMinor,
-          monthlyEssentialExpensesMinor: parseAmountToMinorUnits(monthlyCostInput),
-        });
-        setResult({
-          title: <Trans>Estimated financial runway</Trans>,
-          details:
-            runway.estimatedDays === null ? (
-              <Trans>Add monthly essential expenses to estimate your runway.</Trans>
-            ) : (
-              <p className="text-4xl font-extrabold text-emerald-800">
-                <Trans>{runway.estimatedDays} days</Trans>
-              </p>
+          });
+          break;
+        }
+        case "runway": {
+          const availableFundsMinor = Math.max(currentBalanceMinor - reserveMinor, 0);
+          const runway = calculateFinancialRunway({
+            currency,
+            availableFundsMinor,
+            monthlyEssentialExpensesMinor: parseAmountToMinorUnits(monthlyCostInput),
+          });
+          setResult({
+            title: <Trans>Estimated financial runway</Trans>,
+            details:
+              runway.estimatedDays === null ? (
+                <Trans>Add monthly essential expenses to estimate your runway.</Trans>
+              ) : (
+                <p className="text-4xl font-extrabold text-emerald-800">
+                  <Trans>{runway.estimatedDays} days</Trans>
+                </p>
+              ),
+          });
+          break;
+        }
+        case "payment-delay": {
+          const delay = calculatePaymentDelay({
+            currency,
+            currentBalanceMinor,
+            reserveMinor,
+            today,
+            expectedIncomeDate: target,
+            expectedIncomeAmountMinor: parseAmountToMinorUnits(incomeInput),
+            delayDays: Number(delayDays),
+            expenses,
+          });
+          setResult({
+            title: <Trans>Impact of the delayed payment</Trans>,
+            details: (
+              <div className="space-y-2">
+                <p className="text-3xl font-extrabold text-emerald-800">
+                  {delay.delayedBudget.dailyBudgetMinor === null ? (
+                    <Trans>No eligible days in this plan</Trans>
+                  ) : (
+                    formatMoney(delay.delayedBudget.dailyBudgetMinor, currency, locale)
+                  )}
+                </p>
+                <p className="text-sm text-slate-600">
+                  {delay.firstShortfallDate ? (
+                    <Trans>A shortfall may begin on {delay.firstShortfallDate}.</Trans>
+                  ) : (
+                    <Trans>No shortfall is projected before the delayed income date.</Trans>
+                  )}
+                </p>
+              </div>
             ),
-        });
-      } else {
-        const delay = calculatePaymentDelay({
-          currency,
-          currentBalanceMinor,
-          reserveMinor,
-          today,
-          expectedIncomeDate: target,
-          expectedIncomeAmountMinor: parseAmountToMinorUnits(incomeInput),
-          delayDays: Number(delayDays),
-          expenses,
-        });
-        setResult({
-          title: <Trans>Impact of the delayed payment</Trans>,
-          details: (
-            <div className="space-y-2">
-              <p className="text-3xl font-extrabold text-emerald-800">
-                {delay.delayedBudget.dailyBudgetMinor === null ? (
-                  <Trans>No eligible days in this plan</Trans>
-                ) : (
-                  formatMoney(delay.delayedBudget.dailyBudgetMinor, currency, locale)
-                )}
-              </p>
-              <p className="text-sm text-slate-600">
-                {delay.firstShortfallDate ? (
-                  <Trans>A shortfall may begin on {delay.firstShortfallDate}.</Trans>
-                ) : (
-                  <Trans>No shortfall is projected before the delayed income date.</Trans>
-                )}
-              </p>
-            </div>
-          ),
-        });
+          });
+          break;
+        }
+        default: {
+          const unsupportedTool: never = toolId;
+          throw new Error(`Unsupported calculator tool: ${unsupportedTool}`);
+        }
       }
     } catch (calculationError) {
       if (!(calculationError instanceof RangeError)) throw calculationError;
@@ -188,7 +201,7 @@ export function CalculatorPage({ toolId }: Props) {
           onSubmit={calculate}
           className="mt-8 grid gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:p-8"
         >
-          <Field label={<Trans>Currency</Trans>} htmlFor="currency">
+          <FormField label={<Trans>Currency</Trans>} htmlFor="currency">
             <Select
               id="currency"
               value={currency}
@@ -206,8 +219,8 @@ export function CalculatorPage({ toolId }: Props) {
                 </option>
               ))}
             </Select>
-          </Field>
-          <Field label={<Trans>Current balance</Trans>} htmlFor="balance">
+          </FormField>
+          <FormField label={<Trans>Current balance</Trans>} htmlFor="balance">
             <Input
               id="balance"
               type="number"
@@ -216,8 +229,8 @@ export function CalculatorPage({ toolId }: Props) {
               onChange={(event) => setBalanceInput(event.currentTarget.value)}
               required
             />
-          </Field>
-          <Field label={<Trans>Reserve</Trans>} htmlFor="reserve">
+          </FormField>
+          <FormField label={<Trans>Reserve</Trans>} htmlFor="reserve">
             <Input
               id="reserve"
               type="number"
@@ -227,9 +240,9 @@ export function CalculatorPage({ toolId }: Props) {
               onChange={(event) => setReserveInput(event.currentTarget.value)}
               required
             />
-          </Field>
+          </FormField>
           {toolId !== "runway" && (
-            <Field label={<Trans>Next income date</Trans>} htmlFor="target-date">
+            <FormField label={<Trans>Next income date</Trans>} htmlFor="target-date">
               <Input
                 id="target-date"
                 type="date"
@@ -238,10 +251,10 @@ export function CalculatorPage({ toolId }: Props) {
                 onChange={(event) => setTargetDate(event.currentTarget.value)}
                 required
               />
-            </Field>
+            </FormField>
           )}
           {toolId !== "runway" && (
-            <Field label={<Trans>Bills due by that date</Trans>} htmlFor="bills">
+            <FormField label={<Trans>Bills due by that date</Trans>} htmlFor="bills">
               <Input
                 id="bills"
                 type="number"
@@ -251,10 +264,10 @@ export function CalculatorPage({ toolId }: Props) {
                 onChange={(event) => setBillsInput(event.currentTarget.value)}
                 required
               />
-            </Field>
+            </FormField>
           )}
           {toolId === "affordability" && (
-            <Field label={<Trans>Planned purchase</Trans>} htmlFor="purchase">
+            <FormField label={<Trans>Planned purchase</Trans>} htmlFor="purchase">
               <Input
                 id="purchase"
                 type="number"
@@ -264,10 +277,10 @@ export function CalculatorPage({ toolId }: Props) {
                 onChange={(event) => setPurchaseInput(event.currentTarget.value)}
                 required
               />
-            </Field>
+            </FormField>
           )}
           {toolId === "runway" && (
-            <Field label={<Trans>Monthly essential expenses</Trans>} htmlFor="monthly-cost">
+            <FormField label={<Trans>Monthly essential expenses</Trans>} htmlFor="monthly-cost">
               <Input
                 id="monthly-cost"
                 type="number"
@@ -277,11 +290,11 @@ export function CalculatorPage({ toolId }: Props) {
                 onChange={(event) => setMonthlyCostInput(event.currentTarget.value)}
                 required
               />
-            </Field>
+            </FormField>
           )}
           {toolId === "payment-delay" && (
             <>
-              <Field label={<Trans>Expected income amount</Trans>} htmlFor="income-amount">
+              <FormField label={<Trans>Expected income amount</Trans>} htmlFor="income-amount">
                 <Input
                   id="income-amount"
                   type="number"
@@ -291,8 +304,8 @@ export function CalculatorPage({ toolId }: Props) {
                   onChange={(event) => setIncomeInput(event.currentTarget.value)}
                   required
                 />
-              </Field>
-              <Field label={<Trans>Delay in days</Trans>} htmlFor="delay-days">
+              </FormField>
+              <FormField label={<Trans>Delay in days</Trans>} htmlFor="delay-days">
                 <Input
                   id="delay-days"
                   type="number"
@@ -302,7 +315,7 @@ export function CalculatorPage({ toolId }: Props) {
                   onChange={(event) => setDelayDays(event.currentTarget.value)}
                   required
                 />
-              </Field>
+              </FormField>
             </>
           )}
           <p className="text-sm leading-6 text-slate-600 sm:col-span-2">
@@ -328,22 +341,5 @@ export function CalculatorPage({ toolId }: Props) {
         </form>
       </div>
     </main>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: ReactNode;
-  htmlFor: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
-    </div>
   );
 }

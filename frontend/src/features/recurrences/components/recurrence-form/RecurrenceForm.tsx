@@ -7,8 +7,7 @@ import {
 } from "@spendwise/contracts";
 import { Trans } from "@lingui/react/macro";
 import { useEffect } from "react";
-import { useForm, type UseFormRegister } from "react-hook-form";
-import type { ReactNode } from "react";
+import { useForm } from "react-hook-form";
 import { civilDateAt } from "@spendwise/domain";
 import { Button } from "../../../../components/ui/button";
 import {
@@ -17,6 +16,7 @@ import {
   DialogRoot,
   DialogTitle,
 } from "../../../../components/ui/dialog";
+import { FieldError } from "../../../../components/ui/field-error";
 import { Input } from "../../../../components/ui/input";
 import { Label } from "../../../../components/ui/label";
 import { Select } from "../../../../components/ui/select";
@@ -26,6 +26,7 @@ import {
   recurrenceFormSchema,
   type RecurrenceFormValues,
 } from "../../schemas/recurrence-form-schema";
+import { RecurrenceDayInput } from "./RecurrenceDayInput";
 
 export function RecurrenceForm({
   open,
@@ -191,13 +192,13 @@ export function RecurrenceForm({
               </div>
               {form.watch("frequency") === "TWICE_MONTHLY" && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <DayInput
+                  <RecurrenceDayInput
                     id="recurrence-first-day"
                     label={<Trans>First day of month</Trans>}
                     name="firstDay"
                     register={form.register}
                   />
-                  <DayInput
+                  <RecurrenceDayInput
                     id="recurrence-second-day"
                     label={<Trans>Second day of month</Trans>}
                     name="secondDay"
@@ -264,31 +265,4 @@ function initialValues(recurrence: Recurrence | undefined, timeZone: string): Re
 
 function minorUnitsInput(amount: number): string {
   return `${Math.floor(amount / 100)}.${String(amount % 100).padStart(2, "0")}`;
-}
-
-function DayInput({
-  id,
-  label,
-  name,
-  register,
-}: {
-  id: string;
-  label: ReactNode;
-  name: "firstDay" | "secondDay";
-  register: UseFormRegister<RecurrenceFormValues>;
-}) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type="number" min="1" max="28" step="1" {...register(name)} />
-    </div>
-  );
-}
-
-function FieldError({ message }: { message: string | undefined }) {
-  return message ? (
-    <p role="alert" className="text-sm text-red-700">
-      {message}
-    </p>
-  ) : null;
 }

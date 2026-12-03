@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { civilDateAt } from "@spendwise/domain";
 import { Button } from "../../../../components/ui/button";
+import { FieldError } from "../../../../components/ui/field-error";
 import {
   DialogContent,
   DialogDescription,
@@ -266,12 +267,4 @@ function formatMinorUnitsInput(amountMinor: number): string {
   const amount = BigInt(amountMinor);
   const absolute = amount < 0n ? -amount : amount;
   return `${amount < 0n ? "-" : ""}${absolute / 100n}.${(absolute % 100n).toString().padStart(2, "0")}`;
-}
-
-function FieldError({ message }: { message: string | undefined }) {
-  return message ? (
-    <p role="alert" className="text-sm text-red-700">
-      {message}
-    </p>
-  ) : null;
 }

@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { useForm } from "react-hook-form";
 import { SUPPORTED_CURRENCIES } from "@spendwise/domain";
 import { Button } from "../../../components/ui/button";
+import { FieldError } from "../../../components/ui/field-error";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { Select } from "../../../components/ui/select";
@@ -120,12 +121,4 @@ export function WalletSetup({ uid }: { uid: string }) {
       </form>
     </main>
   );
-}
-
-function FieldError({ message }: { message: string | undefined }) {
-  return message ? (
-    <p role="alert" className="text-sm text-red-700">
-      {message}
-    </p>
-  ) : null;
 }

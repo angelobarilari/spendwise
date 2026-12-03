@@ -1,8 +1,6 @@
 import { firestore } from "../../lib/firebase-admin.js";
 import { HttpError } from "../../lib/http-error.js";
 
-export const accountTransactionLimit = 400;
-
 export function getRefs(uid: string) {
   const userRef = firestore.collection("users").doc(uid);
   return {

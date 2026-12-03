@@ -22,6 +22,7 @@ export function ToolsPage() {
             Choose a calculator to explore a financial decision using your own assumptions.
           </Trans>
         </p>
+
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {calculatorToolIds.map((id) => {
             const { icon: Icon, title, description } = calculatorTools[id];
