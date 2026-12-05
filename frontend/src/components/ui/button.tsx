@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "outline" | "light";
-  size?: "sm" | "md" | "lg";
+  size?: "icon" | "sm" | "md" | "lg";
   children: ReactNode;
 };
 
@@ -13,6 +13,7 @@ const variantClasses = {
 };
 
 const sizeClasses = {
+  icon: "size-9 p-0",
   sm: "min-h-9 px-4 text-sm",
   md: "min-h-11 px-5 text-sm",
   lg: "min-h-12 px-6 text-base",

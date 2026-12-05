@@ -12,7 +12,7 @@ export function DashboardStatusCards({
 }) {
   const locale = document.documentElement.lang;
   return (
-    <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <DashboardStatusCard
         label={<Trans>Current balance</Trans>}
         value={formatMoney(overview.currentBalanceMinor, wallet.currency, locale)}
@@ -20,6 +20,10 @@ export function DashboardStatusCards({
       <DashboardStatusCard
         label={<Trans>Reserve</Trans>}
         value={formatMoney(overview.reserveMinor, wallet.currency, locale)}
+      />
+      <DashboardStatusCard
+        label={<Trans>Expected income</Trans>}
+        value={formatMoney(overview.expectedIncomeMinor, wallet.currency, locale)}
       />
       <DashboardStatusCard
         label={<Trans>Upcoming commitments</Trans>}

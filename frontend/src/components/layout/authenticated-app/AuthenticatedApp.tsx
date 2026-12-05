@@ -49,29 +49,30 @@ export function AuthenticatedApp({ uid, email }: { uid: string; email: string })
   return (
     <div className="min-h-screen bg-[#f7f8f5]">
       <header className="border-b border-emerald-950/10 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
           <Link
             to="/app/dashboard"
             search={(previous) => ({ targetDate: previous.targetDate })}
-            className="flex items-center gap-2 font-extrabold text-emerald-950"
+            className="flex shrink-0 items-center gap-2 font-extrabold text-emerald-950"
           >
             <WalletCards aria-hidden="true" className="size-5 text-emerald-700" />
-            spendwise
+            <span className="hidden sm:inline">spendwise</span>
           </Link>
           <AccountNavigation />
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <span className="hidden max-w-40 truncate text-xs text-slate-500 sm:block">
               {email}
             </span>
             <LocaleSwitcher />
             <Button
               type="button"
-              size="sm"
+              size="icon"
               variant="outline"
               aria-label="Sign out"
+              className="shrink-0 sm:size-auto sm:min-h-9 sm:px-4"
               onClick={() => void handleSignOut()}
             >
-              <LogOut aria-hidden="true" className="size-4" />
+              <LogOut aria-hidden="true" className="size-5 shrink-0" />
               <span className="hidden sm:inline">
                 <Trans>Sign out</Trans>
               </span>

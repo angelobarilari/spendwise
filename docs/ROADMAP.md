@@ -163,6 +163,10 @@ Automated checks use assertions for financial behavior rather than screenshots. 
 **Objective:** verify users understand the estimate and can use the account-backed flow safely.
 **Dependencies:** Phase 4 and privacy review.
 
+### Current status — 2026-12-05
+
+**Owner decision: Phase 5 is accepted as complete for project progression based on manual testing.** The product owner reports that the tested flows appear to work normally. Controlled-user tasks and comprehension checks were not reported, so this status records owner acceptance rather than claiming independent user-research evidence. The unchecked research deliverables remain optional follow-up; revisit them if usability concerns emerge or before making claims about validated user understanding.
+
 ### Deliverables
 
 - [ ] Run consented tasks with synthetic or participant-controlled records.
@@ -173,7 +177,7 @@ Automated checks use assertions for financial behavior rather than screenshots. 
 
 ### Exit gate
 
-Users can complete the main task and explain forecast vs actual and server-confirmed data. Unresolved confusion blocks public promotion until copy/rules are corrected.
+The owner accepted this phase for progression to Phase 6 based on manual testing. Controlled-user comprehension remains unverified; do not treat this acceptance as evidence that users understand forecast vs actual or server-confirmed data. Resolve any observed confusion before public promotion.
 
 ## Phase 6 — Prepare the online MVP release and operations
 

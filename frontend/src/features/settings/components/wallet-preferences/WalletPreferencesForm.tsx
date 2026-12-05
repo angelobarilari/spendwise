@@ -128,9 +128,7 @@ export function WalletPreferencesForm({
           </p>
         )}
         {walletForm.formState.errors.root?.server && (
-          <p role="alert" className="text-sm text-red-700">
-            {walletForm.formState.errors.root.server.message}
-          </p>
+          <FieldError message={walletForm.formState.errors.root.server.message} />
         )}
         <Button type="submit" disabled={updateWallet.isPending}>
           <Trans>Save wallet</Trans>
@@ -172,9 +170,7 @@ export function WalletPreferencesForm({
           </p>
         )}
         {reserveForm.formState.errors.root?.server && (
-          <p role="alert" className="text-sm text-red-700">
-            {reserveForm.formState.errors.root.server.message}
-          </p>
+          <FieldError message={reserveForm.formState.errors.root.server.message} />
         )}
         <Button type="submit" disabled={updateReserve.isPending}>
           <Trans>Save reserve</Trans>

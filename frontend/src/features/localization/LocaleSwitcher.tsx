@@ -13,7 +13,7 @@ export function LocaleSwitcher() {
       </Label>
       <Select
         id="locale"
-        containerClassName="w-32"
+        containerClassName="w-28 sm:w-32"
         value={i18n.locale}
         onChange={(event) => {
           const locale = event.currentTarget.value;
@@ -24,7 +24,7 @@ export function LocaleSwitcher() {
           i18n.activate(locale);
           document.documentElement.lang = locale;
         }}
-        className="whitespace-nowrap border-slate-200 bg-white text-sm font-medium text-emerald-950"
+        className="whitespace-nowrap border-slate-200 bg-white text-xs font-medium text-emerald-950 sm:text-sm"
       >
         <option value="en">English</option>
         <option value="pt-BR">Português</option>
