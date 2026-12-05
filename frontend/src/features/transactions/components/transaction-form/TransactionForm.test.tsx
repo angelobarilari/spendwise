@@ -71,7 +71,7 @@ describe("TransactionForm", () => {
     const user = userEvent.setup();
     renderTransactionForm();
 
-    await user.type(await screen.findByLabelText("Description"), "Electricity");
+    await user.type(await screen.findByLabelText(/Description/), "Electricity");
     await user.type(screen.getByLabelText(/Expected amount/), "50");
     await user.click(screen.getByRole("checkbox", { name: /This movement already happened/ }));
     await user.type(screen.getByLabelText(/Amount paid/), "45");
@@ -103,7 +103,7 @@ describe("TransactionForm", () => {
     const user = userEvent.setup();
     renderTransactionForm(pendingTransaction);
 
-    const description = await screen.findByLabelText("Description");
+    const description = await screen.findByLabelText(/Description/);
     await user.clear(description);
     await user.type(description, "Updated electricity");
     fireEvent.change(screen.getByLabelText(/Expected amount/), { target: { value: "55" } });
@@ -117,5 +117,17 @@ describe("TransactionForm", () => {
         expectedAmountMinor: 5_500,
       }),
     });
+  });
+
+  it("allows saving a movement without a description", async () => {
+    const user = userEvent.setup();
+    renderTransactionForm();
+
+    fireEvent.change(screen.getByLabelText(/Expected amount/), { target: { value: "50" } });
+    await user.click(screen.getByRole("button", { name: "Save movement" }));
+
+    expect(mocks.createTransaction).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "", expectedAmountMinor: 5_000 }),
+    );
   });
 });

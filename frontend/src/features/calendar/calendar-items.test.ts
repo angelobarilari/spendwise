@@ -6,7 +6,7 @@ import {
 } from "@spendwise/contracts";
 import { recurrenceOccurrencesBetween } from "@spendwise/domain";
 import { describe, expect, it } from "vitest";
-import { createCalendarItems } from "./calendar-items";
+import { createCalendarItems, summarizeCalendarDay } from "./calendar-items";
 
 function makeRecurrence(overrides: Partial<Recurrence> = {}): Recurrence {
   return recurrenceSchema.parse({
@@ -103,5 +103,44 @@ describe("createCalendarItems", () => {
     );
     expect(items.filter((item) => !item.isForecast)).toHaveLength(1);
     expect(items.some((item) => item.description === "Canceled rent")).toBe(false);
+  });
+});
+
+describe("summarizeCalendarDay", () => {
+  it("totals incoming and outgoing amounts separately", () => {
+    const items = [
+      {
+        id: "income-1",
+        date: "2025-01-04",
+        description: "Payday",
+        type: "income" as const,
+        amountMinor: 250_000,
+        status: "PENDING" as const,
+        isForecast: false,
+      },
+      {
+        id: "income-2",
+        date: "2025-01-04",
+        description: "Side income",
+        type: "income" as const,
+        amountMinor: 15_000,
+        status: "PENDING" as const,
+        isForecast: true,
+      },
+      {
+        id: "expense-1",
+        date: "2025-01-04",
+        description: "Rent",
+        type: "expense" as const,
+        amountMinor: 120_000,
+        status: "PENDING" as const,
+        isForecast: false,
+      },
+    ];
+
+    expect(summarizeCalendarDay(items)).toEqual({
+      incomeMinor: 265_000,
+      expenseMinor: 120_000,
+    });
   });
 });

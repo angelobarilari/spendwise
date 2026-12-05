@@ -41,8 +41,15 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         await sendPasswordRecovery(values.email);
         setNotice(true);
       } else if (mode === "sign-up") {
-        await registerWithEmail(values.email, values.password);
-        setNotice(true);
+        const result = await registerWithEmail(values.email, values.password);
+        if (result === "verification-required") {
+          setNotice(true);
+        } else {
+          await navigate({
+            to: "/app/dashboard",
+            search: (previous) => ({ targetDate: previous.targetDate }),
+          });
+        }
       } else {
         await signInWithEmail(values.email, values.password);
         await navigate({

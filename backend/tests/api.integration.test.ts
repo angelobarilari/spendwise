@@ -627,6 +627,46 @@ test("recurrence API returns stable occurrences and links each materialized occu
   assert.equal(updatedOccurrences.occurrences[3].description, "Adjusted rent");
   assert.equal(updatedOccurrences.occurrences[3].expectedAmountMinor, 35000);
 
+  const shiftedOccurrenceDate = addCivilDays(today, 2);
+  const scheduleUpdateResponse = await fetch(`${apiV1Url}/recurrences/${recurrenceId}`, {
+    method: "PATCH",
+    headers: {
+      authorization: `Bearer ${user.idToken}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      idempotencyKey: randomUUID(),
+      expectedVersion: 2,
+      anchorDate: shiftedOccurrenceDate,
+    }),
+  });
+  assert.equal(scheduleUpdateResponse.status, 200);
+  assert.equal((await scheduleUpdateResponse.json()).version, 3);
+
+  const shiftedOccurrencesResponse = await fetch(
+    `${apiV1Url}/recurrences/${recurrenceId}/occurrences?from=${today}&to=${addCivilDays(today, 14)}`,
+    { headers: { authorization: `Bearer ${user.idToken}` } },
+  );
+  const shiftedOccurrences = await shiftedOccurrencesResponse.json();
+  const shiftedOccurrence = shiftedOccurrences.occurrences.find(
+    (item: { date: string }) => item.date === shiftedOccurrenceDate,
+  );
+  const unchangedTodayOccurrence = shiftedOccurrences.occurrences.find(
+    (item: { date: string }) => item.date === today,
+  );
+  assert.equal(shiftedOccurrence.transaction.dueDate, shiftedOccurrenceDate);
+  assert.equal(
+    shiftedOccurrence.transaction.occurrenceId,
+    `${recurrenceId}:${shiftedOccurrenceDate}`,
+  );
+  assert.equal(unchangedTodayOccurrence.transaction.dueDate, today);
+  assert.equal(
+    shiftedOccurrences.occurrences.some(
+      (item: { date: string }) => item.date === futureOccurrenceDate,
+    ),
+    false,
+  );
+
   const incomeAnchorDate = addCivilDays(anchorDate, 14);
   const incomeRecurrenceId = randomUUID();
   const incomeRecurrenceResponse = await fetch(`${apiV1Url}/recurrences`, {
@@ -649,15 +689,104 @@ test("recurrence API returns stable occurrences and links each materialized occu
   });
   assert.equal(incomeRecurrenceResponse.status, 201);
 
+  const materializedIncomeResponse = await fetch(`${apiV1Url}/transactions`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${user.idToken}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      id: randomUUID(),
+      idempotencyKey: randomUUID(),
+      type: "income",
+      description: "Paycheck",
+      expectedAmountMinor: 100000,
+      currency: "BRL",
+      dueDate: incomeAnchorDate,
+      recurrenceId: incomeRecurrenceId,
+      occurrenceId: `${incomeRecurrenceId}:${incomeAnchorDate}`,
+    }),
+  });
+  assert.equal(materializedIncomeResponse.status, 201);
+
+  const plannedIncomeResponse = await fetch(`${apiV1Url}/transactions`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${user.idToken}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      id: randomUUID(),
+      idempotencyKey: randomUUID(),
+      type: "income",
+      description: "",
+      expectedAmountMinor: 22000,
+      currency: "BRL",
+      dueDate: incomeAnchorDate,
+    }),
+  });
+  assert.equal(plannedIncomeResponse.status, 201);
+
   const overviewResponse = await fetch(`${apiV1Url}/financial-overview`, {
     headers: { authorization: `Bearer ${user.idToken}` },
   });
   assert.equal(overviewResponse.status, 200);
   const overview = await overviewResponse.json();
   assert.equal(overview.targetDate, incomeAnchorDate);
+  assert.equal(overview.expectedIncomeMinor, 122000);
   assert.equal(overview.commitmentsMinor, 95000);
   assert.equal(overview.freeBalanceMinor, 30000);
   assert.equal(overview.dailyBudgetMinor, Math.floor(30000 / 7));
+
+  const confirmedOccurrenceDate = addCivilDays(today, 9);
+  const confirmedOccurrenceResponse = await fetch(`${apiV1Url}/transactions`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${user.idToken}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      id: randomUUID(),
+      idempotencyKey: randomUUID(),
+      type: "expense",
+      description: "Adjusted rent",
+      expectedAmountMinor: 35000,
+      currency: "BRL",
+      dueDate: confirmedOccurrenceDate,
+      status: "CONFIRMED",
+      confirmedAmountMinor: 35000,
+      effectiveDate: confirmedOccurrenceDate,
+      recurrenceId,
+      occurrenceId: `${recurrenceId}:${confirmedOccurrenceDate}`,
+    }),
+  });
+  assert.equal(confirmedOccurrenceResponse.status, 201);
+
+  const secondScheduleDate = addCivilDays(today, 3);
+  const secondScheduleUpdateResponse = await fetch(`${apiV1Url}/recurrences/${recurrenceId}`, {
+    method: "PATCH",
+    headers: {
+      authorization: `Bearer ${user.idToken}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      idempotencyKey: randomUUID(),
+      expectedVersion: 3,
+      anchorDate: secondScheduleDate,
+    }),
+  });
+  assert.equal(secondScheduleUpdateResponse.status, 200);
+
+  const immutableOccurrencesResponse = await fetch(
+    `${apiV1Url}/recurrences/${recurrenceId}/occurrences?from=${today}&to=${addCivilDays(today, 20)}`,
+    { headers: { authorization: `Bearer ${user.idToken}` } },
+  );
+  const immutableOccurrences = await immutableOccurrencesResponse.json();
+  const confirmedOccurrence = immutableOccurrences.occurrences.find(
+    (item: { date: string }) => item.date === confirmedOccurrenceDate,
+  );
+  assert.equal(confirmedOccurrence.transaction.dueDate, confirmedOccurrenceDate);
+  assert.equal(confirmedOccurrence.transaction.status, "CONFIRMED");
 
   const accountExportResponse = await fetch(`${apiV1Url}/account/export`, {
     headers: { authorization: `Bearer ${user.idToken}` },

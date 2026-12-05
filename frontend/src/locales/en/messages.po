@@ -100,7 +100,7 @@ msgstr "Amount paid"
 msgid "Amount received"
 msgstr "Amount received"
 
-#: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "An account with this email already exists."
 msgstr "An account with this email already exists."
 
@@ -108,7 +108,7 @@ msgstr "An account with this email already exists."
 msgid "Anchor date"
 msgstr "Anchor date"
 
-#: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Authentication could not be completed. Check your connection and try again."
 msgstr "Authentication could not be completed. Check your connection and try again."
 
@@ -145,7 +145,7 @@ msgstr "Calculate"
 #~ msgid "Calculator setup will be added in the next implementation phase."
 #~ msgstr "Calculator setup will be added in the next implementation phase."
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/account-navigation/AccountNavigation.tsx
 #: src/features/calendar/calendar-page/CalendarPage.tsx
 msgid "Calendar"
 msgstr "Calendar"
@@ -176,6 +176,7 @@ msgstr "Cancel pending movement"
 msgid "Cancel this pending movement?"
 msgstr "Cancel this pending movement?"
 
+#: src/features/transactions/components/transaction-status-badge/TransactionStatusBadge.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Canceled"
 msgstr "Canceled"
@@ -188,6 +189,7 @@ msgstr "Changing the time zone does not change any saved civil dates."
 msgid "Check the Firebase settings in your local environment and try again."
 msgstr "Check the Firebase settings in your local environment and try again."
 
+#: src/components/ui/field-error.tsx
 #: src/features/calculators/calculator-page/CalculatorPage.tsx
 msgid "Check the values and try again."
 msgstr "Check the values and try again."
@@ -200,6 +202,10 @@ msgstr "Check your inbox to verify your email before signing in."
 msgid "Choose a calculator to explore a financial decision using your own assumptions."
 msgstr "Choose a calculator to explore a financial decision using your own assumptions."
 
+#: src/components/ui/field-error.tsx
+msgid "Choose a future date for the next occurrence."
+msgstr "Choose a future date for the next occurrence."
+
 #: src/features/calculators/calculator-page/CalculatorPage.tsx
 msgid "Choose a future date to calculate a daily amount."
 msgstr "Choose a future date to calculate a daily amount."
@@ -209,6 +215,7 @@ msgid "Choose a new due date"
 msgstr "Choose a new due date"
 
 #: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Choose a password with at least eight characters."
 msgstr "Choose a password with at least eight characters."
 
@@ -253,6 +260,7 @@ msgstr "Confirm received"
 msgid "Confirm this movement?"
 msgstr "Confirm this movement?"
 
+#: src/features/transactions/components/transaction-status-badge/TransactionStatusBadge.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Confirmed"
 msgstr "Confirmed"
@@ -269,7 +277,7 @@ msgstr "Correct"
 msgid "Correct confirmed details"
 msgstr "Correct confirmed details"
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/authenticated-app/AuthenticatedApp.tsx
 msgid "Could not sign out. Please try again."
 msgstr "Could not sign out. Please try again."
 
@@ -331,8 +339,13 @@ msgstr "Delete account"
 
 #: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
 #: src/features/transactions/components/transaction-form/TransactionForm.tsx
-msgid "Description"
-msgstr "Description"
+#~ msgid "Description"
+#~ msgstr "Description"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/transaction-form/TransactionForm.tsx
+msgid "Description (optional)"
+msgstr "Description (optional)"
 
 #: src/features/transactions/components/due-reminder/DueReminderHost.tsx
 msgid "Does this movement still need attention?"
@@ -354,7 +367,7 @@ msgstr "Due date"
 msgid "Due today or overdue items stay pending until you confirm or reschedule them."
 msgstr "Due today or overdue items stay pending until you confirm or reschedule them."
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Edit"
 msgstr "Edit"
@@ -435,7 +448,7 @@ msgstr "Estimated available per day: {0} · {1} {2}"
 msgid "Estimated financial runway"
 msgstr "Estimated financial runway"
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 #: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
 msgid "Every two weeks"
 msgstr "Every two weeks"
@@ -453,6 +466,7 @@ msgstr "Expected amount"
 msgid "Expected expense"
 msgstr "Expected expense"
 
+#: src/features/dashboard/components/status-cards/DashboardStatusCards.tsx
 #: src/features/transactions/components/due-reminder/DueReminderHost.tsx
 msgid "Expected income"
 msgstr "Expected income"
@@ -461,9 +475,10 @@ msgstr "Expected income"
 msgid "Expected income amount"
 msgstr "Expected income amount"
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 #: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/MovementDescription.tsx
 #: src/features/transactions/components/transaction-form/TransactionForm.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Expense"
@@ -569,17 +584,18 @@ msgstr "Import is only available for an empty account. It does not merge with or
 msgid "In 14 days"
 msgstr "In 14 days"
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 #: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+#: src/features/transactions/components/MovementDescription.tsx
 #: src/features/transactions/components/transaction-form/TransactionForm.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Income"
 msgstr "Income"
 
 #: src/features/calendar/calendar-page/CalendarPage.tsx
-msgid "items"
-msgstr "items"
+#~ msgid "items"
+#~ msgstr "items"
 
 #: src/features/transactions/components/transaction-form/TransactionForm.tsx
 msgid "Keep editing later"
@@ -609,7 +625,7 @@ msgstr "Loading settings…"
 msgid "Loading transactions…"
 msgstr "Loading transactions…"
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/loading-page/LoadingPage.tsx
 msgid "Loading your account…"
 msgstr "Loading your account…"
 
@@ -621,7 +637,7 @@ msgstr "Loading your plan…"
 msgid "Make better choices"
 msgstr "Make better choices"
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 #: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
 msgid "Monthly"
 msgstr "Monthly"
@@ -645,6 +661,7 @@ msgid "Need to plan a one-time purchase or delayed payment?"
 msgstr "Need to plan a one-time purchase or delayed payment?"
 
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
+#: src/features/transactions/components/transaction-status-badge/TransactionStatusBadge.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Needs confirmation"
 msgstr "Needs confirmation"
@@ -664,6 +681,10 @@ msgstr "Next income"
 #: src/features/calculators/calculator-page/CalculatorPage.tsx
 msgid "Next income date"
 msgstr "Next income date"
+
+#: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
+msgid "Next occurrence date"
+msgstr "Next occurrence date"
 
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "No due movements need confirmation."
@@ -734,7 +755,7 @@ msgstr "Opening balance"
 msgid "or"
 msgstr "or"
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/account-navigation/AccountNavigation.tsx
 msgid "Overview"
 msgstr "Overview"
 
@@ -750,6 +771,7 @@ msgstr "Password"
 msgid "Payment delay"
 msgstr "Payment delay"
 
+#: src/features/transactions/components/transaction-status-badge/TransactionStatusBadge.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Pending"
 msgstr "Pending"
@@ -861,7 +883,7 @@ msgstr "Reset your password"
 msgid "Restore from this file"
 msgstr "Restore from this file"
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/authenticated-app/AuthenticatedApp.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -914,7 +936,7 @@ msgstr "Send reset link"
 msgid "Series changes apply to future pending occurrences. Today and overdue items stay individually editable."
 msgstr "Series changes apply to future pending occurrences. Today and overdue items stay individually editable."
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/account-navigation/AccountNavigation.tsx
 #: src/features/settings/settings-page/SettingsPage.tsx
 msgid "Settings"
 msgstr "Settings"
@@ -928,7 +950,7 @@ msgstr "Sign in"
 msgid "Sign in to see your plan and upcoming commitments."
 msgstr "Sign in to see your plan and upcoming commitments."
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/authenticated-app/AuthenticatedApp.tsx
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -953,6 +975,7 @@ msgid "Start with your current balance"
 msgstr "Start with your current balance"
 
 #: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 msgid "Stop future"
 msgstr "Stop future"
 
@@ -960,11 +983,11 @@ msgstr "Stop future"
 msgid "Stop future occurrences?"
 msgstr "Stop future occurrences?"
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 msgid "Stopped"
 msgstr "Stopped"
 
-#: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "The email or password is incorrect."
 msgstr "The email or password is incorrect."
 
@@ -981,6 +1004,7 @@ msgid "The original value is preserved in the audit history."
 msgstr "The original value is preserved in the audit history."
 
 #: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "The passwords do not match."
 msgstr "The passwords do not match."
 
@@ -1017,16 +1041,16 @@ msgstr "This movement already happened"
 msgid "This purchase creates a shortfall against bills and reserve."
 msgstr "This purchase creates a shortfall against bills and reserve."
 
-#: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Too many attempts. Wait a little and try again."
 msgstr "Too many attempts. Wait a little and try again."
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/account-navigation/AccountNavigation.tsx
 #: src/features/transactions/transactions-page/TransactionsPage.tsx
 msgid "Transactions"
 msgstr "Transactions"
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/authenticated-app/AuthenticatedApp.tsx
 msgid "Try again."
 msgstr "Try again."
 
@@ -1034,7 +1058,7 @@ msgstr "Try again."
 msgid "Try the free tools"
 msgstr "Try the free tools"
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 #: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
 msgid "Twice monthly"
 msgstr "Twice monthly"
@@ -1047,7 +1071,7 @@ msgstr "Type DELETE to confirm"
 msgid "Upcoming commitments"
 msgstr "Upcoming commitments"
 
-#: src/features/auth/auth-page/AuthPage.tsx
+#: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Verify your email before signing in."
 msgstr "Verify your email before signing in."
 
@@ -1077,7 +1101,7 @@ msgstr "Wallet name"
 msgid "Wallet settings saved."
 msgstr "Wallet settings saved."
 
-#: src/components/layout/AppShell.tsx
+#: src/components/layout/authenticated-app/AuthenticatedApp.tsx
 msgid "We could not load your wallet"
 msgstr "We could not load your wallet"
 
@@ -1085,7 +1109,7 @@ msgstr "We could not load your wallet"
 msgid "We will email a password reset link if the account exists."
 msgstr "We will email a password reset link if the account exists."
 
-#: src/features/calendar/calendar-page/CalendarPage.tsx
+#: src/features/calendar/components/recurrence-row/RecurrenceRow.tsx
 #: src/features/recurrences/components/recurrence-form/RecurrenceForm.tsx
 msgid "Weekly"
 msgstr "Weekly"

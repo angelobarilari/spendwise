@@ -105,9 +105,9 @@ export function WalletSetup({ uid }: { uid: string }) {
           </div>
         </div>
         {form.formState.errors.root?.server && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
-            {form.formState.errors.root.server.message}
-          </p>
+          <div className="rounded-xl bg-red-50 p-3 text-red-800">
+            <FieldError message={form.formState.errors.root.server.message} />
+          </div>
         )}
         <p className="text-sm leading-6 text-slate-600">
           <Trans>

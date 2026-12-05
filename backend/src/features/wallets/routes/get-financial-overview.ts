@@ -13,6 +13,7 @@ import {
   addCivilDays,
   civilDateAt,
   recurrenceOccurrencesBetween,
+  toSafeMinorUnits,
   type FinancialTransaction,
 } from "@spendwise/domain";
 import { authenticate } from "../../../middleware/authenticate.js";
@@ -152,6 +153,47 @@ router.get("/financial-overview", authenticate, async (request, response) => {
     ? reserveSchema.parse(reserveSnapshot.data())
     : reserveSchema.parse({ amountMinor: 0, version: 1 });
   const budgetTargetDate = targetDate ?? today;
+  let expectedIncomeTotal = 0n;
+  for (const transaction of transactions) {
+    if (
+      transaction.type === "income" &&
+      transaction.status === "PENDING" &&
+      transaction.dueDate > today &&
+      transaction.dueDate <= budgetTargetDate
+    ) {
+      expectedIncomeTotal += BigInt(transaction.expectedAmountMinor);
+    }
+  }
+  let generatedIncomeCount = 0;
+  if (budgetTargetDate > today) {
+    for (const recurrence of recurrences) {
+      if (recurrence.status !== "ACTIVE" || recurrence.type !== "income") continue;
+      const occurrences = recurrenceOccurrencesBetween({
+        seriesId: recurrence.id,
+        frequency: recurrence.frequency,
+        anchorDate: recurrence.anchorDate,
+        ...(recurrence.twiceMonthlyDays === undefined
+          ? {}
+          : { twiceMonthlyDays: recurrence.twiceMonthlyDays }),
+        fromDate: addCivilDays(today, 1),
+        toDate: budgetTargetDate,
+        ...(recurrence.endDate === undefined ? {} : { endDate: recurrence.endDate }),
+      });
+      for (const occurrence of occurrences) {
+        if (materializedOccurrences.has(occurrence.occurrenceId)) continue;
+        generatedIncomeCount += 1;
+        if (generatedIncomeCount > maxAccountTransactions) {
+          throw new HttpError(
+            413,
+            "recurrence_occurrence_limit_exceeded",
+            "The selected target contains too many unmaterialized recurring incomes.",
+          );
+        }
+        expectedIncomeTotal += BigInt(recurrence.expectedAmountMinor);
+      }
+    }
+  }
+  const expectedIncomeMinor = toSafeMinorUnits(expectedIncomeTotal, "expectedIncomeMinor");
   const expenses = transactions
     .filter((value) => value.type === "expense")
     .map((value) => {
@@ -221,6 +263,7 @@ router.get("/financial-overview", authenticate, async (request, response) => {
     currentBalanceMinor,
     reserveMinor: reserve.amountMinor,
     targetDate: targetDate ?? null,
+    expectedIncomeMinor,
     commitmentsMinor: budget.commitmentsMinor,
     freeBalanceMinor: budget.freeBalanceMinor,
     deficitMinor: budget.deficitMinor,

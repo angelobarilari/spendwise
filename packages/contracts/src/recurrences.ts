@@ -13,7 +13,7 @@ export const recurrenceSchema = z
   .object({
     id: entityIdSchema,
     type: z.enum(["income", "expense"]),
-    description: z.string().trim().min(1).max(160),
+    description: z.string().trim().max(160),
     expectedAmountMinor: positiveMoneyMinorSchema,
     currency: currencySchema,
     frequency: z.enum(["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]),
@@ -70,7 +70,7 @@ export const createRecurrenceSchema = z
     id: entityIdSchema,
     idempotencyKey: idempotencyKeySchema,
     type: z.enum(["income", "expense"]),
-    description: z.string().trim().min(1).max(160),
+    description: z.string().trim().max(160),
     expectedAmountMinor: positiveMoneyMinorSchema,
     currency: currencySchema,
     frequency: z.enum(["WEEKLY", "BIWEEKLY", "TWICE_MONTHLY", "MONTHLY"]),
@@ -123,16 +123,34 @@ export const updateRecurrenceSchema = z
     idempotencyKey: idempotencyKeySchema,
     expectedVersion: versionSchema,
     expectedAmountMinor: positiveMoneyMinorSchema.optional(),
-    description: z.string().trim().min(1).max(160).optional(),
+    description: z.string().trim().max(160).optional(),
+    anchorDate: civilDateSchema.optional(),
+    twiceMonthlyDays: z
+      .tuple([z.number().int().min(1).max(28), z.number().int().min(1).max(28)])
+      .optional(),
     endDate: civilDateSchema.nullable().optional(),
     status: z.enum(["ACTIVE", "CANCELED"]).optional(),
     note: z.string().trim().max(500).nullable().optional(),
   })
   .strict()
+  .superRefine((value, context) => {
+    if (
+      value.twiceMonthlyDays !== undefined &&
+      value.twiceMonthlyDays[0] >= value.twiceMonthlyDays[1]
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Twice-monthly days must be distinct and ascending",
+        path: ["twiceMonthlyDays"],
+      });
+    }
+  })
   .refine(
     (value) =>
       value.expectedAmountMinor !== undefined ||
       value.description !== undefined ||
+      value.anchorDate !== undefined ||
+      value.twiceMonthlyDays !== undefined ||
       value.endDate !== undefined ||
       value.status !== undefined ||
       value.note !== undefined,
@@ -145,7 +163,7 @@ export const recurrenceOccurrenceSchema = z
     recurrenceId: entityIdSchema,
     date: civilDateSchema,
     type: z.enum(["income", "expense"]),
-    description: z.string().trim().min(1).max(160),
+    description: z.string().trim().max(160),
     expectedAmountMinor: positiveMoneyMinorSchema,
     currency: currencySchema,
     note: z.string().trim().max(500).optional(),

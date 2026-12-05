@@ -5,8 +5,11 @@ import {
   accountImportSchema,
   apiHealthResponseSchema,
   civilDateSchema,
+  createRecurrenceSchema,
+  createTransactionSchema,
   createWalletResponseSchema,
   transactionSchema,
+  updateRecurrenceSchema,
 } from "../.build/index.js";
 
 test("civil date contracts reject impossible dates", () => {
@@ -87,6 +90,39 @@ test("confirmed transactions require actual amounts and effective dates", () => 
     dueDate: "2026-12-20",
     status: "CONFIRMED",
     version: 1,
+  });
+
+  test("movement descriptions may be blank and recurrence schedules can be updated", () => {
+    const transaction = createTransactionSchema.safeParse({
+      id: "c2dba49d-4c44-4d58-ae7e-3c15840473b5",
+      idempotencyKey: "f40894a6-a4a0-4b79-bc1a-6508fe85916f",
+      type: "expense",
+      description: "",
+      expectedAmountMinor: 12000,
+      currency: "BRL",
+      dueDate: "2026-12-20",
+    });
+    assert.equal(transaction.success, true);
+
+    const recurrence = createRecurrenceSchema.safeParse({
+      id: "c2dba49d-4c44-4d58-ae7e-3c15840473b5",
+      idempotencyKey: "f40894a6-a4a0-4b79-bc1a-6508fe85916f",
+      type: "income",
+      description: "",
+      expectedAmountMinor: 12000,
+      currency: "BRL",
+      frequency: "MONTHLY",
+      startDate: "2026-12-01",
+      anchorDate: "2026-12-10",
+    });
+    assert.equal(recurrence.success, true);
+
+    const scheduleUpdate = updateRecurrenceSchema.safeParse({
+      idempotencyKey: "f40894a6-a4a0-4b79-bc1a-6508fe85916f",
+      expectedVersion: 1,
+      anchorDate: "2026-12-12",
+    });
+    assert.equal(scheduleUpdate.success, true);
   });
   assert.equal(result.success, false);
 });

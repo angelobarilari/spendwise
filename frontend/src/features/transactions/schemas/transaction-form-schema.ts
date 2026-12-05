@@ -7,7 +7,7 @@ export function createTransactionFormSchema(snapshotDate: string) {
   return z
     .object({
       type: z.enum(["income", "expense"]),
-      description: z.string().trim().min(1).max(160),
+      description: z.string().trim().max(160),
       expectedAmount: z.string().regex(moneyInputPattern),
       dueDate: civilDateSchema,
       note: z.string().max(500),
