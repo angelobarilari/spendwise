@@ -136,6 +136,7 @@
           "currentBalanceMinor": { "type": "integer" },
           "reserveMinor": { "type": "integer", "minimum": 0 },
           "targetDate": { "type": "string", "nullable": true },
+          "expectedIncomeMinor": { "type": "integer", "minimum": 0 },
           "commitmentsMinor": { "type": "integer", "minimum": 0 },
           "freeBalanceMinor": { "type": "integer" },
           "deficitMinor": { "type": "integer", "minimum": 0 },
@@ -150,6 +151,7 @@
           "currentBalanceMinor",
           "reserveMinor",
           "targetDate",
+          "expectedIncomeMinor",
           "commitmentsMinor",
           "freeBalanceMinor",
           "deficitMinor",
@@ -169,7 +171,7 @@
             "pattern": "^[A-Za-z0-9._:-]+$"
           },
           "type": { "type": "string", "enum": ["income", "expense"] },
-          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 160 },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
           "dueDate": { "type": "string" },
@@ -218,7 +220,7 @@
             "pattern": "^[A-Za-z0-9._:-]+$"
           },
           "type": { "type": "string", "enum": ["income", "expense"] },
-          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 160 },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
           "dueDate": { "type": "string" },
@@ -279,7 +281,7 @@
                   "pattern": "^[A-Za-z0-9._:-]+$"
                 },
                 "type": { "type": "string", "enum": ["income", "expense"] },
-                "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "description": { "type": "string", "maxLength": 160 },
                 "expectedAmountMinor": {
                   "type": "integer",
                   "minimum": 0,
@@ -352,7 +354,7 @@
           },
           "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
           "type": { "type": "string", "enum": ["income", "expense"] },
-          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 160 },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
           "dueDate": { "type": "string" },
@@ -386,7 +388,7 @@
           "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
           "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "type": { "type": "string", "enum": ["income", "expense"] },
-          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 160 },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "dueDate": { "type": "string" },
           "note": { "type": "string", "nullable": true, "maxLength": 500 }
@@ -459,7 +461,7 @@
             "pattern": "^[A-Za-z0-9._:-]+$"
           },
           "type": { "type": "string", "enum": ["income", "expense"] },
-          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 160 },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
           "frequency": {
@@ -507,7 +509,7 @@
               "pattern": "^[A-Za-z0-9._:-]+$"
             },
             "type": { "type": "string", "enum": ["income", "expense"] },
-            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+            "description": { "type": "string", "maxLength": 160 },
             "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
             "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
             "frequency": {
@@ -562,7 +564,7 @@
                 },
                 "date": { "type": "string" },
                 "type": { "type": "string", "enum": ["income", "expense"] },
-                "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "description": { "type": "string", "maxLength": 160 },
                 "expectedAmountMinor": {
                   "type": "integer",
                   "minimum": 0,
@@ -580,7 +582,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -663,7 +665,7 @@
           },
           "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
           "type": { "type": "string", "enum": ["income", "expense"] },
-          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 160 },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "currency": { "type": "string", "enum": ["BRL", "USD", "EUR", "GBP"] },
           "frequency": {
@@ -700,7 +702,14 @@
           "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
           "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
           "expectedAmountMinor": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
-          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "maxLength": 160 },
+          "anchorDate": { "type": "string" },
+          "twiceMonthlyDays": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+            "minItems": 2,
+            "maxItems": 2
+          },
           "endDate": { "type": "string", "nullable": true },
           "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
           "note": { "type": "string", "nullable": true, "maxLength": 500 }
@@ -758,7 +767,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -860,7 +869,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -921,7 +930,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -1089,7 +1098,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -1191,7 +1200,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -1252,7 +1261,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -1745,6 +1754,7 @@
                     "currentBalanceMinor": { "type": "integer" },
                     "reserveMinor": { "type": "integer", "minimum": 0 },
                     "targetDate": { "type": "string", "nullable": true },
+                    "expectedIncomeMinor": { "type": "integer", "minimum": 0 },
                     "commitmentsMinor": { "type": "integer", "minimum": 0 },
                     "freeBalanceMinor": { "type": "integer" },
                     "deficitMinor": { "type": "integer", "minimum": 0 },
@@ -1759,6 +1769,7 @@
                     "currentBalanceMinor",
                     "reserveMinor",
                     "targetDate",
+                    "expectedIncomeMinor",
                     "commitmentsMinor",
                     "freeBalanceMinor",
                     "deficitMinor",
@@ -1856,7 +1867,7 @@
                             "pattern": "^[A-Za-z0-9._:-]+$"
                           },
                           "type": { "type": "string", "enum": ["income", "expense"] },
-                          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                          "description": { "type": "string", "maxLength": 160 },
                           "expectedAmountMinor": {
                             "type": "integer",
                             "minimum": 0,
@@ -1948,7 +1959,7 @@
                   },
                   "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
                   "type": { "type": "string", "enum": ["income", "expense"] },
-                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "description": { "type": "string", "maxLength": 160 },
                   "expectedAmountMinor": {
                     "type": "integer",
                     "minimum": 0,
@@ -2006,7 +2017,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2102,7 +2113,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2189,7 +2200,7 @@
                   "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
                   "expectedVersion": { "type": "integer", "minimum": 0, "exclusiveMinimum": true },
                   "type": { "type": "string", "enum": ["income", "expense"] },
-                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "description": { "type": "string", "maxLength": 160 },
                   "expectedAmountMinor": {
                     "type": "integer",
                     "minimum": 0,
@@ -2219,7 +2230,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2342,7 +2353,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2455,7 +2466,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2568,7 +2579,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2693,7 +2704,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2806,7 +2817,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -2891,7 +2902,7 @@
                         "pattern": "^[A-Za-z0-9._:-]+$"
                       },
                       "type": { "type": "string", "enum": ["income", "expense"] },
-                      "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                      "description": { "type": "string", "maxLength": 160 },
                       "expectedAmountMinor": {
                         "type": "integer",
                         "minimum": 0,
@@ -2957,7 +2968,7 @@
                   },
                   "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
                   "type": { "type": "string", "enum": ["income", "expense"] },
-                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "description": { "type": "string", "maxLength": 160 },
                   "expectedAmountMinor": {
                     "type": "integer",
                     "minimum": 0,
@@ -3010,7 +3021,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -3129,7 +3140,7 @@
                           },
                           "date": { "type": "string" },
                           "type": { "type": "string", "enum": ["income", "expense"] },
-                          "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                          "description": { "type": "string", "maxLength": 160 },
                           "expectedAmountMinor": {
                             "type": "integer",
                             "minimum": 0,
@@ -3147,7 +3158,7 @@
                                 "pattern": "^[A-Za-z0-9._:-]+$"
                               },
                               "type": { "type": "string", "enum": ["income", "expense"] },
-                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "description": { "type": "string", "maxLength": 160 },
                               "expectedAmountMinor": {
                                 "type": "integer",
                                 "minimum": 0,
@@ -3276,7 +3287,14 @@
                     "minimum": 0,
                     "exclusiveMinimum": true
                   },
-                  "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "description": { "type": "string", "maxLength": 160 },
+                  "anchorDate": { "type": "string" },
+                  "twiceMonthlyDays": {
+                    "type": "array",
+                    "items": { "type": "integer", "minimum": 1, "maximum": 28 },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
                   "endDate": { "type": "string", "nullable": true },
                   "status": { "type": "string", "enum": ["ACTIVE", "CANCELED"] },
                   "note": { "type": "string", "nullable": true, "maxLength": 500 }
@@ -3302,7 +3320,7 @@
                       "pattern": "^[A-Za-z0-9._:-]+$"
                     },
                     "type": { "type": "string", "enum": ["income", "expense"] },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "description": { "type": "string", "maxLength": 160 },
                     "expectedAmountMinor": {
                       "type": "integer",
                       "minimum": 0,
@@ -3422,7 +3440,7 @@
                                 "pattern": "^[A-Za-z0-9._:-]+$"
                               },
                               "type": { "type": "string", "enum": ["income", "expense"] },
-                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "description": { "type": "string", "maxLength": 160 },
                               "expectedAmountMinor": {
                                 "type": "integer",
                                 "minimum": 0,
@@ -3553,7 +3571,7 @@
                                 "pattern": "^[A-Za-z0-9._:-]+$"
                               },
                               "type": { "type": "string", "enum": ["income", "expense"] },
-                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "description": { "type": "string", "maxLength": 160 },
                               "expectedAmountMinor": {
                                 "type": "integer",
                                 "minimum": 0,
@@ -3631,7 +3649,7 @@
                                 "pattern": "^[A-Za-z0-9._:-]+$"
                               },
                               "type": { "type": "string", "enum": ["income", "expense"] },
-                              "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                              "description": { "type": "string", "maxLength": 160 },
                               "expectedAmountMinor": {
                                 "type": "integer",
                                 "minimum": 0,
@@ -3829,7 +3847,7 @@
                               "pattern": "^[A-Za-z0-9._:-]+$"
                             },
                             "type": { "type": "string", "enum": ["income", "expense"] },
-                            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                            "description": { "type": "string", "maxLength": 160 },
                             "expectedAmountMinor": {
                               "type": "integer",
                               "minimum": 0,
@@ -3945,7 +3963,7 @@
                               "pattern": "^[A-Za-z0-9._:-]+$"
                             },
                             "type": { "type": "string", "enum": ["income", "expense"] },
-                            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                            "description": { "type": "string", "maxLength": 160 },
                             "expectedAmountMinor": {
                               "type": "integer",
                               "minimum": 0,
@@ -4016,7 +4034,7 @@
                               "pattern": "^[A-Za-z0-9._:-]+$"
                             },
                             "type": { "type": "string", "enum": ["income", "expense"] },
-                            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+                            "description": { "type": "string", "maxLength": 160 },
                             "expectedAmountMinor": {
                               "type": "integer",
                               "minimum": 0,

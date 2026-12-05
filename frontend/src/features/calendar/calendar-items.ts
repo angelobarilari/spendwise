@@ -11,6 +11,20 @@ export type CalendarItem = {
   isForecast: boolean;
 };
 
+export function summarizeCalendarDay(items: readonly CalendarItem[]) {
+  return items.reduce(
+    (totals, item) => {
+      if (item.type === "income") {
+        totals.incomeMinor += item.amountMinor;
+      } else {
+        totals.expenseMinor += item.amountMinor;
+      }
+      return totals;
+    },
+    { incomeMinor: 0, expenseMinor: 0 },
+  );
+}
+
 export function createCalendarItems(
   fromDate: string,
   toDate: string,

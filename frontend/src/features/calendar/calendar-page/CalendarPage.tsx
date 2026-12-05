@@ -17,10 +17,19 @@ import { useRecurrencesQuery, useUpdateRecurrenceMutation } from "../../recurren
 import { RecurrenceForm } from "../../recurrences/components/recurrence-form/RecurrenceForm";
 import { useTransactionsQuery } from "../../transactions/api";
 import { TransactionForm } from "../../transactions/components/transaction-form/TransactionForm";
+import { MovementDescription } from "../../transactions/components/MovementDescription";
 import { useWalletQuery } from "../../wallets/api";
 import { calendarRoute } from "../../../routes/calendar-route";
-import { createCalendarItems, type CalendarItem } from "../calendar-items";
+import { createCalendarItems, summarizeCalendarDay, type CalendarItem } from "../calendar-items";
 import { RecurrenceRow } from "../components/recurrence-row/RecurrenceRow";
+
+function formatCompactAmount(amountMinor: number, locale: string) {
+  const maximumFractionDigits = amountMinor < 100_000 ? 2 : 1;
+  return new Intl.NumberFormat(locale, {
+    notation: "compact",
+    maximumFractionDigits,
+  }).format(amountMinor / 100);
+}
 
 export function CalendarPage() {
   const { user } = useAuthSession();
@@ -45,6 +54,7 @@ export function CalendarPage() {
       </p>
     );
   }
+
   const error = wallet.error ?? transactions.error ?? recurrences.error;
   if (error || !wallet.data || !transactions.data || !recurrences.data) {
     return (
@@ -81,10 +91,11 @@ export function CalendarPage() {
     entriesByDate.set(entry.date, dateEntries);
   }
   const selectedItems = entriesByDate.get(selectedDate) ?? [];
+  const locale = document.documentElement.lang;
   const weekdays = grid
     .slice(0, 7)
-    .map((date) => formatCivilDate(date, document.documentElement.lang, { weekday: "short" }));
-  const monthLabel = formatCivilDate(`${month}-01`, document.documentElement.lang, {
+    .map((date) => formatCivilDate(date, locale, { weekday: "short" }));
+  const monthLabel = formatCivilDate(`${month}-01`, locale, {
     month: "long",
     year: "numeric",
   });
@@ -179,14 +190,27 @@ export function CalendarPage() {
             ))}
             {grid.map((date) => {
               const dateItems = entriesByDate.get(date) ?? [];
+              const totals = summarizeCalendarDay(dateItems);
               const isCurrentMonth = date.startsWith(month);
               const isSelected = date === selectedDate;
+              const accessibilityLabel = [
+                date,
+                dateItems.length ? `${dateItems.length} movements` : "",
+                totals.incomeMinor > 0
+                  ? `income total ${formatMoney(totals.incomeMinor, wallet.data.currency, locale)}`
+                  : "",
+                totals.expenseMinor > 0
+                  ? `expense total ${formatMoney(totals.expenseMinor, wallet.data.currency, locale)}`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(", ");
               return (
                 <button
                   key={date}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`${date}${dateItems.length ? `, ${dateItems.length} movements` : ""}`}
+                  aria-label={accessibilityLabel}
                   onClick={() =>
                     void navigate({
                       search: (previous) => ({ ...previous, month, date }),
@@ -199,26 +223,22 @@ export function CalendarPage() {
                   } ${isCurrentMonth ? "text-slate-900" : "text-slate-400"}`}
                 >
                   <span className="font-semibold">{Number(date.slice(-2))}</span>
-                  {dateItems.length > 0 && (
-                    <span className="mt-1 block truncate text-[10px] font-semibold text-emerald-800 sm:text-xs">
-                      {dateItems.length}{" "}
-                      <span className="hidden sm:inline">
-                        <Trans>items</Trans>
-                      </span>
+                  {totals.incomeMinor > 0 && (
+                    <span
+                      title={formatMoney(totals.incomeMinor, wallet.data.currency, locale)}
+                      className="mt-1 block truncate text-[10px] font-semibold text-emerald-800 sm:text-xs"
+                    >
+                      +{formatCompactAmount(totals.incomeMinor, locale)}
                     </span>
                   )}
-                  {dateItems.slice(0, 2).map((item) => (
+                  {totals.expenseMinor > 0 && (
                     <span
-                      key={item.id}
-                      className={`mt-1 hidden truncate rounded px-1 text-[10px] sm:block ${
-                        item.type === "income"
-                          ? "bg-emerald-100 text-emerald-900"
-                          : "bg-amber-100 text-amber-950"
-                      }`}
+                      title={formatMoney(totals.expenseMinor, wallet.data.currency, locale)}
+                      className="mt-1 block truncate text-[10px] font-semibold text-amber-800 sm:text-xs"
                     >
-                      {item.description}
+                      −{formatCompactAmount(totals.expenseMinor, locale)}
                     </span>
-                  ))}
+                  )}
                 </button>
               );
             })}
@@ -243,7 +263,9 @@ export function CalendarPage() {
                 <li key={item.id} className="py-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-semibold text-slate-900">{item.description}</p>
+                      <p className="font-semibold text-slate-900">
+                        <MovementDescription type={item.type} description={item.description} />
+                      </p>
                       <p className="mt-1 text-xs text-slate-600">
                         {item.isForecast ? <Trans>Recurring forecast</Trans> : item.status}
                       </p>

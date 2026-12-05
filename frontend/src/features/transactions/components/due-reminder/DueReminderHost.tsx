@@ -11,6 +11,7 @@ import {
 import { formatMoney } from "../../../../lib/money";
 import { useTransactionsQuery } from "../../api";
 import { TransactionActionDialog } from "../transaction-action-dialog/TransactionActionDialog";
+import { MovementDescription } from "../MovementDescription";
 import type { TransactionAction } from "../../schemas/transaction-action-form-schema";
 import { readDismissedDueReminders, saveDueReminderDismissal } from "./due-reminder-dismissals";
 
@@ -67,7 +68,9 @@ export function DueReminderHost({ uid, wallet }: { uid: string; wallet: Wallet }
               </Trans>
             </DialogDescription>
             <div className="mt-4 rounded-2xl bg-amber-50 p-4">
-              <p className="font-bold text-amber-950">{active.description}</p>
+              <p className="font-bold text-amber-950">
+                <MovementDescription type={active.type} description={active.description} />
+              </p>
               <p className="mt-1 text-sm text-amber-900">
                 {active.type === "income" ? (
                   <Trans>Expected income</Trans>

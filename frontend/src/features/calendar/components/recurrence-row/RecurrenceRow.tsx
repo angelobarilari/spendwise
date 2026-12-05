@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 import { Button } from "../../../../components/ui/button";
 import { formatMoney } from "../../../../lib/money";
+import { MovementDescription } from "../../../transactions/components/MovementDescription";
 
 const frequencyLabels = {
   WEEKLY: <Trans>Weekly</Trans>,
@@ -25,7 +26,9 @@ export function RecurrenceRow({
   return (
     <li className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
       <div>
-        <p className="font-semibold text-slate-900">{recurrence.description}</p>
+        <p className="font-semibold text-slate-900">
+          <MovementDescription type={recurrence.type} description={recurrence.description} />
+        </p>
         <p className="mt-1 text-sm text-slate-600">
           {recurrence.type === "income" ? <Trans>Income</Trans> : <Trans>Expense</Trans>}
           {" · "}

@@ -9,6 +9,7 @@ export const financialOverviewSchema = z
     currentBalanceMinor: moneyMinorSchema,
     reserveMinor: moneyMinorSchema.nonnegative(),
     targetDate: civilDateSchema.nullable(),
+    expectedIncomeMinor: moneyMinorSchema.nonnegative(),
     commitmentsMinor: moneyMinorSchema.nonnegative(),
     freeBalanceMinor: moneyMinorSchema,
     deficitMinor: moneyMinorSchema.nonnegative(),

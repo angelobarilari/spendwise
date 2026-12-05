@@ -14,17 +14,26 @@ import {
 import { getFirebaseAuth } from "./firebase";
 import { AuthFlowError } from "./auth-errors";
 
-export async function registerWithEmail(email: string, password: string): Promise<void> {
+export type RegistrationResult = "verification-required" | "signed-in";
+
+export async function registerWithEmail(
+  email: string,
+  password: string,
+): Promise<RegistrationResult> {
   const auth = getFirebaseAuth();
   const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  if (auth.emulatorConfig) return "signed-in";
+
   await sendEmailVerification(user);
   await signOut(auth);
+  return "verification-required";
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<void> {
   const auth = getFirebaseAuth();
   const { user } = await signInWithEmailAndPassword(auth, email, password);
   if (
+    !auth.emulatorConfig &&
     user.providerData.some(({ providerId }) => providerId === "password") &&
     !user.emailVerified
   ) {

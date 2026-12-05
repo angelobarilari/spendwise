@@ -9,6 +9,7 @@ import { Label } from "../../../components/ui/label";
 import { useAuthSession } from "../../auth/auth-session";
 import { useTransactionsQuery } from "../../transactions/api";
 import { TransactionActionDialog } from "../../transactions/components/transaction-action-dialog/TransactionActionDialog";
+import { MovementDescription } from "../../transactions/components/MovementDescription";
 import type { TransactionAction } from "../../transactions/schemas/transaction-action-form-schema";
 import { TransactionForm } from "../../transactions/components/transaction-form/TransactionForm";
 import { useRecurrencesQuery } from "../../recurrences/api";
@@ -262,7 +263,9 @@ export function DashboardPage() {
             {dueItems.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="font-semibold text-slate-900">{item.description}</p>
+                  <p className="font-semibold text-slate-900">
+                    <MovementDescription type={item.type} description={item.description} />
+                  </p>
                   <p className="text-sm text-slate-600">
                     {item.type === "income" ? <Trans>Income</Trans> : <Trans>Expense</Trans>}
                     {" · "}

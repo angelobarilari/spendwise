@@ -52,7 +52,7 @@ describe("AuthPage", () => {
   });
 
   it("creates an account and asks the user to verify their email", async () => {
-    mocks.registerWithEmail.mockResolvedValue(undefined);
+    mocks.registerWithEmail.mockResolvedValue("verification-required");
     const user = userEvent.setup();
     renderSignUp();
 
@@ -65,5 +65,20 @@ describe("AuthPage", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Check your inbox to verify your email before signing in.",
     );
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it("continues to the dashboard when local registration skips email verification", async () => {
+    mocks.registerWithEmail.mockResolvedValue("signed-in");
+    const user = userEvent.setup();
+    renderSignUp();
+
+    await user.type(screen.getByLabelText("Email address"), "person@example.com");
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.type(screen.getByLabelText("Confirm password"), "password123");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(mocks.navigate).toHaveBeenCalledWith(expect.objectContaining({ to: "/app/dashboard" }));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });

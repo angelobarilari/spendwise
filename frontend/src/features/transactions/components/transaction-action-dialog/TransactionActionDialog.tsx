@@ -32,6 +32,7 @@ import {
   useRescheduleTransactionMutation,
   useReverseTransactionMutation,
 } from "../../api";
+import { MovementDescription } from "../MovementDescription";
 import {
   createTransactionActionFormSchema,
   type TransactionAction,
@@ -194,7 +195,7 @@ export function TransactionActionDialog({
           {description}
         </DialogDescription>
         <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm font-semibold text-slate-800">
-          {transaction.description}
+          <MovementDescription type={transaction.type} description={transaction.description} />
         </p>
         <form onSubmit={submit} className="mt-5 space-y-4">
           {(action === "confirm" || action === "correct") && (
@@ -262,9 +263,9 @@ export function TransactionActionDialog({
             </div>
           )}
           {form.formState.errors.root?.server && (
-            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
-              {form.formState.errors.root.server.message}
-            </p>
+            <div className="rounded-xl bg-red-50 p-3 text-red-800">
+              <FieldError message={form.formState.errors.root.server.message} />
+            </div>
           )}
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

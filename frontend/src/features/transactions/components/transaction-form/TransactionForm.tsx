@@ -122,7 +122,7 @@ export function TransactionForm({
           </div>
           <div className="space-y-2">
             <Label htmlFor="transaction-description">
-              <Trans>Description</Trans>
+              <Trans>Description (optional)</Trans>
             </Label>
             <Input id="transaction-description" maxLength={160} {...form.register("description")} />
             <FieldError message={form.formState.errors.description?.message} />
@@ -224,9 +224,9 @@ export function TransactionForm({
             <Textarea id="transaction-note" maxLength={500} rows={2} {...form.register("note")} />
           </div>
           {form.formState.errors.root?.server && (
-            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
-              {form.formState.errors.root.server.message}
-            </p>
+            <div className="rounded-xl bg-red-50 p-3 text-red-800">
+              <FieldError message={form.formState.errors.root.server.message} />
+            </div>
           )}
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

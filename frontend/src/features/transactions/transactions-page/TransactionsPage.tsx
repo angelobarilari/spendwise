@@ -10,6 +10,7 @@ import { formatCivilDate } from "../../../lib/date";
 import { formatMoney } from "../../../lib/money";
 import { useTransactionsQuery } from "../api";
 import { TransactionActionDialog } from "../components/transaction-action-dialog/TransactionActionDialog";
+import { MovementDescription } from "../components/MovementDescription";
 import { TransactionStatusBadge } from "../components/transaction-status-badge/TransactionStatusBadge";
 import type { TransactionAction } from "../schemas/transaction-action-form-schema";
 import { TransactionForm } from "../components/transaction-form/TransactionForm";
@@ -150,7 +151,10 @@ export function TransactionsPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="truncate font-bold text-emerald-950">
-                        {transaction.description}
+                        <MovementDescription
+                          type={transaction.type}
+                          description={transaction.description}
+                        />
                       </h2>
                       <TransactionStatusBadge status={transaction.displayStatus} />
                     </div>

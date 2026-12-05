@@ -8,7 +8,7 @@ import {
 import { Trans } from "@lingui/react/macro";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { civilDateAt } from "@spendwise/domain";
+import { addCivilDays, civilDateAt, recurrenceOccurrencesBetween } from "@spendwise/domain";
 import { Button } from "../../../../components/ui/button";
 import {
   DialogContent,
@@ -24,7 +24,7 @@ import { Textarea } from "../../../../components/ui/textarea";
 import { formatMinorUnitsInput, parseAmountToMinorUnits } from "../../../../lib/money";
 import { useCreateRecurrenceMutation, useUpdateRecurrenceMutation } from "../../api";
 import {
-  recurrenceFormSchema,
+  createRecurrenceFormSchema,
   type RecurrenceFormValues,
 } from "../../schemas/recurrence-form-schema";
 import { RecurrenceDayInput } from "./RecurrenceDayInput";
@@ -42,23 +42,31 @@ export function RecurrenceForm({
   wallet: Wallet;
   recurrence?: Recurrence;
 }) {
+  const today = civilDateAt(new Date(), wallet.timeZone);
+  const tomorrow = addCivilDays(today, 1);
+  const minimumEditableDate =
+    recurrence && recurrence.startDate > tomorrow ? recurrence.startDate : tomorrow;
   const createRecurrence = useCreateRecurrenceMutation(uid);
   const updateRecurrence = useUpdateRecurrenceMutation(uid);
   const form = useForm<RecurrenceFormValues>({
-    resolver: zodResolver(recurrenceFormSchema),
-    defaultValues: initialValues(recurrence, wallet.timeZone),
+    resolver: zodResolver(
+      createRecurrenceFormSchema({ accountLocalToday: today, isEditing: recurrence !== undefined }),
+    ),
+    defaultValues: initialValues(recurrence, today),
   });
   const { reset } = form;
 
   useEffect(() => {
-    if (open) reset(initialValues(recurrence, wallet.timeZone));
-  }, [reset, recurrence, open, wallet.timeZone]);
+    if (open) reset(initialValues(recurrence, today));
+  }, [reset, recurrence, open, today]);
 
   const submit = form.handleSubmit(async (values) => {
     form.clearErrors("root.server");
     try {
       const expectedAmountMinor = parseAmountToMinorUnits(values.expectedAmount);
       if (recurrence) {
+        const currentNextDate = nextOccurrenceDate(recurrence, today);
+        const twiceMonthlyDays = [Number(values.firstDay), Number(values.secondDay)] as const;
         await updateRecurrence.mutateAsync({
           id: recurrence.id,
           input: updateRecurrenceSchema.parse({
@@ -66,6 +74,14 @@ export function RecurrenceForm({
             expectedVersion: recurrence.version,
             expectedAmountMinor,
             description: values.description,
+            ...(recurrence.frequency !== "TWICE_MONTHLY" && values.anchorDate !== currentNextDate
+              ? { anchorDate: values.anchorDate }
+              : {}),
+            ...(recurrence.frequency === "TWICE_MONTHLY" &&
+            (twiceMonthlyDays[0] !== recurrence.twiceMonthlyDays?.[0] ||
+              twiceMonthlyDays[1] !== recurrence.twiceMonthlyDays?.[1])
+              ? { twiceMonthlyDays }
+              : {}),
             endDate: values.endDate || null,
             note: values.note || null,
           }),
@@ -155,7 +171,7 @@ export function RecurrenceForm({
           )}
           <div className="space-y-2">
             <Label htmlFor="recurrence-description">
-              <Trans>Description</Trans>
+              <Trans>Description (optional)</Trans>
             </Label>
             <Input id="recurrence-description" maxLength={160} {...form.register("description")} />
             <FieldError message={form.formState.errors.description?.message} />
@@ -187,7 +203,12 @@ export function RecurrenceForm({
                   <Label htmlFor="recurrence-anchor">
                     <Trans>Anchor date</Trans>
                   </Label>
-                  <Input id="recurrence-anchor" type="date" {...form.register("anchorDate")} />
+                  <Input
+                    id="recurrence-anchor"
+                    type="date"
+                    min={form.watch("startDate")}
+                    {...form.register("anchorDate")}
+                  />
                   <FieldError message={form.formState.errors.anchorDate?.message} />
                 </div>
               </div>
@@ -210,6 +231,37 @@ export function RecurrenceForm({
               )}
             </>
           )}
+          {recurrence && recurrence.frequency !== "TWICE_MONTHLY" && (
+            <div className="space-y-2">
+              <Label htmlFor="recurrence-anchor">
+                <Trans>Next occurrence date</Trans>
+              </Label>
+              <Input
+                id="recurrence-anchor"
+                type="date"
+                min={minimumEditableDate}
+                {...form.register("anchorDate")}
+              />
+              <FieldError message={form.formState.errors.anchorDate?.message} />
+            </div>
+          )}
+          {recurrence?.frequency === "TWICE_MONTHLY" && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <RecurrenceDayInput
+                id="recurrence-first-day"
+                label={<Trans>First day of month</Trans>}
+                name="firstDay"
+                register={form.register}
+              />
+              <RecurrenceDayInput
+                id="recurrence-second-day"
+                label={<Trans>Second day of month</Trans>}
+                name="secondDay"
+                register={form.register}
+              />
+              <FieldError message={form.formState.errors.secondDay?.message} />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="recurrence-end">
               <Trans>End date (optional)</Trans>
@@ -224,9 +276,9 @@ export function RecurrenceForm({
             <Textarea id="recurrence-note" rows={2} maxLength={500} {...form.register("note")} />
           </div>
           {form.formState.errors.root?.server && (
-            <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
-              {form.formState.errors.root.server.message}
-            </p>
+            <div className="rounded-xl bg-red-50 p-3 text-red-800">
+              <FieldError message={form.formState.errors.root.server.message} />
+            </div>
           )}
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -242,18 +294,34 @@ export function RecurrenceForm({
   );
 }
 
-function initialValues(recurrence: Recurrence | undefined, timeZone: string): RecurrenceFormValues {
-  const today = civilDateAt(new Date(), timeZone);
+function initialValues(recurrence: Recurrence | undefined, today: string): RecurrenceFormValues {
   return {
     type: recurrence?.type ?? "expense",
     description: recurrence?.description ?? "",
     expectedAmount: recurrence ? formatMinorUnitsInput(recurrence.expectedAmountMinor) : "",
     frequency: recurrence?.frequency ?? "MONTHLY",
     startDate: recurrence?.startDate ?? today,
-    anchorDate: recurrence?.anchorDate ?? today,
+    anchorDate: recurrence ? nextOccurrenceDate(recurrence, today) : today,
     firstDay: String(recurrence?.twiceMonthlyDays?.[0] ?? 5),
     secondDay: String(recurrence?.twiceMonthlyDays?.[1] ?? 20),
     endDate: recurrence?.endDate ?? "",
     note: recurrence?.note ?? "",
   };
+}
+
+function nextOccurrenceDate(recurrence: Recurrence, today: string): string {
+  const tomorrow = addCivilDays(today, 1);
+  const fromDate = [recurrence.startDate, tomorrow].sort().pop() ?? tomorrow;
+  const occurrences = recurrenceOccurrencesBetween({
+    seriesId: recurrence.id,
+    frequency: recurrence.frequency,
+    anchorDate: recurrence.anchorDate,
+    ...(recurrence.twiceMonthlyDays === undefined
+      ? {}
+      : { twiceMonthlyDays: recurrence.twiceMonthlyDays }),
+    fromDate,
+    toDate: addCivilDays(fromDate, 3660),
+    ...(recurrence.endDate === undefined ? {} : { endDate: recurrence.endDate }),
+  });
+  return occurrences[0]?.date ?? fromDate;
 }
