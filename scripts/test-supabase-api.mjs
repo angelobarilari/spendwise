@@ -770,26 +770,63 @@ try {
     });
 
   const { exportedAt, ...exportForImport } = accountExport;
-  const importResponse = await importApiRequest("/account/import", "POST", {
+  const sourceTransaction =
+    accountExport.transactions.find(
+      (transaction) =>
+        transaction.recurrenceId === undefined && transaction.reversedByAdjustmentId === undefined,
+    ) ?? accountExport.transactions[0];
+  const baseTransaction = Object.fromEntries(
+    Object.entries(sourceTransaction).filter(
+      ([key]) => !["recurrenceId", "occurrenceId", "reversedByAdjustmentId"].includes(key),
+    ),
+  );
+  const maximumImport = {
     ...exportForImport,
-    confirmImport: true,
+    transactions: Array.from({ length: 400 }, () => ({
+      ...baseTransaction,
+      id: randomUUID(),
+    })),
+    recurrences: Array.from({ length: 98 }, () => ({
+      ...accountExport.recurrences[0],
+      id: randomUUID(),
+    })),
+    adjustments: [],
+  };
+  const maximumImportRequest = { ...maximumImport, confirmImport: true };
+  const maximumImportPayload = JSON.stringify(maximumImportRequest);
+  const maximumImportStartedAt = performance.now();
+  const importResponse = await importApiRequest("/account/import", "POST", {
+    ...maximumImportRequest,
   });
+  const maximumImportLatencyMs = performance.now() - maximumImportStartedAt;
   assert.equal(importResponse.status, 200, await importResponse.clone().text());
   const importedResult = await readJson(importResponse);
   assert.equal(importedResult.status, "imported");
-  assert.equal(importedResult.importedTransactions, accountExport.transactions.length);
-  assert.equal(importedResult.importedRecurrences, accountExport.recurrences.length);
-  assert.equal(importedResult.importedAdjustments, accountExport.adjustments.length);
+  assert.equal(importedResult.importedTransactions, 400);
+  assert.equal(importedResult.importedRecurrences, 98);
+  assert.equal(importedResult.importedAdjustments, 0);
 
   const importedAccountExportResponse = await importApiRequest("/account/export", "GET");
   assert.equal(importedAccountExportResponse.status, 200);
   const importedAccountExport = await readJson(importedAccountExportResponse);
   const { exportedAt: importedExportedAt, ...importedAccountData } = importedAccountExport;
-  assert.deepEqual(importedAccountData, exportForImport);
+  const sortById = (records) => [...records].sort((left, right) => left.id.localeCompare(right.id));
+  const comparableAccountData = ({ transactions, recurrences, adjustments, ...account }) => ({
+    ...account,
+    transactions: sortById(transactions),
+    recurrences: sortById(recurrences),
+    adjustments: sortById(adjustments),
+  });
+  assert.deepEqual(
+    comparableAccountData(importedAccountData),
+    comparableAccountData(maximumImport),
+  );
+  console.log(
+    `Maximum account import: ${Buffer.byteLength(maximumImportPayload)} bytes for 498 records in ${maximumImportLatencyMs.toFixed(1)} ms.`,
+  );
 
   const duplicateImportResponse = await importApiRequest("/account/import", "POST", {
-    ...exportForImport,
-    confirmImport: true,
+    ...maximumImportRequest,
   });
   await assertApiError(duplicateImportResponse, 409, "account_not_empty");
 

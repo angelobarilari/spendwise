@@ -10,7 +10,7 @@ There is no production deployment or known real-user financial data to migrate a
 
 ## Target architecture
 
-**Latest local update:** Synthetic-user tests now complete local email confirmation and password recovery through Supabase Auth/Mailpit; CI repeats both round-trips. Deno unit tests cover deletion-worker retry scheduling; the served local worker also completes a synthetic job whose Auth user is already absent. Injecting a transient failure through the served worker remains open. The 498-record aggregate limit is retained and contract-tested as a conservative payload/work bound. External email delivery, Google OAuth, maximum-size import latency, no-cost scheduler, and backup/restore remain open.
+**Latest local update:** Synthetic-user tests now complete local email confirmation and password recovery through Supabase Auth/Mailpit; CI repeats both round-trips. Deno unit tests cover deletion-worker retry scheduling; the served local worker also completes a synthetic job whose Auth user is already absent. Injecting a transient failure through the served worker remains open. A 498-record account import completed locally with a 145,827-byte JSON body in 489.8 ms; the conservative cap is unchanged pending review. External email delivery, Google OAuth, no-cost scheduler, and backup/restore remain open.
 
 ```text
 React/Vite SPA on a separately selected free static host
@@ -55,7 +55,7 @@ Design and review SQL migrations before application code switches providers. The
 
 Use foreign keys, `CHECK` constraints, appropriate composite uniqueness and indexes, and explicit `timestamptz` versus civil-date types. Preserve integer minor-unit money values and do not introduce floating-point currency. Decide whether category/user settings tables are required by the implemented product. Do not persist derived dashboard totals as a second authority.
 
-The 498 combined-record import ceiling is retained as a conservative bound on atomic payload size and work, not as a PostgreSQL write limit; each record collection remains capped at 400. Increase it only after measuring maximum-size payload and import latency. This preserves current behavior while the replacement backend is validated.
+The 498 combined-record import ceiling is retained as a conservative bound on atomic payload size and work, not as a PostgreSQL write limit; each record collection remains capped at 400. The local integration test exercises the 400-transaction/98-recurrence boundary and reports JSON body size and elapsed time; the latest local observation was 145,827 bytes and 489.8 ms. Treat that as a baseline, not a performance guarantee, and increase the ceiling only after reviewing representative payloads and latency.
 
 ## Authentication and authorization
 
