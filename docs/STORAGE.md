@@ -31,5 +31,5 @@ The approved recovery target is a daily backup with 14-day retention. Supabase F
 
 - Surface API outages, cache failures, free-tier quota/paused-project errors, PostgreSQL constraint/transaction errors, and conflicts explicitly.
 - Never return an empty successful list when the API/storage failed.
-- Test online CRUD, API outage, stale cache, duplicate replay, restart with pending outbox, expired Supabase session, version conflict, import validation, and account switching. Current tests use Firebase emulators until Phase 6 replaces them.
+- Test online CRUD, API outage, stale cache, duplicate replay, restart with pending outbox, expired Supabase session, version conflict, import validation, and account switching. Active Auth/API and database integration tests use local Supabase; offline outbox scenarios remain deferred until offline support is approved.
 - Verify offline queue behavior in real browser tests once the offline phase is implemented.

@@ -55,12 +55,6 @@ jobs:
       - name: Audit production dependencies
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         run: npm audit --omit=dev --audit-level=high
-      - name: Set up Java
-        if: needs.documentation-and-contracts.outputs.has_app == 'true'
-        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
-        with:
-          distribution: temurin
-          java-version: "21"
       - name: Install Playwright browser
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         run: npx playwright install --with-deps chromium
@@ -129,7 +123,7 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/index.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/processor.test.ts
-      - name: Test local deletion worker with an absent Auth user
+      - name: Test local deletion worker completion and retries
         run: npm run supabase:test:worker
       - name: Serve local Supabase API
         run: |

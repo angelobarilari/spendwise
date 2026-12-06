@@ -10,7 +10,7 @@ The current deletion tombstones are stored in Firestore with account data and ma
 
 ## Release preparation
 
-1. Review the phase pull request and require the repository CI checks, including contract drift, authorization/emulator tests, and desktop/mobile browser tests.
+1. Review the phase pull request and require the repository CI checks, including contract drift, Supabase API/RLS integration tests, and desktop/mobile browser tests.
 2. Verify the exact Supabase project, region, selected static host, account access, and free-plan state before configuring deployment. Never use production credentials for local or CI tests.
 3. Configure the Supabase URL and publishable client key for the SPA; keep the API base path and Edge Function deployment URL consistent with the reviewed OpenAPI/client configuration.
 4. Add only required server-side Supabase secrets to the project/function secret store. The service-role key bypasses RLS; never expose it in the frontend, logs, repository, chat, or untrusted preview builds.

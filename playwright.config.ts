@@ -1,10 +1,26 @@
 import { defineConfig, devices } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 
+const platformSuffix = {
+  win32: "windows-x64",
+  linux: "linux-x64",
+  darwin: "darwin-x64",
+}[process.platform];
+if (!platformSuffix) {
+  throw new Error(`The Supabase CLI is not configured for ${process.platform}.`);
+}
+
+const supabaseBinary = resolve(
+  `node_modules/@supabase/cli-${platformSuffix}/bin/supabase${process.platform === "win32" ? ".exe" : ""}`,
+);
+if (!existsSync(supabaseBinary)) {
+  throw new Error("Install the project dependencies before running the Supabase browser tests.");
+}
 const supabaseStatus = JSON.parse(
-  execFileSync("supabase", ["status", "-o", "json"], {
+  execFileSync(supabaseBinary, ["status", "-o", "json"], {
     encoding: "utf8",
-    shell: process.platform === "win32",
     stdio: ["ignore", "pipe", "inherit"],
   }),
 );

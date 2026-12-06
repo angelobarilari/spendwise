@@ -16,6 +16,10 @@ function requiredEnvironmentVariable(name: string): string {
 const supabaseUrl = requiredEnvironmentVariable("SUPABASE_URL");
 const serviceRoleKey = requiredEnvironmentVariable("SUPABASE_SERVICE_ROLE_KEY");
 const workerSecret = requiredEnvironmentVariable("DELETION_WORKER_SECRET");
+const localFailureInjectionAccountId =
+  supabaseUrl === "http://kong:8000"
+    ? Deno.env.get("DELETION_WORKER_TEST_FAIL_AUTH_DELETE_ACCOUNT_ID")
+    : undefined;
 const client = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false },
 });
@@ -45,6 +49,9 @@ const operations: DeletionWorkerOperations = {
     return { data, error };
   },
   async deleteAuthUser(accountId) {
+    if (accountId === localFailureInjectionAccountId) {
+      return { error: { code: "auth_unavailable", status: 503 } };
+    }
     const { error } = await client.auth.admin.deleteUser(accountId);
     return { error };
   },

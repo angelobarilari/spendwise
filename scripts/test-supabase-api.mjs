@@ -1,11 +1,27 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 
+const platformSuffix = {
+  win32: "windows-x64",
+  linux: "linux-x64",
+  darwin: "darwin-x64",
+}[process.platform];
+if (!platformSuffix) {
+  throw new Error(`The Supabase CLI is not configured for ${process.platform}.`);
+}
+
+const supabaseBinary = resolve(
+  `node_modules/@supabase/cli-${platformSuffix}/bin/supabase${process.platform === "win32" ? ".exe" : ""}`,
+);
+if (!existsSync(supabaseBinary)) {
+  throw new Error("Install the project dependencies before running the Supabase API tests.");
+}
 const supabaseStatus = JSON.parse(
-  execFileSync("supabase", ["status", "-o", "json"], {
+  execFileSync(supabaseBinary, ["status", "-o", "json"], {
     encoding: "utf8",
-    shell: process.platform === "win32",
     stdio: ["ignore", "pipe", "inherit"],
   }),
 );
@@ -770,16 +786,30 @@ try {
     });
 
   const { exportedAt, ...exportForImport } = accountExport;
-  const sourceTransaction =
-    accountExport.transactions.find(
-      (transaction) =>
-        transaction.recurrenceId === undefined && transaction.reversedByAdjustmentId === undefined,
-    ) ?? accountExport.transactions[0];
-  const baseTransaction = Object.fromEntries(
-    Object.entries(sourceTransaction).filter(
-      ([key]) => !["recurrenceId", "occurrenceId", "reversedByAdjustmentId"].includes(key),
-    ),
-  );
+  const sourceTransaction = accountExport.transactions[0];
+  const sourceRecurrence = accountExport.recurrences[0];
+  const baseTransaction = {
+    type: sourceTransaction.type,
+    description: "T".repeat(160),
+    expectedAmountMinor: sourceTransaction.expectedAmountMinor,
+    currency: accountExport.wallet.currency,
+    dueDate: sourceTransaction.dueDate,
+    status: "PENDING",
+    note: "N".repeat(500),
+    version: 1,
+  };
+  const baseRecurrence = {
+    type: sourceRecurrence.type,
+    description: "R".repeat(160),
+    expectedAmountMinor: sourceRecurrence.expectedAmountMinor,
+    currency: accountExport.wallet.currency,
+    frequency: "MONTHLY",
+    startDate: sourceRecurrence.startDate,
+    anchorDate: sourceRecurrence.anchorDate,
+    status: "ACTIVE",
+    note: "N".repeat(500),
+    version: 1,
+  };
   const maximumImport = {
     ...exportForImport,
     transactions: Array.from({ length: 400 }, () => ({
@@ -787,7 +817,7 @@ try {
       id: randomUUID(),
     })),
     recurrences: Array.from({ length: 98 }, () => ({
-      ...accountExport.recurrences[0],
+      ...baseRecurrence,
       id: randomUUID(),
     })),
     adjustments: [],
@@ -811,11 +841,12 @@ try {
   const importedAccountExport = await readJson(importedAccountExportResponse);
   const { exportedAt: importedExportedAt, ...importedAccountData } = importedAccountExport;
   const sortById = (records) => [...records].sort((left, right) => left.id.localeCompare(right.id));
+  const normalizeRows = (records) => records.map(({ createdAt, updatedAt, ...record }) => record);
   const comparableAccountData = ({ transactions, recurrences, adjustments, ...account }) => ({
     ...account,
-    transactions: sortById(transactions),
-    recurrences: sortById(recurrences),
-    adjustments: sortById(adjustments),
+    transactions: sortById(normalizeRows(transactions)),
+    recurrences: sortById(normalizeRows(recurrences)),
+    adjustments: sortById(normalizeRows(adjustments)),
   });
   assert.deepEqual(
     comparableAccountData(importedAccountData),
@@ -829,6 +860,41 @@ try {
     ...maximumImportRequest,
   });
   await assertApiError(duplicateImportResponse, 409, "account_not_empty");
+
+  for (const table of [
+    "wallets",
+    "reserves",
+    "recurrences",
+    "transactions",
+    "transaction_adjustments",
+    "audit_log",
+  ]) {
+    const ownRowsResponse = await fetch(
+      `${supabaseStatus.REST_URL}/${table}?account_id=eq.${importUserId}&select=account_id`,
+      { headers: importHeaders },
+    );
+    assert.equal(ownRowsResponse.status, 200, `Authenticated REST should allow reading ${table}.`);
+    const ownRows = await readJson(ownRowsResponse);
+    assert.ok(ownRows.every((row) => row.account_id === importUserId));
+
+    const otherAccountResponse = await fetch(
+      `${supabaseStatus.REST_URL}/${table}?account_id=eq.${userId}&select=account_id`,
+      { headers: importHeaders },
+    );
+    assert.equal(otherAccountResponse.status, 200);
+    assert.deepEqual(
+      await readJson(otherAccountResponse),
+      [],
+      `Authenticated REST must not expose another account's ${table}.`,
+    );
+  }
+
+  for (const table of ["idempotency_records", "account_deletion_jobs", "deletion_tombstones"]) {
+    const response = await fetch(`${supabaseStatus.REST_URL}/${table}?select=account_id`, {
+      headers: importHeaders,
+    });
+    assert.ok(!response.ok, `Authenticated REST must not expose internal table ${table}.`);
+  }
 
   const deleteAccountResponse = await apiRequest("/account/deletion", "POST", {
     confirmation: "DELETE",
@@ -918,7 +984,7 @@ try {
   );
 
   console.log(
-    "Supabase API auth, wallet/reserve operations, transaction lifecycle, recurrence workflows, overview forecasting, account export/import round-trip, deletion scheduling/tombstones, idempotency, version conflicts, audit history, and CORS checks passed.",
+    "Supabase API auth, raw REST isolation, wallet/reserve operations, transaction lifecycle, recurrence workflows, overview forecasting, account export/import round-trip, deletion scheduling/tombstones, idempotency, version conflicts, audit history, and CORS checks passed.",
   );
 } finally {
   if (deletionJobCreated && userId) {

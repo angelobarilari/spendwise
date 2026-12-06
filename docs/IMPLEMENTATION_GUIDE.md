@@ -2,7 +2,7 @@
 
 ## Status and product boundary
 
-The current online-first application is implemented with public calculators, Firebase Authentication, an Express API, Firestore-backed account workflows, transaction and recurrence management, and calendar projections; local integration uses Firebase emulators. Phase 6 has started the local Supabase schema/RLS foundation, but the application has not migrated. P0 calculators run locally without accounts or API. Dexie/IndexedDB is deferred; it is not the persistence layer. Projections are estimates from user input, not financial advice or a guarantee.
+The current online-first application is implemented with public calculators, Supabase Auth and Edge Function APIs, PostgreSQL-backed account workflows, transaction and recurrence management, and calendar projections. The frontend and active integration tests use local Supabase; legacy Express/Firebase backend code remains during Phase 6. P0 calculators run locally without accounts or API. Dexie/IndexedDB is deferred; it is not the persistence layer. Projections are estimates from user input, not financial advice or a guarantee.
 
 ## Reading order
 
@@ -16,7 +16,7 @@ The roadmap determines when a tool or gate becomes applicable. The authenticated
 
 ## Shared engineering baseline
 
-Reuse the Video Content Analyst baseline where compatible and the reviewed Jungle Gaming patterns that fit Spendwise: strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared schemas, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, Playwright, and checked-in editor/Git configuration. Also adapt its feature-first organization, thin route composition, shared UI/layout boundaries, and decomposition of complex flows into focused typed components/controllers; do not copy its frontend tree into the backend or create empty abstractions. Current backend code uses Express, Firebase Auth/Firestore, and local Firebase emulators. The planned Phase 6 target is Supabase Auth/PostgreSQL/Data REST plus Deno Edge Functions; the SPA host remains to be chosen. Generate OpenAPI from shared schemas in `packages/contracts/`; place only pure shared financial rules in `packages/domain/`; keep package/runtime boundaries covered by checks. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md) before implementation.
+Reuse the Video Content Analyst baseline where compatible and the reviewed Jungle Gaming patterns that fit Spendwise: strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared schemas, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, Playwright, and checked-in editor/Git configuration. Also adapt its feature-first organization, thin route composition, shared UI/layout boundaries, and decomposition of complex flows into focused typed components/controllers; do not copy its frontend tree into the backend or create empty abstractions. Legacy backend code still uses Express, Firebase Auth/Firestore, and emulator tooling. The local Phase 6 target is Supabase Auth/PostgreSQL/Data REST plus Deno Edge Functions; the SPA host remains to be chosen. Generate OpenAPI from shared schemas in `packages/contracts/`; place only pure shared financial rules in `packages/domain/`; keep package/runtime boundaries covered by checks. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md) before implementation.
 
 ## Project status and release gates
 
@@ -36,6 +36,6 @@ Keep formulas independent of React, Dexie, and presentation formatting. Store ex
 
 ## Validation and release rules
 
-Use synthetic accounts and records. Current API/Auth/Firestore integration tests use Firebase Emulator Suite and never call production; Phase 6 must replace them with local Supabase/PostgreSQL/Auth/RLS/Edge Function tests before retiring Firebase. Validate API, database, cache, outbox, and import failures explicitly. Do not log or send balances, amounts, categories, dates, notes, or transaction identifiers to analytics. Explain stale/pending data and that the projection is not a promise of future funds.
+Use synthetic accounts and records. Active API/Auth/database integration tests use local Supabase and never call production; the legacy Firebase Emulator integration suite has been replaced with Supabase/PostgreSQL/Auth/RLS/Edge Function tests. Validate API, database, cache, outbox, and import failures explicitly. Do not log or send balances, amounts, categories, dates, notes, or transaction identifiers to analytics. Explain stale/pending data and that the projection is not a promise of future funds.
 
 Do not expose a public API until authentication, ownership, conflicts, deletion, backup, and operational responsibilities are reviewed. Do not add a bank connection or payment flow. Update contracts and tests when assumptions change; never label a planned command or test as already executed.

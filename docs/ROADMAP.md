@@ -2,9 +2,9 @@
 
 ## Status and execution rules
 
-This is the implementation roadmap; estimates are not delivery promises. Phases 0–4 are complete, and Phase 5 was accepted by the owner after manual testing. Phase 6 implementation is in progress locally: Supabase schema/RLS, API workflows through export/import and deletion scheduling, the frontend Auth/API migration, and the main application validation suite pass. A 498-record import baseline has been collected locally (145,827-byte JSON payload; 489.8 ms); the cap remains unchanged pending review. Real provider round-trips, scheduler, and backup/recovery gates remain open. The deletion worker now has fault-injection tests for retry scheduling and an already-missing Auth user. The previous Vercel/Firebase attempt is superseded. Production remains blocked by migration, privacy, quota, deletion, and recovery gates. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is the implementation roadmap; estimates are not delivery promises. Phases 0–4 are complete, and Phase 5 was accepted by the owner after manual testing. Phase 6 implementation is in progress locally: Supabase schema/RLS, API workflows through export/import and deletion scheduling, the frontend Auth/API migration, and the main application validation suite pass. A 498-record fixture with maximum-length descriptions and notes measured 427,891 bytes and 134.1 ms in the latest local run; the cap remains unchanged. Separate-user raw REST tests now cover all six exposed account-owned tables and deny access to internal tables. External OAuth/email delivery, scheduler, and backup/recovery gates remain open. The deletion worker's served-runtime tests cover an already-missing Auth user and a locally injected transient Auth failure with retry scheduling. The previous Vercel/Firebase attempt is superseded. Production remains blocked by migration, privacy, quota, deletion, and recovery gates. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
-Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. The frontend now uses Supabase Auth/API locally; the legacy Express/Firebase backend and emulator tests remain during Phase 6. P0 calculators run locally with no account/API. Phase 1 compatibility testing confirmed the original Node 22/Firebase spike, not the future Supabase runtime. This product has its own Spendwise monorepo and must not be combined with the other products' repositories.
+Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. The frontend now uses Supabase Auth/API locally; legacy Express/Firebase backend code remains, but its Firebase Emulator integration suite has been replaced by Supabase tests. P0 calculators run locally with no account/API. Phase 1 compatibility testing confirmed the original Node 22/Firebase spike, not the future Supabase runtime. This product has its own Spendwise monorepo and must not be combined with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
@@ -95,7 +95,7 @@ Historical Phase 1 spikes are reproducible with synthetic data in Firebase Emula
 
 ### Tests and exit gate
 
-Clean clone runs `npm ci`, lint, formatting, types, unit/API tests, catalog checks, emulator tests, and build. Tests use synthetic data and local emulators only.
+The active root workspace is validated from `npm ci` with lint, formatting, types, unit tests, contract/catalog checks, builds, Supabase database/API/RLS tests, and desktop/mobile browser tests using synthetic accounts. The archived Phase 1 spike retains its separate Firebase emulator compatibility checks.
 
 ## Phase 3 — Implement domain and authenticated API
 
@@ -148,7 +148,7 @@ Domain and contract tests cover approved examples, zero eligible days, deficit, 
 
 ### Tests and exit gate
 
-Testing Library covers auth validation, add/edit forms, same-day acknowledgement, every transaction action, and account-deletion prompts. Firebase Emulator integration covers the API state transitions, ownership, import/export, and deletion. Desktop and mobile Playwright runs exercise verified sign-in, wallet setup, due income confirmation with a changed actual amount, correction/reversal, not-yet dismissal, editing, rescheduling, cancellation, reload, and the resulting authoritative balance. Responsive calculator checks use 390/768/1440 CSS-pixel widths; keyboard order is tested, and the locale switch is covered in both languages.
+Testing Library covers auth validation, add/edit forms, same-day acknowledgement, every transaction action, and account-deletion prompts. Supabase local integration covers API state transitions, ownership/RLS, import/export, and deletion. Desktop and mobile Playwright runs exercise verified sign-in, wallet setup, due income confirmation with a changed actual amount, correction/reversal, not-yet dismissal, editing, rescheduling, cancellation, reload, and the resulting authoritative balance. Responsive calculator checks use 390/768/1440 CSS-pixel widths; keyboard order is tested, and the locale switch is covered in both languages.
 
 - [ ] Add visual screenshot baselines for stable landing, calculator, and dashboard states.
 - [ ] Verify 200% browser zoom and keyboard/focus behavior manually, and perform a check on a physical mobile browser.
@@ -198,21 +198,22 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Port and locally test financial overview calculations against one consistent database snapshot, including recurring income forecasts, pending commitments, reserves, and target-date validation.
 - [x] Replace the frontend Firebase Auth/session and API-token path with Supabase Auth and Edge Function requests; run the synthetic authenticated desktop/mobile browser journey against the local stack.
 - [x] Validate email confirmation and password recovery end-to-end through local Supabase Auth/Mailpit with synthetic users; CI repeats both round-trips.
-- [ ] Validate external email delivery and Google OAuth; prove isolation with separate users and raw REST/API requests for every exposed account-owned table.
+- [ ] Validate external email delivery and Google OAuth.
+- [x] Prove own-account REST reads and cross-account denial for every exposed account-owned table; confirm operational tables are not exposed.
 - [ ] Port business-sensitive API operations to Deno-compatible Edge Functions and/or reviewed transactional SQL/RPC; preserve API contracts, explicit errors, idempotency, optimistic conflicts, and atomic writes. Normalize malformed-request errors, implement rate-limit responses, and test backend outage/fault-injection behavior.
 - [x] Implement and locally test account export/import round-trip, deletion requests/job RPCs, access blocking, idempotent scheduling, and tombstone retention.
 - [x] Exercise the deletion worker locally: reject an invalid secret and process a synthetic deletion while retaining its tombstone.
 - [x] Remove the frontend Firebase Auth files/dependency and change browser E2E account setup to local Supabase Auth.
 - [x] Add fault-injection tests for worker retry scheduling and completion when the Auth user is already missing.
 - [x] Exercise the served local worker with a synthetic deletion job whose Auth user is already absent.
-- [ ] Inject a transient worker failure through the served local Edge Function and verify its retry state.
+- [x] Inject a transient worker failure through the served local Edge Function and verify its retry state; the injection is restricted to the local Supabase runtime.
 - [x] Retain and contract-test the 498 combined-record limit as a conservative payload/work bound, independent of Firestore's transaction limit.
-- [x] Measure and exercise the 498-record import boundary locally: 145,827-byte JSON payload and 489.8 ms observed; retain the limit pending review before considering an increase.
+- [x] Measure and exercise the 498-record import boundary locally with maximum-length descriptions and notes: 427,891-byte JSON payload and 134.1 ms observed in the latest run; retain the limit pending review before considering an increase.
 - [ ] Validate an entirely no-cost deletion scheduler and backup/restore approach against the seven-day deletion, 14-day retention, RPO ≤24h, and RTO ≤1 business day requirements; otherwise keep real financial data blocked.
 - [x] Move the frontend Playwright authentication journey to local Supabase with synthetic users; desktop and mobile runs pass.
-- [ ] Replace the remaining backend Firebase emulator integration tests with Supabase/PostgreSQL/Auth/RLS coverage and update CI. A separate local-schema/RLS CI job has been added.
+- [x] Replace the backend Firebase emulator integration suite with Supabase/PostgreSQL/Auth/RLS integration coverage; CI now runs the Supabase API and RLS suites without Firebase emulators.
 - [ ] Remove or replace Firebase-specific and provisional Vercel code/config only after equivalent behavior and tests pass; preserve reusable domain rules, UI, translations, and contracts.
-- [ ] Run clean-install, generated-artifact, unit, integration, RLS/security, build, and desktop/mobile E2E gates using synthetic accounts.
+- [x] Run a clean `npm ci`, generated-artifact/type checks, unit/integration/RLS tests, build, and desktop/mobile E2E gates with synthetic accounts; local CI checks passed.
 
 ### Exit gate
 

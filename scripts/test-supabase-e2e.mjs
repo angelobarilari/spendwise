@@ -34,6 +34,7 @@ const functionServer = spawn(supabaseBinary, ["functions", "serve", "api"], {
 try {
   const healthUrl = `${status.FUNCTIONS_URL}/api/api/v1/health`;
   let ready = false;
+  let lastHealthError;
   for (let attempt = 0; attempt < 60; attempt += 1) {
     if (functionServer.exitCode !== null) {
       throw new Error("The local Supabase API function exited before becoming ready.");
@@ -44,11 +45,17 @@ try {
         ready = true;
         break;
       }
-    } catch {
-      await delay(1000);
+      lastHealthError = `Health check returned HTTP ${response.status}: ${await response.text()}`;
+    } catch (error) {
+      lastHealthError = error instanceof Error ? error.message : String(error);
     }
+    await delay(1000);
   }
-  if (!ready) throw new Error("The local Supabase API function did not become ready.");
+  if (!ready) {
+    throw new Error(
+      `The local Supabase API function did not become ready. Last health-check error: ${lastHealthError ?? "unknown error"}`,
+    );
+  }
 
   const playwright = spawn(process.execPath, [playwrightCli, "test"], { stdio: "inherit" });
   const [exitCode] = await new Promise((resolveExit, reject) => {

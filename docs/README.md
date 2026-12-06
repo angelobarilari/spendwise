@@ -32,4 +32,4 @@
 - [Performance and audits](./PERFORMANCE.md)
 - [Test scenarios](./TEST_SCENARIOS.md)
 
-These documents describe the current implementation, planned Supabase target, established engineering conventions, product decisions, and remaining roadmap work. The migration plan is not evidence that the migration is implemented. Use the roadmap for phase status and [TECH_STACK.md](./TECH_STACK.md), [PROJECT_CONVENTIONS.md](./PROJECT_CONVENTIONS.md), and [QUALITY.md](./QUALITY.md) for the active implementation standards and validation gates.
+These documents describe the current local Supabase implementation, remaining migration/release gates, established engineering conventions, and product decisions. Local implementation is not evidence of hosted provisioning or data cutover. Use the roadmap for phase status and [TECH_STACK.md](./TECH_STACK.md), [PROJECT_CONVENTIONS.md](./PROJECT_CONVENTIONS.md), and [QUALITY.md](./QUALITY.md) for the active implementation standards and validation gates.

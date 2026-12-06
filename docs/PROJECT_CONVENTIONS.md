@@ -1,6 +1,6 @@
 # Project Conventions — Spendwise
 
-The current backend conventions describe the Firebase/Express implementation until Phase 6. The target replaces Firebase Admin/Firestore with Supabase Auth/PostgreSQL/RLS and Deno Edge Functions; shared contracts/domain packages must remain provider/runtime-neutral. Follow [the migration plan](./SUPABASE_MIGRATION_PLAN.md) for the transition and update these conventions as part of implementation.
+The active frontend/API path uses Supabase Auth, PostgreSQL/RLS, and Deno Edge Functions. Legacy Express/Firebase backend code remains but is not the active browser API; shared contracts/domain packages must remain provider/runtime-neutral. Follow [the migration plan](./SUPABASE_MIGRATION_PLAN.md) for remaining external-provider, recovery, cleanup, and deployment gates.
 
 - Documentation, code, identifiers, and commit messages in English.
 - User-facing strings use English source messages and reviewed pt-BR translations through Lingui; do not hard-code translated copy in components.

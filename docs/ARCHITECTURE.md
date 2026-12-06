@@ -35,7 +35,7 @@ The backend validates the transport contract, derives the verified UID, invokes 
 
 ## Projection data flow
 
-Planned flow: TanStack Router page/action → React Hook Form + shared Zod validation/preview → TanStack Query mutation → typed native `fetch` request + Supabase access token → Edge Function/API validation and identity verification → account ownership check + PostgreSQL RLS → domain validation/calculation → transactional PostgreSQL write/RPC → authoritative response/version parsed by shared contract → update/invalidate Query cache. Current code follows the Firebase/Express/Firestore path until Phase 6 is implemented.
+Active local flow: TanStack Router page/action → React Hook Form + shared Zod validation/preview → TanStack Query mutation → typed native `fetch` request + Supabase access token → Edge Function/API validation and identity verification → account ownership check + PostgreSQL RLS → domain validation/calculation → transactional PostgreSQL write/RPC → authoritative response/version parsed by shared contract → update/invalidate Query cache. The legacy Express/Firebase backend remains in the repository but is no longer the frontend's active API path.
 
 The projection service receives an explicit wallet snapshot, reference date, and day-inclusion policy. The client can calculate a preview, but the server repeats critical validation and owns persisted records. Dashboard totals are derived; do not persist a second authoritative-looking balance.
 
