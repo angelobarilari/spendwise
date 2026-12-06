@@ -129,6 +129,8 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/index.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/processor.test.ts
+      - name: Test local deletion worker with an absent Auth user
+        run: npm run supabase:test:worker
       - name: Serve local Supabase API
         run: |
           npx supabase functions serve api > /tmp/spendwise-supabase-functions.log 2>&1 &

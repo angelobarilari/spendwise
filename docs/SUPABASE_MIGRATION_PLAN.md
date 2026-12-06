@@ -10,7 +10,7 @@ There is no production deployment or known real-user financial data to migrate a
 
 ## Target architecture
 
-**Latest local update:** Synthetic-user tests now complete local email confirmation and password recovery through Supabase Auth/Mailpit; CI repeats both round-trips. Deno unit tests cover deletion-worker retry scheduling and completion when the Auth user is missing, while fault injection through the served Edge Function remains open. The 498-record aggregate limit is retained and contract-tested as a conservative payload/work bound. External email delivery, Google OAuth, maximum-size import latency, no-cost scheduler, and backup/restore remain open.
+**Latest local update:** Synthetic-user tests now complete local email confirmation and password recovery through Supabase Auth/Mailpit; CI repeats both round-trips. Deno unit tests cover deletion-worker retry scheduling; the served local worker also completes a synthetic job whose Auth user is already absent. Injecting a transient failure through the served worker remains open. The 498-record aggregate limit is retained and contract-tested as a conservative payload/work bound. External email delivery, Google OAuth, maximum-size import latency, no-cost scheduler, and backup/restore remain open.
 
 ```text
 React/Vite SPA on a separately selected free static host
@@ -106,6 +106,7 @@ Review Supabase region/data-processing terms, account deletion, Auth email deliv
 - Replace Firebase Emulator integration tests with local Supabase/Postgres/Auth tests and explicit RLS tests. Keep unit tests pure and independent of provider APIs.
 - `npm run supabase:test:auth-email` verifies confirmation and password recovery with local Mailpit and cleans up its synthetic users and messages; the Supabase CI job runs it after reset.
 - The deletion worker now has Deno fault-injection tests for retry scheduling and completion when the Auth user is missing; CI runs these tests.
+- `npm run supabase:test:worker` serves the deletion worker locally and verifies that a job for an already-missing synthetic Auth user completes with a retained tombstone.
 - Test Edge Functions locally using the same Deno-compatible behavior as deployment; typecheck/lint server code with the supported runtime and dependency rules.
 - Update CI to start/reset the local Supabase stack, apply migrations, run SQL/RLS/API/auth tests, build the SPA and Edge Functions, and run desktop/mobile E2E tests with synthetic accounts.
 - Verify generated TypeScript database types and OpenAPI/DTO artifacts are reproducible and checked for drift; do not silently hand-edit generated files.

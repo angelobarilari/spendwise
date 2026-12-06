@@ -204,7 +204,8 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Exercise the deletion worker locally: reject an invalid secret and process a synthetic deletion while retaining its tombstone.
 - [x] Remove the frontend Firebase Auth files/dependency and change browser E2E account setup to local Supabase Auth.
 - [x] Add fault-injection tests for worker retry scheduling and completion when the Auth user is already missing.
-- [ ] Fault-inject retry and missing-Auth-user behavior through the served local Edge Function.
+- [x] Exercise the served local worker with a synthetic deletion job whose Auth user is already absent.
+- [ ] Inject a transient worker failure through the served local Edge Function and verify its retry state.
 - [x] Retain and contract-test the 498 combined-record limit as a conservative payload/work bound, independent of Firestore's transaction limit.
 - [ ] Measure maximum-size import payload and latency before considering a higher bound.
 - [ ] Validate an entirely no-cost deletion scheduler and backup/restore approach against the seven-day deletion, 14-day retention, RPO ≤24h, and RTO ≤1 business day requirements; otherwise keep real financial data blocked.
