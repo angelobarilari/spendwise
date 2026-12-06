@@ -2,7 +2,7 @@
 
 ## Product and data boundary
 
-Current Phase 6 state is transitional: the React/Vite frontend uses Supabase Auth and its local Deno Edge Function API, while the legacy Express/Firebase backend remains for its integration coverage. The Supabase schema applies locally, passes schema lint, and passes all 11 pgTAP RLS assertions. The target architecture is a React/Vite SPA on a separately selected free static host; Supabase Auth + PostgreSQL + generated REST API + Deno Edge Functions. Supabase PostgreSQL will become authoritative only after the migration passes its gates. No hosted Supabase project has been provisioned; do not deploy the provisional Vercel/Firebase attempt.
+Current Phase 6 state is transitional: the React/Vite frontend uses local Supabase Auth and its Deno Edge Function API, while the legacy Express/Firebase backend remains in the repository. The Supabase schema applies locally, passes schema lint, and passes all 11 pgTAP RLS assertions. The selected target is a React/Vite static SPA on Cloudflare Pages Free; Supabase Auth, PostgreSQL, generated REST API, and Deno Edge Functions provide the data and backend services. Supabase PostgreSQL will become authoritative only after the migration passes its gates. No hosted Supabase project or Cloudflare Pages site has been provisioned; do not deploy the provisional Vercel/Firebase attempt.
 
 The MVP does not connect to banks, verify balances against institutions, or send financial data to third parties. Public calculator inputs can remain ephemeral; account-owned records require authentication. Projections are estimates from user input, not financial advice or a guarantee.
 
@@ -23,7 +23,7 @@ Use the feature-oriented organization documented in [MONOREPO_STRUCTURE.md](../M
 | `packages/domain`                   | Pure deterministic money, projection, recurrence, and date rules shared by previews and backend                                                                      |
 | `backend/src/app.ts` and `index.ts` | Current Express composition and Firebase Functions emulator exports                                                                                                  |
 | `api/[...path].ts`                  | Provisional, superseded Vercel entry point; do not deploy                                                                                                            |
-| Supabase Edge Functions             | Planned Deno-compatible API runtime after Phase 6                                                                                                                    |
+| Supabase Edge Functions             | Active local Deno-compatible API runtime; selected hosted backend after Phase 6                                                                                      |
 | `backend/src/middleware`            | Verified authentication context, request validation/error translation, and cross-cutting HTTP policy                                                                 |
 | `backend/src/features/*`            | Each `routes/<action>-<resource>.ts` registers exactly one HTTP method + path; `<feature>-routes.ts` composes them, and `*-common.ts` holds helpers shared by routes |
 | `backend/src/infrastructure`        | Firebase Admin initialization and concrete platform adapters                                                                                                         |

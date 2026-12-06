@@ -2,21 +2,22 @@
 
 ## Status and release gate
 
-Spendwise is not approved for real financial data or production deployment. Phase 6 plans a migration to Supabase Free; Phase 7 will prepare release operations after that migration. No Supabase project or static frontend host has been selected/provisioned, and the previous Vercel/Firebase attempt is superseded. This runbook records future gates, not evidence that production operations are ready.
+Spendwise is not approved for real financial data or production deployment. Cloudflare Pages Free is selected for the static frontend; Supabase Free is selected for PostgreSQL, Auth, and the Deno Edge Function backend. No hosted Supabase project or Cloudflare Pages site has been provisioned, and the previous Vercel/Firebase attempt is superseded. This runbook records future gates, not evidence that production operations are ready.
 
-Remain on Supabase Free and a verified free static host; do not upgrade, add paid add-ons, or provide billing details as a shortcut. Verify the project region, free quotas, inactivity pause behavior, Auth providers/email limits, static-host terms, privacy/data-processing obligations, access controls, support contact, and incident ownership. A free-tier limit can suspend/restrict service and is not an availability guarantee.
+Remain on Cloudflare Pages Free for static assets and Supabase Free for backend/data; do not add Pages Functions, upgrade plans, add paid add-ons, or provide billing details as a shortcut. Cloudflare's current Pages documentation says static-asset requests are free and unlimited; the Free plan has 500 builds/month (one concurrent), a 20,000-file site limit, and 25 MiB maximum per asset. Cloudflare may change or terminate free services, provides no availability guarantee for them, and prohibits collecting/processing payment-card information on free-served properties. Supabase Free can pause projects after one week of inactivity and does not include managed daily backups. Verify the Supabase project region, quotas, inactivity pause behavior, Auth providers/email limits, privacy/data-processing obligations, access controls, support contact, and incident ownership.
 
 The current deletion tombstones are stored in Firestore with account data and may be absent from an older backup. Phase 6 must design a Supabase-compatible deletion registry/replay process. A restored database must not receive traffic until tombstones are authoritatively replayed or moved outside the restorable backup set and the behavior is verified.
 
 ## Release preparation
 
 1. Review the phase pull request and require the repository CI checks, including contract drift, Supabase API/RLS integration tests, and desktop/mobile browser tests.
-2. Verify the exact Supabase project, region, selected static host, account access, and free-plan state before configuring deployment. Never use production credentials for local or CI tests.
-3. Configure the Supabase URL and publishable client key for the SPA; keep the API base path and Edge Function deployment URL consistent with the reviewed OpenAPI/client configuration.
-4. Add only required server-side Supabase secrets to the project/function secret store. The service-role key bypasses RLS; never expose it in the frontend, logs, repository, chat, or untrusted preview builds.
-5. Verify the no-cost account-deletion scheduler and throughput against the 7-day deletion requirement; confirm quota exhaustion/pause behavior and the no-cost backup path before any user data.
-6. Confirm authenticated pages are not indexed and no private financial response is cached by a shared or service-worker cache.
-7. Record the reviewed commit, build, deployment owner, rollback owner, and known free-tier limits before deploying.
+2. Verify the exact Supabase project, region, Cloudflare Pages project, account access, and free-plan state before configuring deployment. Never use production credentials for local or CI tests.
+3. Configure Cloudflare Pages at repository root with Node 22, `npm ci`, `npm run build`, and output directory `frontend/dist`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as build variables; the anon/publishable key is public, but the service-role key must never be exposed. Keep the API base path and Edge Function deployment URL consistent with the reviewed OpenAPI/client configuration.
+4. Configure Supabase `CORS_ALLOWED_ORIGINS` and Auth redirect URLs for only the approved production/staging origins. Never allow arbitrary preview origins or use production secrets in untrusted builds.
+5. Add only required server-side Supabase secrets to the project/function secret store. The service-role key bypasses RLS; never expose it in the frontend, logs, repository, chat, or untrusted preview builds.
+6. Verify the no-cost account-deletion scheduler and throughput against the 7-day deletion requirement; confirm quota exhaustion/pause behavior and the no-cost backup path before any user data.
+7. Confirm authenticated pages are not indexed and no private financial response is cached by a shared or service-worker cache.
+8. Record the reviewed commit, build, deployment owner, rollback owner, and known free-tier limits before deploying.
 
 If any prerequisite is unresolved, stop before provisioning or deployment. Do not create a production project or enable billing as a substitute for an approved cost and privacy review.
 

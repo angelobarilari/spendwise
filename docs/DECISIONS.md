@@ -2,19 +2,19 @@
 
 ## Status
 
-The product owner approved the Phase 0 product and operating defaults below on 2026-12-02. The financial/product rules remain authoritative; the original Firebase platform choice has since been superseded. On 2026-12-06, the owner authorized local implementation of the Supabase Free migration as Phase 6. The current application still uses Firebase; the initial local Supabase schema/RLS foundation is on `phase/06-supabase-migration`. Pre-existing Vercel/Firebase and project changes were preserved. Do not provision a hosted project, migrate real data, deploy, or enable paid services without separate approval.
+The product owner approved the Phase 0 product and operating defaults below on 2026-12-02. The financial/product rules remain authoritative; the original Firebase platform choice has since been superseded. On 2026-12-06, the owner authorized local implementation of the Supabase Free migration as Phase 6 and selected Cloudflare Pages Free for the static frontend. The current application still uses local Supabase; the initial schema/RLS foundation is on `phase/06-supabase-migration`. Pre-existing Vercel/Firebase and project changes were preserved. This provider selection does not authorize provisioning, deployment, data cutover, or paid services.
 
 ## Approved product and platform direction
 
 - Spendwise is a separate monorepo with `frontend/`, `backend/`, and documentation.
 - Current implementation: authenticated Express API backed by Firebase Auth/Firestore and exercised with local emulators.
-- Planned Phase 6 target: Supabase Auth + PostgreSQL + generated REST API + Deno Edge Functions, with RLS and server-side authorization. Supabase Free is selected for planning; the frontend's static host remains undecided pending free-tier/terms validation.
+- Phase 6 target: Cloudflare Pages Free serves the static React/Vite SPA; Supabase Free provides PostgreSQL, Auth, the generated REST API, and Deno Edge Functions. Supabase Edge Functions are the application backend; do not add Cloudflare Pages Functions or a separate backend host. Enforce RLS and server-side authorization.
 - The online MVP is the priority. Dexie/IndexedDB and offline write replay are deferred and must not become a second source of truth.
 - Use the Video Content Analyst baseline where compatible, enriched by the reviewed Jungle Gaming patterns: React, Vite, strict TypeScript, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Biome for linting, Prettier for formatting, and Vitest/Testing Library.
 - English is the source locale and Brazilian Portuguese is the initial translation through Lingui. Locale, currency, and timezone are independent settings.
 - Expected and confirmed financial movements remain distinct. Income and expense confirmations, due reminders, rescheduling, pending cancellation, actual-amount capture, corrections, and voiding erroneous confirmations are implemented in the online product.
 - Cross-account data isolation is mandatory. A UI route, client UID, or record ID is never authorization.
-- The previous Vercel Hobby + Firebase Spark attempt is superseded and is not an approved deployment target. Its uncommitted code/configuration is provisional until Phase 6 replaces or removes it. No frontend host or Supabase region is approved yet.
+- The previous Vercel Hobby + Firebase Spark attempt is superseded and is not an approved deployment target. Its provisional API/cron configuration is not part of the selected architecture and must not be deployed. Select and verify the Supabase region before provisioning.
 - The technology adoption/exclusion rationale is in [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md). Axios and Socket.IO are intentionally excluded from P1; Phase 1 compatibility spikes are complete and the selected dependencies are consolidated in the root workspace.
 
 ## Approved financial and account rules
@@ -45,7 +45,8 @@ Detailed calculations and acceptance examples are in [FINANCIAL_RULES.md](./FINA
 The product rules and worked examples are approved; the provider migration remains unimplemented. Phase 1 validated the original Firebase Functions design, but the platform decision was superseded. See the [Supabase migration plan](./SUPABASE_MIGRATION_PLAN.md) and [current Supabase plan limits](https://supabase.com/pricing). The following checks remain:
 
 - [x] Compare no-billing options and document Supabase Free as the planned Auth/PostgreSQL/API target; do not treat selection as implementation or deployment approval.
-- [ ] Verify current Supabase Free quotas, region, Auth email/OAuth limits, Edge Function/runtime limits, and frontend-host terms using synthetic usage.
+- [x] Verify Cloudflare Pages Free static-asset pricing and published build/file limits; the SPA host is selected, and Pages Functions are not part of the architecture.
+- [ ] Verify current Supabase Free quotas, region, Auth email/OAuth limits, and Edge Function/runtime limits using synthetic usage.
 - [ ] Review privacy/legal obligations for data residency, account deletion, and the proposed retention periods.
 - [ ] Design and test RLS/grants, Edge Function auth, no-cost deletion scheduling, and quota-exhaustion behavior.
 - [ ] Complete an isolated restore drill, including replaying deletion tombstones before restored data is accessible.
