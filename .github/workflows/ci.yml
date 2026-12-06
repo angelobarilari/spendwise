@@ -116,6 +116,8 @@ jobs:
         run: npm run supabase:start
       - name: Reset local schema
         run: npm run supabase:reset
+      - name: Test local email confirmation and password recovery
+        run: npm run supabase:test:auth-email
       - name: Lint migrations and run RLS tests
         run: npm run supabase:lint && npm run supabase:test
       - name: Check generated database types

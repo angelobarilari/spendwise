@@ -197,7 +197,8 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Implement and locally test recurrence creation, listing, occurrence projections, schedule edits, future pending occurrence remapping/cancellation, idempotency, optimistic conflicts, and audit records.
 - [x] Port and locally test financial overview calculations against one consistent database snapshot, including recurring income forecasts, pending commitments, reserves, and target-date validation.
 - [x] Replace the frontend Firebase Auth/session and API-token path with Supabase Auth and Edge Function requests; run the synthetic authenticated desktop/mobile browser journey against the local stack.
-- [ ] Complete provider validation for email verification/recovery and Google OAuth; prove isolation with separate users and raw REST/API requests for every exposed account-owned table.
+- [x] Validate email confirmation and password recovery end-to-end through local Supabase Auth/Mailpit with synthetic users; CI repeats both round-trips.
+- [ ] Validate external email delivery and Google OAuth; prove isolation with separate users and raw REST/API requests for every exposed account-owned table.
 - [ ] Port business-sensitive API operations to Deno-compatible Edge Functions and/or reviewed transactional SQL/RPC; preserve API contracts, explicit errors, idempotency, optimistic conflicts, and atomic writes. Normalize malformed-request errors, implement rate-limit responses, and test backend outage/fault-injection behavior.
 - [x] Implement and locally test account export/import round-trip, deletion requests/job RPCs, access blocking, idempotent scheduling, and tombstone retention.
 - [x] Exercise the deletion worker locally: reject an invalid secret and process a synthetic deletion while retaining its tombstone.
