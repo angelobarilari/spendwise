@@ -10,6 +10,8 @@ There is no production deployment or known real-user financial data to migrate a
 
 ## Target architecture
 
+**Latest local update:** Deno unit tests verify deletion-worker retry scheduling and completion when the Auth user is already missing. Both cases pass locally and run in the Supabase CI job; fault-injecting the served Edge Function remains open. The PostgreSQL import-limit review, real email/OAuth round-trips, no-cost scheduler, and backup/restore also remain open.
+
 ```text
 React/Vite SPA on a separately selected free static host
   -> typed HTTPS API and Supabase Auth session
@@ -102,6 +104,7 @@ Review Supabase region/data-processing terms, account deletion, Auth email deliv
 - Local database commands are `npm run supabase:start`, `npm run supabase:serve:api`, `npm run supabase:reset`, `npm run supabase:lint`, `npm run supabase:test`, `npm run supabase:types`, `npm run supabase:types:check`, and `npm run supabase:stop`. `npm run test:e2e` starts the local stack and API function for synthetic desktop/mobile browser tests. The Supabase CI job runs reset, migration lint, pgTAP, type drift, Deno typecheck, and synthetic-user API/Auth integration tests. Wallet/reserve operations, transaction lifecycle routes, recurrence-series workflows, financial overview, export/import, deletion request/job RPC workflows, and the frontend Supabase Auth/API integration are implemented and locally exercised. The deletion worker's authenticated success path has also been exercised locally; real OAuth/email recovery validation, retry/missing-Auth-user fault paths, a no-cost scheduler/backup path, and replacement of legacy backend Firebase integration tests remain pending.
 - Check in versioned SQL migrations and any reviewed seed fixtures; local reset must recreate the schema and deterministic synthetic data from a clean checkout.
 - Replace Firebase Emulator integration tests with local Supabase/Postgres/Auth tests and explicit RLS tests. Keep unit tests pure and independent of provider APIs.
+- The deletion worker now has Deno fault-injection tests for retry scheduling and completion when the Auth user is missing; CI runs these tests.
 - Test Edge Functions locally using the same Deno-compatible behavior as deployment; typecheck/lint server code with the supported runtime and dependency rules.
 - Update CI to start/reset the local Supabase stack, apply migrations, run SQL/RLS/API/auth tests, build the SPA and Edge Functions, and run desktop/mobile E2E tests with synthetic accounts.
 - Verify generated TypeScript database types and OpenAPI/DTO artifacts are reproducible and checked for drift; do not silently hand-edit generated files.
