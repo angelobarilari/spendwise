@@ -9,6 +9,11 @@ msgstr ""
 msgid "{0} days"
 msgstr "{0} dias"
 
+#. placeholder {0}: dateItems.length
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "{0} movements"
+msgstr "{0} movimentações"
+
 #. placeholder {0}: formatMoney( overviewData.deficitMinor, walletData.currency, document.documentElement.lang, )
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "{0} short to cover bills and reserve."
@@ -186,8 +191,12 @@ msgid "Changing the time zone does not change any saved civil dates."
 msgstr "Alterar o fuso horário não modifica as datas civis salvas."
 
 #: src/components/layout/AppShell.tsx
-msgid "Check the Firebase settings in your local environment and try again."
-msgstr "Verifique as configurações do Firebase no ambiente local e tente novamente."
+#~ msgid "Check the Firebase settings in your local environment and try again."
+#~ msgstr "Verifique as configurações do Firebase no ambiente local e tente novamente."
+
+#: src/components/layout/AppShell.tsx
+msgid "Check the Supabase settings in your local environment and try again."
+msgstr "Verifique as configurações do Supabase no ambiente local e tente novamente."
 
 #: src/components/ui/field-error.tsx
 #: src/features/calculators/calculator-page/CalculatorPage.tsx
@@ -215,6 +224,14 @@ msgid "Choose a new due date"
 msgstr "Escolha uma nova data de vencimento"
 
 #: src/features/auth/auth-page/AuthPage.tsx
+msgid "Choose a new password"
+msgstr "Defina uma nova senha"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Choose a new password for your account."
+msgstr "Escolha uma nova senha para sua conta."
+
+#: src/features/auth/auth-page/AuthPage.tsx
 #: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Choose a password with at least eight characters."
 msgstr "Escolha uma senha com pelo menos oito caracteres."
@@ -239,6 +256,10 @@ msgstr "Confirmar"
 #: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
 msgid "Confirm movement"
 msgstr "Confirmar movimentação"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Confirm new password"
+msgstr "Confirmar nova senha"
 
 #: src/features/transactions/components/due-reminder/DueReminderHost.tsx
 msgid "Confirm paid"
@@ -484,6 +505,11 @@ msgstr "Valor da receita prevista"
 msgid "Expense"
 msgstr "Despesa"
 
+#. placeholder {0}: formatMoney(totals.expenseMinor, wallet.data.currency, locale)
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Expense total {0}"
+msgstr "Total de despesas {0}"
+
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Explore the effect of a delayed payment."
 msgstr "Explore o efeito de um pagamento atrasado."
@@ -593,6 +619,11 @@ msgstr "Em 14 dias"
 msgid "Income"
 msgstr "Receita"
 
+#. placeholder {0}: formatMoney(totals.incomeMinor, wallet.data.currency, locale)
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Income total {0}"
+msgstr "Total de receitas {0}"
+
 #: src/features/calendar/calendar-page/CalendarPage.tsx
 #~ msgid "items"
 #~ msgstr "itens"
@@ -669,6 +700,10 @@ msgstr "Precisa de confirmação"
 #: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
 msgid "New due date"
 msgstr "Nova data de vencimento"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "New password"
+msgstr ""
 
 #: src/features/auth/auth-page/AuthPage.tsx
 msgid "New to Spendwise?"
@@ -946,6 +981,10 @@ msgstr "Configurações"
 msgid "Sign in"
 msgstr "Entrar"
 
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Sign in again with Google, then reopen this dialog and confirm deletion."
+msgstr "Entre novamente com o Google e reabra esta janela para confirmar a exclusão."
+
 #: src/features/auth/auth-page/AuthPage.tsx
 msgid "Sign in to see your plan and upcoming commitments."
 msgstr "Entre para ver seu planejamento e os próximos compromissos."
@@ -998,6 +1037,10 @@ msgstr "A movimentação permanece pendente até você confirmá-la."
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "The next future income is selected automatically. You can choose another date."
 msgstr "A próxima receita futura é selecionada automaticamente. Você pode escolher outra data."
+
+#: src/components/ui/field-error.tsx
+msgid "The next occurrence must be on or before the end date."
+msgstr "A próxima ocorrência deve ser até a data final."
 
 #: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
 msgid "The original value is preserved in the audit history."
@@ -1071,6 +1114,10 @@ msgstr "Digite DELETE para confirmar"
 msgid "Upcoming commitments"
 msgstr "Próximos compromissos"
 
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Update password"
+msgstr "Atualizar senha"
+
 #: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Verify your email before signing in."
 msgstr "Verifique seu e-mail antes de entrar."
@@ -1133,6 +1180,10 @@ msgstr "A solicitação de exclusão da sua conta foi iniciada. O acesso à cont
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Your daily budget"
 msgstr "Seu orçamento diário"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Your password was updated."
+msgstr "Sua senha foi atualizada."
 
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "Your plan"

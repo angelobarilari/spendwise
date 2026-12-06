@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { addCivilDays, civilDateAt } from "@spendwise/domain";
-import { runAccountDeletionBatch } from "../.build/features/accounts/account-deletion-worker.js";
+import { runAccountDeletionBatch } from "../.build/features/accounts/account-deletion-batch.js";
 
 const baseUrl = "http://127.0.0.1:5001/demo-spendwise/southamerica-east1/api";
 const apiV1Url = `${baseUrl}/api/v1`;
@@ -787,6 +787,22 @@ test("recurrence API returns stable occurrences and links each materialized occu
   );
   assert.equal(confirmedOccurrence.transaction.dueDate, confirmedOccurrenceDate);
   assert.equal(confirmedOccurrence.transaction.status, "CONFIRMED");
+
+  const invalidScheduleUpdateResponse = await fetch(`${apiV1Url}/recurrences/${recurrenceId}`, {
+    method: "PATCH",
+    headers: {
+      authorization: `Bearer ${user.idToken}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      idempotencyKey: randomUUID(),
+      expectedVersion: 4,
+      anchorDate: addCivilDays(today, 6),
+      endDate: addCivilDays(today, 5),
+    }),
+  });
+  assert.equal(invalidScheduleUpdateResponse.status, 400);
+  assert.equal((await invalidScheduleUpdateResponse.json()).code, "invalid_recurrence_end_date");
 
   const accountExportResponse = await fetch(`${apiV1Url}/account/export`, {
     headers: { authorization: `Bearer ${user.idToken}` },

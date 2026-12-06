@@ -1,5 +1,7 @@
 # Project Conventions — Spendwise
 
+The current backend conventions describe the Firebase/Express implementation until Phase 6. The target replaces Firebase Admin/Firestore with Supabase Auth/PostgreSQL/RLS and Deno Edge Functions; shared contracts/domain packages must remain provider/runtime-neutral. Follow [the migration plan](./SUPABASE_MIGRATION_PLAN.md) for the transition and update these conventions as part of implementation.
+
 - Documentation, code, identifiers, and commit messages in English.
 - User-facing strings use English source messages and reviewed pt-BR translations through Lingui; do not hard-code translated copy in components.
 - Strict TypeScript and ESM; files/directories in `kebab-case`, React components in `PascalCase`.

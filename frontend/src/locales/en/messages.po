@@ -9,6 +9,11 @@ msgstr ""
 msgid "{0} days"
 msgstr "{0} days"
 
+#. placeholder {0}: dateItems.length
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "{0} movements"
+msgstr "{0} movements"
+
 #. placeholder {0}: formatMoney( overviewData.deficitMinor, walletData.currency, document.documentElement.lang, )
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "{0} short to cover bills and reserve."
@@ -186,8 +191,12 @@ msgid "Changing the time zone does not change any saved civil dates."
 msgstr "Changing the time zone does not change any saved civil dates."
 
 #: src/components/layout/AppShell.tsx
-msgid "Check the Firebase settings in your local environment and try again."
-msgstr "Check the Firebase settings in your local environment and try again."
+#~ msgid "Check the Firebase settings in your local environment and try again."
+#~ msgstr "Check the Firebase settings in your local environment and try again."
+
+#: src/components/layout/AppShell.tsx
+msgid "Check the Supabase settings in your local environment and try again."
+msgstr "Check the Supabase settings in your local environment and try again."
 
 #: src/components/ui/field-error.tsx
 #: src/features/calculators/calculator-page/CalculatorPage.tsx
@@ -215,6 +224,14 @@ msgid "Choose a new due date"
 msgstr "Choose a new due date"
 
 #: src/features/auth/auth-page/AuthPage.tsx
+msgid "Choose a new password"
+msgstr "Choose a new password"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Choose a new password for your account."
+msgstr "Choose a new password for your account."
+
+#: src/features/auth/auth-page/AuthPage.tsx
 #: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Choose a password with at least eight characters."
 msgstr "Choose a password with at least eight characters."
@@ -239,6 +256,10 @@ msgstr "Confirm"
 #: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
 msgid "Confirm movement"
 msgstr "Confirm movement"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Confirm new password"
+msgstr "Confirm new password"
 
 #: src/features/transactions/components/due-reminder/DueReminderHost.tsx
 msgid "Confirm paid"
@@ -484,6 +505,11 @@ msgstr "Expected income amount"
 msgid "Expense"
 msgstr "Expense"
 
+#. placeholder {0}: formatMoney(totals.expenseMinor, wallet.data.currency, locale)
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Expense total {0}"
+msgstr "Expense total {0}"
+
 #: src/features/calculators/data/calculator-tools.tsx
 msgid "Explore the effect of a delayed payment."
 msgstr "Explore the effect of a delayed payment."
@@ -593,6 +619,11 @@ msgstr "In 14 days"
 msgid "Income"
 msgstr "Income"
 
+#. placeholder {0}: formatMoney(totals.incomeMinor, wallet.data.currency, locale)
+#: src/features/calendar/calendar-page/CalendarPage.tsx
+msgid "Income total {0}"
+msgstr "Income total {0}"
+
 #: src/features/calendar/calendar-page/CalendarPage.tsx
 #~ msgid "items"
 #~ msgstr "items"
@@ -669,6 +700,10 @@ msgstr "Needs confirmation"
 #: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
 msgid "New due date"
 msgstr "New due date"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "New password"
+msgstr "New password"
 
 #: src/features/auth/auth-page/AuthPage.tsx
 msgid "New to Spendwise?"
@@ -946,6 +981,10 @@ msgstr "Settings"
 msgid "Sign in"
 msgstr "Sign in"
 
+#: src/features/settings/components/account-deletion-dialog/AccountDeletionDialog.tsx
+msgid "Sign in again with Google, then reopen this dialog and confirm deletion."
+msgstr "Sign in again with Google, then reopen this dialog and confirm deletion."
+
 #: src/features/auth/auth-page/AuthPage.tsx
 msgid "Sign in to see your plan and upcoming commitments."
 msgstr "Sign in to see your plan and upcoming commitments."
@@ -998,6 +1037,10 @@ msgstr "The movement stays pending until you confirm it."
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "The next future income is selected automatically. You can choose another date."
 msgstr "The next future income is selected automatically. You can choose another date."
+
+#: src/components/ui/field-error.tsx
+msgid "The next occurrence must be on or before the end date."
+msgstr "The next occurrence must be on or before the end date."
 
 #: src/features/transactions/components/transaction-action-dialog/TransactionActionDialog.tsx
 msgid "The original value is preserved in the audit history."
@@ -1071,6 +1114,10 @@ msgstr "Type DELETE to confirm"
 msgid "Upcoming commitments"
 msgstr "Upcoming commitments"
 
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Update password"
+msgstr "Update password"
+
 #: src/features/auth/components/auth-error-message/AuthErrorMessage.tsx
 msgid "Verify your email before signing in."
 msgstr "Verify your email before signing in."
@@ -1133,6 +1180,10 @@ msgstr "Your account deletion request has started. Access to your account is blo
 #: src/features/landing/landing-page/LandingPage.tsx
 msgid "Your daily budget"
 msgstr "Your daily budget"
+
+#: src/features/auth/auth-page/AuthPage.tsx
+msgid "Your password was updated."
+msgstr "Your password was updated."
 
 #: src/features/dashboard/dashboard-page/DashboardPage.tsx
 msgid "Your plan"

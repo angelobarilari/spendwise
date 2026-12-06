@@ -2,36 +2,36 @@
 
 ## Selected and implemented stack
 
-This is the implemented application stack, adapted to a private financial product. Exact dependency versions are pinned in the root workspace lockfile. Production cloud resources are not provisioned; local development and integration tests use Firebase emulators.
+The application still implements Firebase Auth/Firestore and local Firebase emulators. Phase 6's initial Supabase migration applies locally, passes schema lint, and passes all 11 pgTAP RLS assertions; the app migration and static frontend host are not implemented/selected. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md). Exact current dependency versions are pinned in the root workspace lockfile.
 
-| Area | Selected technology | Spendwise-specific use |
-| --- | --- | --- |
-| Runtime and workspace | Firebase-supported Node.js LTS, npm workspaces | One repository with `frontend/`, `backend/`, `packages/contracts/`, `packages/domain/`, and root documentation |
-| Language | Strict TypeScript, ESM | Frontend, Functions API, shared contracts, and pure domain rules |
-| Calendar/date arithmetic | `@js-temporal/polyfill` 0.5.1 | `Temporal.PlainDate` for civil dates, `PlainYearMonth` for calendar recurrence, and `ZonedDateTime` for the saved account timezone |
-| Currency presentation | Native `Intl.NumberFormat` / `Intl.DateTimeFormat` | Locale-aware display and ISO currency precision; domain values remain integer minor units with no FX conversion |
-| Frontend/build | React, Vite | Responsive SPA; Phase 1 keeps public and private views in the runtime SPA because no measurable prerender/SEO benefit is established |
-| Routing | TanStack Router | Typed route tree and validation of non-sensitive search state |
-| Remote state | TanStack Query | API queries/mutations, caching, cancellation, invalidation, and refetch |
-| Forms | React Hook Form + Zod resolver | Multi-field account and transaction forms; local state remains suitable for trivial controls |
-| UI/style | Tailwind CSS 4 with official Vite plugin; selected shadcn/ui components backed by Radix UI; Lucide React icons | Accessible, customizable dialogs, sheets, fields, selectors, and consistent icons |
-| Runtime contracts | Zod 4 in `packages/contracts/` | Shared request/response validation and inferred types for frontend and backend |
-| API documentation | `@asteasolutions/zod-to-openapi` generated from shared Zod schemas | Generated artifact is checked in and CI checks for schema drift |
-| HTTP client | Firebase Authentication SDK + one typed native `fetch` adapter | Attach Firebase ID tokens, normalize safe errors, and support `AbortSignal`; Axios is not needed |
-| Backend/API | Firebase Cloud Functions v2 HTTP function with Express routing | Authenticated REST API; API remains the only client data-access path |
-| Database | Cloud Firestore Standard + Firebase Admin SDK | Authoritative server-side records; no SQL or relational joins |
-| Authentication | Firebase Authentication | Account identity; the backend verifies ID tokens and derives the UID |
-| Browser cache | TanStack Query in-memory cache; IndexedDB/Dexie only if separately approved later | Remote state is never a second authority; no offline write outbox in P1 |
-| Localization | Lingui + ICU catalogs | English source (`en`) and Brazilian Portuguese (`pt-BR`) |
-| Tests | Vitest, Testing Library, MSW, Firebase Emulator Suite, Playwright | Unit/domain, client HTTP, backend authorization/integration, and browser flows |
-| Quality/audits | Biome lint, Prettier, EditorConfig, Lighthouse | Formatting/lint/type/test gates and measured public-page performance/accessibility audits |
-| Hosting | Vercel for the SPA; Firebase Functions and Firestore on Google Cloud | Separate Firebase projects per product and environment; evaluate region, backups, privacy, and cost |
+| Area                     | Selected technology                                                                                            | Spendwise-specific use                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Runtime and workspace    | Node.js 22 for Vite/tooling; Deno for planned Supabase Edge Functions; npm workspaces                          | One repository with `frontend/`, `backend/`, `packages/contracts/`, `packages/domain/`, and root documentation                       |
+| Language                 | Strict TypeScript, ESM                                                                                         | Frontend, API, shared contracts, and pure domain rules                                                                               |
+| Calendar/date arithmetic | `@js-temporal/polyfill` 0.5.1                                                                                  | `Temporal.PlainDate` for civil dates, `PlainYearMonth` for calendar recurrence, and `ZonedDateTime` for the saved account timezone   |
+| Currency presentation    | Native `Intl.NumberFormat` / `Intl.DateTimeFormat`                                                             | Locale-aware display and ISO currency precision; domain values remain integer minor units with no FX conversion                      |
+| Frontend/build           | React, Vite                                                                                                    | Responsive SPA; Phase 1 keeps public and private views in the runtime SPA because no measurable prerender/SEO benefit is established |
+| Routing                  | TanStack Router                                                                                                | Typed route tree and validation of non-sensitive search state                                                                        |
+| Remote state             | TanStack Query                                                                                                 | API queries/mutations, caching, cancellation, invalidation, and refetch                                                              |
+| Forms                    | React Hook Form + Zod resolver                                                                                 | Multi-field account and transaction forms; local state remains suitable for trivial controls                                         |
+| UI/style                 | Tailwind CSS 4 with official Vite plugin; selected shadcn/ui components backed by Radix UI; Lucide React icons | Accessible, customizable dialogs, sheets, fields, selectors, and consistent icons                                                    |
+| Runtime contracts        | Zod 4 in `packages/contracts/`                                                                                 | Shared request/response validation and inferred types for frontend and backend                                                       |
+| API documentation        | `@asteasolutions/zod-to-openapi` generated from shared Zod schemas                                             | Generated artifact is checked in and CI checks for schema drift                                                                      |
+| HTTP client              | Current Firebase client; planned Supabase Auth client + one typed native `fetch` adapter                       | Attach provider access tokens, normalize safe errors, and support `AbortSignal`; Axios is not needed                                 |
+| Backend/API              | Supabase generated Data REST API + Deno Edge Functions (planned)                                               | Keep sensitive workflows behind reviewed API operations; current Express/Firebase backend remains until Phase 6                      |
+| Database                 | Supabase managed PostgreSQL (planned)                                                                          | Relational source of truth; constraints, transactions, indexes, and SQL migrations replace Firestore document operations             |
+| Authentication           | Supabase Auth (planned)                                                                                        | Account identity; derive owner identity from a verified Supabase session/JWT and enforce it in API and database policies             |
+| Browser cache            | TanStack Query in-memory cache; IndexedDB/Dexie only if separately approved later                              | Remote state is never a second authority; no offline write outbox in P1                                                              |
+| Localization             | Lingui + ICU catalogs                                                                                          | English source (`en`) and Brazilian Portuguese (`pt-BR`)                                                                             |
+| Tests                    | Vitest, Testing Library, MSW, Supabase CLI/local stack, Playwright                                             | Unit/domain, client HTTP, and browser flows; Supabase schema/RLS job is configured; app Auth/API integration still uses Firebase     |
+| Quality/audits           | Biome lint, Prettier, EditorConfig, Lighthouse                                                                 | Formatting/lint/type/test gates and measured public-page performance/accessibility audits                                            |
+| Hosting                  | Planned: Supabase Free backend + a separately selected free static SPA host                                    | The prior Vercel Hobby + Firebase Spark attempt is provisional and not approved for deployment; target SPA host remains undecided    |
 
 ## API, authentication, and data ownership
 
-Firebase Authentication provides account identity. The browser sends the Firebase ID token to the HTTPS API; the Functions backend verifies it with Firebase Admin and derives the owner UID from the verified token. Firestore is authoritative. Never accept an owner UID from the request body as proof of ownership.
+After Phase 6, Supabase Auth provides account identity and PostgreSQL is authoritative. The browser sends the Supabase access token to the HTTPS API; the Edge Function validates the session and derives the owner UUID from verified claims. PostgreSQL RLS and explicit grants scope exposed data by `auth.uid()`, while sensitive state transitions remain server-controlled. Never accept an owner ID from request data as proof of ownership. Until Phase 6 is implemented, the source still uses Firebase Auth/Firestore and their emulator tests.
 
-Zod schemas in `packages/contracts/` define the shared runtime request/response boundary. The backend validates every request and its response DTOs; the frontend parses responses before using them. Generate the OpenAPI contract from the shared schemas and detect drift in CI. Firebase Admin bypasses Firestore Security Rules, so the API itself must enforce ownership. Deny direct client database access in Security Rules. Use Firestore transactions for related writes and configure required indexes as reviewed source files. Never trust a client-submitted balance or dashboard total.
+Zod schemas in `packages/contracts/` define the shared runtime request/response boundary. The API validates every request and response DTO; the frontend parses responses before using them. Generate OpenAPI from shared schemas and detect drift in CI. Enable RLS and review grants on every exposed PostgreSQL table; service-role credentials bypass RLS and must remain server-only. Use PostgreSQL transactions or reviewed RPCs for related writes and version SQL migrations. Never trust a client-submitted balance or dashboard total.
 
 ## Routing, remote state, and forms
 
@@ -47,7 +47,7 @@ Keep route modules thin and organize frontend screens/interactions by feature. F
 
 ## HTTP and offline boundary
 
-Use one typed native `fetch` adapter for REST. It adds the current Firebase ID token, supports cancellation, parses the stable error envelope, and surfaces failures explicitly. Do not add Axios unless an evidenced requirement appears that native `fetch` cannot meet.
+Use one typed native `fetch` adapter for REST. After Phase 6 it adds the current Supabase access token, supports cancellation, parses the stable error envelope, and surfaces failures explicitly. Do not add Axios unless an evidenced requirement appears that native `fetch` cannot meet.
 
 The MVP is online-first and sends reads/writes through the API. TanStack Query may cache remote results in memory, but it does not persist them as an offline source of truth. Dexie/IndexedDB may later hold a local read cache and durable outbox; it is not part of P1. Do not enable Firebase client-side Firestore persistence because it would bypass the API boundary.
 
@@ -63,9 +63,9 @@ Custom static prerendering was not adopted because it did not provide a measured
 
 ## Hosting and cost controls
 
-Deploy the SPA from its monorepo workspace to Vercel and the API to Firebase Cloud Functions v2. São Paulo (`southamerica-east1`) is the approved initial region for Firestore Standard and Functions v2, subject to compatibility and data-processing review before provisioning; Firestore's location cannot be changed after database creation. Firebase Functions requires the Blaze billing plan; free quotas do not cap spending. The initial pilot budget reference is R$ 50/month, with alerts at 50%, 80%, and 100%, `minInstances: 0`, and a load-tested maximum instance count. Alerts do not cap charges. Daily backups with 14-day retention and a tested restore procedure are required before storing real data; provider backups/PITR may cost extra. See [DECISIONS.md](./DECISIONS.md) for remaining verification gates.
+The planned data/API/Auth provider is Supabase Free; the static SPA host remains undecided. Current published Free-plan limits include a 500 MB database, 5 GB egress, 50,000 monthly active users, up to two active projects, and pausing after one week of inactivity. Recheck limits and region/terms before provisioning. Do not upgrade or enable paid add-ons. Supabase Free does not include managed daily backups, so the approved 14-day recovery target is unmet until a no-cost solution passes an isolated restore drill. Keep deployment and real-data use blocked. See [DECISIONS.md](./DECISIONS.md) and [RELEASE_OPERATIONS_RUNBOOK.md](./RELEASE_OPERATIONS_RUNBOOK.md) for gates.
 
-Keep the frontend and backend in one repository but configure separate Vercel and Firebase deployment targets. No production Firebase/Vercel project or billing resources are provisioned.
+The prior Vercel/Firebase hosting attempt is superseded. Do not deploy its `api/`, `vercel.json`, Firebase service-account secrets, or daily cron scaffolding. Phase 6 will select static hosting and replace the current Firebase runtime/configuration only after tests pass.
 
 ## Deliberate exclusions
 
@@ -73,4 +73,4 @@ Do not add Axios, Socket.IO, Zustand, Mantine, Recharts, NestJS, Dinero.js, or a
 
 ## Bootstrap verification and operational gates
 
-The compatibility spikes informed the consolidated workspace and its pinned dependencies. Automated checks cover TypeScript, shared contracts/OpenAPI drift, Lingui catalogs, unit and component tests, Firebase emulator integration, production builds, and desktop/mobile browser flows. Real backup/restore, production billing controls, and deployment configuration remain operational gates; see [DECISIONS.md](./DECISIONS.md).
+The compatibility spikes informed the consolidated workspace and its pinned dependencies. Current automated checks cover TypeScript, shared contracts/OpenAPI drift, Lingui catalogs, unit/component tests, Firebase emulator integration, production builds, and desktop/mobile browser flows. Phase 6 must migrate these checks to local Supabase/PostgreSQL/Auth/RLS/Edge Function coverage. Real backup/restore and deployment remain gates; see [DECISIONS.md](./DECISIONS.md).

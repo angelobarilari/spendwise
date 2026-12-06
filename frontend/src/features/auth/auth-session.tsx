@@ -1,12 +1,12 @@
-import { onAuthStateChanged, type User } from "firebase/auth";
+import type { User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { getFirebaseAuth } from "./firebase";
+import { getSupabaseClient } from "./supabase";
 
 type AuthSession =
-  | { status: "loading"; user: null; error: null }
-  | { status: "ready"; user: User | null; error: null }
-  | { status: "error"; user: null; error: Error };
+  | { status: "loading"; user: null; error: null; passwordRecovery: false }
+  | { status: "ready"; user: User | null; error: null; passwordRecovery: boolean }
+  | { status: "error"; user: null; error: Error; passwordRecovery: false };
 
 const AuthSessionContext = createContext<AuthSession | null>(null);
 
@@ -21,32 +21,41 @@ export function AuthSessionProvider({
     status: "loading",
     user: null,
     error: null,
+    passwordRecovery: false,
   });
 
   useEffect(() => {
-    let auth: ReturnType<typeof getFirebaseAuth>;
+    let client: ReturnType<typeof getSupabaseClient>;
     try {
-      auth = getFirebaseAuth();
+      client = getSupabaseClient();
     } catch (error) {
       if (!(error instanceof Error)) throw error;
-      setSession({ status: "error", user: null, error });
+      setSession({ status: "error", user: null, error, passwordRecovery: false });
       return;
     }
 
-    let previousUid: string | null = null;
-    return onAuthStateChanged(
-      auth,
-      (user) => {
-        const uid = user?.uid ?? null;
-        if (uid !== previousUid) {
-          void queryClient.cancelQueries({ queryKey: ["private"] });
-          queryClient.removeQueries({ queryKey: ["private"] });
-          previousUid = uid;
-        }
-        setSession({ status: "ready", user, error: null });
-      },
-      (error) => setSession({ status: "error", user: null, error }),
-    );
+    let previousUserId: string | null = null;
+    let passwordRecovery = false;
+    const {
+      data: { subscription },
+    } = client.auth.onAuthStateChange((event, nextSession) => {
+      if (event === "PASSWORD_RECOVERY") passwordRecovery = true;
+      if (event === "SIGNED_OUT" || event === "USER_UPDATED") passwordRecovery = false;
+      const user = nextSession?.user ?? null;
+      const userId = user?.id ?? null;
+      if (userId !== previousUserId) {
+        void queryClient.cancelQueries({ queryKey: ["private"] });
+        queryClient.removeQueries({ queryKey: ["private"] });
+        previousUserId = userId;
+      }
+      setSession({
+        status: "ready",
+        user,
+        error: null,
+        passwordRecovery,
+      });
+    });
+    return () => subscription.unsubscribe();
   }, [queryClient]);
 
   return <AuthSessionContext.Provider value={session}>{children}</AuthSessionContext.Provider>;

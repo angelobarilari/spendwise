@@ -105,6 +105,17 @@ router.patch("/recurrences/:id", authenticate, async (request, response) => {
       });
       if (input.endDate === null) delete updated.endDate;
       if (input.note === null) delete updated.note;
+      if (
+        input.anchorDate !== undefined &&
+        updated.endDate !== undefined &&
+        input.anchorDate > updated.endDate
+      ) {
+        throw new HttpError(
+          400,
+          "invalid_recurrence_end_date",
+          "The next occurrence date must be on or before the recurrence end date.",
+        );
+      }
       const now = new Date().toISOString();
       let updatedFutureOccurrences = 0;
       const scheduleChanged =

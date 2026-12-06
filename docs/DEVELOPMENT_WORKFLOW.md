@@ -13,7 +13,7 @@
 1. Check the worktree and current branches; preserve any existing user changes.
 2. Update the local `develop` branch, then create the phase branch from it.
 3. Implement the phase with its frontend, backend, contracts, documentation, and tests kept consistent.
-4. Run the checks available in the repository. Once the application is bootstrapped, `npm run check` is the required aggregate check; include Firebase Emulator Suite authorization tests for API/data changes.
+4. Run the checks available in the repository. Once the application is bootstrapped, `npm run check` is the required aggregate check; current API/data changes require Firebase Emulator authorization tests. Phase 6 must replace those with local Supabase/PostgreSQL/Auth/RLS/Edge Function tests before retiring the Firebase suite.
 5. Push the phase branch and open a pull request into `develop`. The project CI must pass before merge.
 6. Promote completed, release-ready work by opening a separate `develop` → `main` pull request. CI must pass again; never promote an unverified feature branch directly to `main`.
 7. For a hotfix, open a CI-checked pull request to `main`.
@@ -34,15 +34,19 @@ Never commit or push directly to `main` or `develop`, bypass required checks, fo
 
 ## CI status
 
-CI runs the dependency-free Markdown link check plus the consolidated root-workspace gate when `package-lock.json` exists. The root job installs with Node 22, sets up Java 21 and Playwright Chromium, then runs `npm run check:ci`: Biome lint, Prettier verification, generated OpenAPI drift, type checks, unit/component tests, Firebase Emulator tests, builds, and desktop/mobile Playwright tests. The archived Phase 1 spike retains its independent manifests and lockfile as compatibility evidence. CI is authoritative if local Git hooks are unavailable or bypassed.
+CI currently runs the dependency-free Markdown link check plus the consolidated root-workspace gate when `package-lock.json` exists. The root job installs with Node 22, audits production dependencies for high-severity advisories, sets up Java 21 and Playwright Chromium, then runs `npm run check:ci`: Biome lint, Prettier verification, generated OpenAPI drift, type checks, unit/component tests, legacy Firebase Emulator integration tests, builds, and desktop/mobile Playwright tests against local Supabase. A separate job starts the local Supabase stack, resets and lints migrations, runs pgTAP schema/RLS tests, checks generated database-type drift, type-checks the Deno Edge Functions, and runs synthetic Auth/API isolation checks. Backend Firebase emulator coverage remains until those server workflows have replacement coverage. Dependabot checks npm workspaces and GitHub Actions weekly; GitHub secret scanning and push protection are enabled for this repository. The archived Phase 1 spike retains its independent manifests and lockfile as compatibility evidence. CI is authoritative if local Git hooks are unavailable or bypassed.
 
 ## Local foundation setup
 
-From a clean clone, use Node.js 22 and Java 21 or later, then run `npm ci` at the repository root. Build shared workspaces with `npm run build`; start the Firebase Auth, Firestore, and Functions emulators with `npm run emulators` and the Vite app separately with `npm run dev`. `npm run test:e2e` builds the Functions bundle and starts its own Auth, Firestore, Functions, and Pub/Sub emulators before launching Playwright. The only configured Firebase project is the safe `demo-spendwise` emulator ID; never replace it with production credentials for local tests. The frontend Vite server proxies `/api` calls to the Functions emulator.
+The application uses Node.js 22, `npm ci`, the Vite app, and a local Supabase stack for frontend Auth/API flows. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the ignored root `.env`; keep the service-role key server-only. Run `npm run supabase:start`, `npm run supabase:serve:api`, and `npm run dev` in separate terminals. `npm run test:e2e` starts the local Supabase stack and API function before desktop/mobile Playwright tests. The legacy `npm run emulators` and `npm run test:api` commands still use the safe `demo-spendwise` Firebase emulator project for backend integration coverage. Supabase local commands require Docker Desktop or another supported container runtime. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md).
 
-Email verification is skipped when the frontend is connected to the Auth Emulator, so local accounts can sign in immediately. Real Firebase accounts still require email verification.
+Supabase Auth email confirmation is enabled locally. The browser integration tests create already-confirmed synthetic users through the local Auth admin API; manual sign-up verification emails are available in the local Mailpit service. No real account or hosted Auth provider is used.
 
 Synthetic demo data can only be seeded when `FIRESTORE_EMULATOR_HOST` is set and `GCLOUD_PROJECT` starts with `demo-`. Keep credentials in ignored `.env` files; `.env.example` contains placeholders only. Run `npm run check` for routine local verification and `npm run check:ci` for the emulator and browser E2E gates. Generate shared API documentation with `npm run contracts:generate`; `npm run contracts:check` fails when the checked-in OpenAPI artifact drifts.
+
+The frontend reads the Supabase URL and anon/publishable key from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; the API base defaults to the Supabase project URL plus `/functions/v1/api`, or can be set with `VITE_API_BASE_URL`. Never put the service-role key in a `VITE_` variable. The Vercel API/configuration from the previous attempt is superseded and must not be deployed. Hosted Edge Function configuration and a static host remain unselected until free terms, CORS, and quota behavior are reviewed.
+
+Supabase CLI local development requires a compatible container runtime. The schema/RLS CI job uses the GitHub-hosted Linux container runtime; local Windows development requires Docker Desktop or compatible Podman. Do not ask contributors to link production credentials for local tests.
 
 ## Instructions for AI contributors
 

@@ -2,7 +2,7 @@
 
 ## Product and data boundary
 
-Spendwise is an authenticated web app backed by a Firebase Cloud Functions v2 HTTP API and Cloud Firestore. Firebase Authentication identifies the account; the API verifies its ID token and derives the owner UID. Firestore is authoritative. The browser never accesses Firestore directly.
+Current Phase 6 state is transitional: the React/Vite frontend uses Supabase Auth and its local Deno Edge Function API, while the legacy Express/Firebase backend remains for its integration coverage. The Supabase schema applies locally, passes schema lint, and passes all 11 pgTAP RLS assertions. The target architecture is a React/Vite SPA on a separately selected free static host; Supabase Auth + PostgreSQL + generated REST API + Deno Edge Functions. Supabase PostgreSQL will become authoritative only after the migration passes its gates. No hosted Supabase project has been provisioned; do not deploy the provisional Vercel/Firebase attempt.
 
 The MVP does not connect to banks, verify balances against institutions, or send financial data to third parties. Public calculator inputs can remain ephemeral; account-owned records require authentication. Projections are estimates from user input, not financial advice or a guarantee.
 
@@ -21,7 +21,9 @@ Use the feature-oriented organization documented in [MONOREPO_STRUCTURE.md](../M
 | `frontend/src/lib/query`            | Shared QueryClient defaults; account-specific keys and operations remain feature-owned                                                                               |
 | `packages/contracts`                | Zod transport schemas, request/response DTOs, and generated OpenAPI source                                                                                           |
 | `packages/domain`                   | Pure deterministic money, projection, recurrence, and date rules shared by previews and backend                                                                      |
-| `backend/src/app.ts` and `index.ts` | Express composition and Firebase Functions v2 exports                                                                                                                |
+| `backend/src/app.ts` and `index.ts` | Current Express composition and Firebase Functions emulator exports                                                                                                  |
+| `api/[...path].ts`                  | Provisional, superseded Vercel entry point; do not deploy                                                                                                            |
+| Supabase Edge Functions             | Planned Deno-compatible API runtime after Phase 6                                                                                                                    |
 | `backend/src/middleware`            | Verified authentication context, request validation/error translation, and cross-cutting HTTP policy                                                                 |
 | `backend/src/features/*`            | Each `routes/<action>-<resource>.ts` registers exactly one HTTP method + path; `<feature>-routes.ts` composes them, and `*-common.ts` holds helpers shared by routes |
 | `backend/src/infrastructure`        | Firebase Admin initialization and concrete platform adapters                                                                                                         |
@@ -33,7 +35,7 @@ The backend validates the transport contract, derives the verified UID, invokes 
 
 ## Projection data flow
 
-TanStack Router page/action → React Hook Form + shared Zod validation/preview → TanStack Query mutation → typed native `fetch` request + Firebase ID token → Functions Zod validation and token verification → UID ownership check → domain validation/calculation → Firestore read/write or transaction → authoritative response/version parsed by shared contract → update/invalidate Query cache.
+Planned flow: TanStack Router page/action → React Hook Form + shared Zod validation/preview → TanStack Query mutation → typed native `fetch` request + Supabase access token → Edge Function/API validation and identity verification → account ownership check + PostgreSQL RLS → domain validation/calculation → transactional PostgreSQL write/RPC → authoritative response/version parsed by shared contract → update/invalidate Query cache. Current code follows the Firebase/Express/Firestore path until Phase 6 is implemented.
 
 The projection service receives an explicit wallet snapshot, reference date, and day-inclusion policy. The client can calculate a preview, but the server repeats critical validation and owns persisted records. Dashboard totals are derived; do not persist a second authoritative-looking balance.
 
@@ -45,13 +47,13 @@ The opening balance stores an exact UTC snapshot instant and local date/time/tim
 
 ## Offline and recovery flow
 
-Offline cache/outbox is a later phase. If enabled, save proposed mutations with stable IDs in Dexie and label them **Pending sync**, not server-saved. Reconnection replays through the same authenticated API with idempotency keys and explicit conflict responses. Do not enable the Firebase client Firestore SDK's persistence as a shortcut around the API boundary.
+Offline cache/outbox is a later phase. If enabled, save proposed mutations with stable IDs in Dexie and label them **Pending sync**, not server-saved. Reconnection replays through the same authenticated API with idempotency keys and explicit conflict responses. Do not add direct browser database writes as a shortcut around business rules or account authorization. During Phase 6, decide which safe reads use the generated Data API under RLS and which operations remain exclusively behind Edge Functions.
 
 The server rejects stale edits with a conflict response rather than silently applying last-write-wins. The UI retains the pending local version, shows the server version, and requires a deliberate resolution. Authentication expiry pauses replay until reauthentication; it must not clear the outbox. A pending action can still be lost if the browser profile is erased before acknowledgement.
 
 ## Recurrence and persistence
 
-Each recurring occurrence needs a stable identity to prevent duplicates after refresh or edit. Recurrence creates dated instances rather than silently mutating history; each occurrence is confirmed independently. Store expected and confirmed amounts as integer minor units and due/effective dates as civil dates. Store account data under `/users/{uid}/...`; the API checks the verified UID on every read/write. Use Firestore transactions for confirmation/reschedule/cancel/correction/reversal and reviewed indexes for query patterns; derive projections rather than persisting a second authoritative balance. Query keys for private records include the authenticated UID, and auth changes cancel outstanding requests and clear the previous user's Query cache. Dexie, if later added, holds a cache, sync cursor, and pending outbox only.
+Each recurring occurrence needs a stable identity to prevent duplicates after refresh or edit. Recurrence creates dated instances rather than silently mutating history; each occurrence is confirmed independently. Store expected and confirmed amounts as integer minor units and due/effective dates as civil dates. The Phase 6 relational design must scope rows to the verified Supabase Auth UUID and use foreign keys, indexes, constraints, and RLS. Use PostgreSQL transactions or reviewed RPCs for confirmation/reschedule/cancel/correction/reversal and derive projections rather than persisting a second authoritative balance. Query keys for private records include the authenticated UID, and auth changes cancel outstanding requests and clear the previous user's Query cache. Dexie, if later added, holds a cache, sync cursor, and pending outbox only.
 
 ## Privacy and future extension
 

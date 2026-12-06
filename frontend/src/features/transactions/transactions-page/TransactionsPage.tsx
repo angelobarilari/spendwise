@@ -3,6 +3,7 @@ import { transactionStatusFilterSchema } from "@spendwise/contracts";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../../components/ui/button";
+import { Skeleton } from "../../../components/ui/Skeleton";
 import { Select } from "../../../components/ui/select";
 import { useAuthSession } from "../../auth/auth-session";
 import { useWalletQuery } from "../../wallets/api";
@@ -24,7 +25,7 @@ export function TransactionsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [action, setAction] = useState<TransactionAction | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
-  const uid = user?.uid ?? "";
+  const uid = user?.id ?? "";
   const transactions = useTransactionsQuery(uid, status);
   const wallet = useWalletQuery(uid);
 
@@ -121,9 +122,25 @@ export function TransactionsPage() {
       </div>
 
       {transactions.isPending ? (
-        <p role="status" className="mt-6 rounded-2xl bg-white p-6 text-slate-600">
-          <Trans>Loading transactions…</Trans>
-        </p>
+        <div aria-busy="true" className="mt-6 space-y-3">
+          <p role="status" className="sr-only">
+            <Trans>Loading transactions…</Trans>
+          </p>
+          <div aria-hidden="true" className="space-y-3">
+            {Array.from({ length: 4 }, (_, index) => `transaction-${index + 1}`).map((key) => (
+              <div
+                key={key}
+                className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+              >
+                <div className="w-full max-w-sm space-y-3">
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+                <Skeleton className="h-6 w-24" />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : transactions.isError ? (
         <p role="alert" className="mt-6 rounded-2xl bg-red-50 p-6 text-red-800">
           {transactions.error.message}

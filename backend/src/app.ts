@@ -7,11 +7,47 @@ import { transactionRouter } from "./features/transactions/transaction-routes.js
 import { walletRouter } from "./features/wallets/wallet-routes.js";
 import { HttpError } from "./lib/http-error.js";
 import { sendApiError } from "./lib/api-error.js";
+import { environment } from "./config/environment.js";
 
 export const app = express();
 app.disable("x-powered-by");
 app.use((_request, response, next) => {
   response.locals.requestId = randomUUID();
+  next();
+});
+const emulatorOrigins =
+  environment.FUNCTIONS_EMULATOR === "true"
+    ? ["http://localhost:5173", "http://127.0.0.1:5173", "http://127.0.0.1:4173"]
+    : [];
+const vercelOrigins = [environment.VERCEL_URL, environment.VERCEL_PROJECT_PRODUCTION_URL]
+  .filter((hostname): hostname is string => Boolean(hostname))
+  .map((hostname) => `https://${hostname}`);
+const allowedOrigins = new Set([
+  ...emulatorOrigins,
+  ...vercelOrigins,
+  ...environment.CORS_ALLOWED_ORIGINS,
+]);
+app.use((request, response, next) => {
+  const origin = request.get("origin");
+  if (!origin) {
+    next();
+    return;
+  }
+
+  response.vary("Origin");
+  if (!allowedOrigins.has(origin)) {
+    sendApiError(response, 403, "origin_not_allowed", "This origin is not allowed.");
+    return;
+  }
+
+  response.setHeader("Access-Control-Allow-Origin", origin);
+  response.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+  response.setHeader("Access-Control-Allow-Headers", "Accept, Authorization, Content-Type");
+  response.setHeader("Access-Control-Max-Age", "600");
+  if (request.method === "OPTIONS") {
+    response.status(204).end();
+    return;
+  }
   next();
 });
 app.use(express.json({ limit: "1mb", strict: true }));

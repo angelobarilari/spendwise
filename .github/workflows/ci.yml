@@ -47,17 +47,20 @@ jobs:
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
       - name: Install dependencies
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         run: npm ci
+      - name: Audit production dependencies
+        if: needs.documentation-and-contracts.outputs.has_app == 'true'
+        run: npm audit --omit=dev --audit-level=high
       - name: Set up Java
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
       - name: Install Playwright browser
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         run: npx playwright install --with-deps chromium
@@ -77,7 +80,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -86,7 +89,7 @@ jobs:
         uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
       - name: Install root workspace dependencies
         run: npm ci
       - name: Install Phase 1 dependencies
@@ -95,3 +98,53 @@ jobs:
       - name: Run required project checks
         working-directory: spikes/phase-01
         run: npm run check
+
+  supabase-database:
+    name: Supabase schema and RLS
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Start local Supabase
+        run: npm run supabase:start
+      - name: Reset local schema
+        run: npm run supabase:reset
+      - name: Lint migrations and run RLS tests
+        run: npm run supabase:lint && npm run supabase:test
+      - name: Check generated database types
+        run: npm run supabase:types:check
+      - name: Build shared domain and contracts for Edge Functions
+        run: npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts
+      - name: Type-check Supabase Edge Function with Deno
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/index.ts
+      - name: Serve local Supabase API
+        run: |
+          npx supabase functions serve api > /tmp/spendwise-supabase-functions.log 2>&1 &
+          echo $! > /tmp/spendwise-supabase-functions.pid
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:54321/functions/v1/api/api/v1/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/spendwise-supabase-functions.log
+          exit 1
+      - name: Test Supabase API authentication and isolation
+        run: npm run supabase:test:api
+      - name: Stop local Supabase API
+        if: always()
+        continue-on-error: true
+        run: kill "$(cat /tmp/spendwise-supabase-functions.pid)" 2>/dev/null || true
+      - name: Stop local Supabase
+        if: always()
+        continue-on-error: true
+        run: npm run supabase:stop

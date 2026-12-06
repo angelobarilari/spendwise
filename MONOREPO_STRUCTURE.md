@@ -2,6 +2,8 @@
 
 Spendwise has its own independent Git repository. Keep its frontend, backend, and only the genuinely shared packages together; do not combine it with SubTrack or SplitEasy.
 
+This layout documents the current Firebase/Express implementation. The planned Phase 6 migration replaces its provider-specific backend with Supabase/PostgreSQL/RLS and Deno Edge Functions; see [SUPABASE_MIGRATION_PLAN.md](./docs/SUPABASE_MIGRATION_PLAN.md) before changing the layout.
+
 ## Repository layout
 
 ```text
@@ -101,12 +103,12 @@ Keep each HTTP endpoint (one method + path) in its own `features/<feature>/route
 
 - `packages/contracts` owns all public request and response schemas/DTOs shared across the browser and API, organized by domain file in `src/`. Use Zod 4 and generate OpenAPI from those contracts.
 - `packages/domain` owns only pure, deterministic money, date, projection, and recurrence rules needed by both browser previews and the authoritative backend. It must not import React, Firebase, Express, browser globals, or transport schemas.
-- The backend validates requests and responses using `contracts`, maps them to domain inputs, runs authoritative rules from `domain`, then persists through Firebase Admin. Do not duplicate these schemas in backend feature modules.
+- The current backend validates requests and responses using `contracts`, maps them to domain inputs, runs authoritative rules from `domain`, then persists through Firebase Admin. Phase 6 replaces that adapter with Supabase/PostgreSQL; do not duplicate schemas or provider-specific logic in shared packages.
 - The frontend may use `domain` for immediate previews, but displayed persisted results must come from the API. UI form schemas may refine presentation requirements but must not duplicate transport contracts or financial rules.
 - Do not add a package for a single-layer helper, framework wrapper, or speculative future feature. Keep offline/Dexie code out of the initial structure.
 
 ## Testing placement
 
-Keep focused frontend component tests beside behavior-bearing components and shared-package unit tests in that package's `tests/` directory. Backend unit and endpoint-focused tests belong under `backend/tests/features/<feature>/`, separate from `backend/src/` so test code is never compiled into Firebase Functions. Keep multi-route Firebase Emulator scenarios in the backend test boundary and end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production Firebase projects.
+Keep focused frontend component tests beside behavior-bearing components and shared-package unit tests in that package's `tests/` directory. Backend unit and endpoint-focused tests belong under `backend/tests/features/<feature>/`, separate from `backend/src/`. Current multi-route tests use Firebase Emulator Suite; Phase 6 replaces them with local Supabase/PostgreSQL/Auth/RLS/Edge Function tests. Keep end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production provider projects.
 
-The `frontend/` and `backend/` directories are planning placeholders until Phase 2. P0 calculators run locally in the frontend without an account or API. P1 adds Firebase Authentication, the Functions API, and Firestore as the backend-owned source of truth. Keep development and production Firebase projects separate.
+The `frontend/` and `backend/` directories are implemented. P0 calculators run locally in the frontend without an account or API. The frontend now uses Supabase Auth and its local Edge Function API; the legacy Express/Firebase backend and emulator integration suite remain during Phase 6. Do not remove the remaining Firebase implementation until server parity and replacement tests pass.

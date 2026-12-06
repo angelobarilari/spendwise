@@ -17,6 +17,9 @@ spikes/phase-01/frontend/src/locales/*/messages.ts
 !.env.example
 .data/
 .firebase/
+.vercel/
+supabase/.temp/
+supabase/.branches/
 exports/
 tmp/
 *.log
