@@ -65,34 +65,6 @@ jobs:
         if: needs.documentation-and-contracts.outputs.has_app != 'true'
         run: echo "Application workspace not bootstrapped; application checks will activate when package-lock.json is added."
 
-  phase-01-spike:
-    name: Phase 1 spike checks
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-      - name: Set up Node.js
-        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            spikes/phase-01/package-lock.json
-      - name: Set up Java
-        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
-        with:
-          distribution: temurin
-          java-version: "21"
-      - name: Install root workspace dependencies
-        run: npm ci
-      - name: Install Phase 1 dependencies
-        working-directory: spikes/phase-01
-        run: npm ci
-      - name: Run required project checks
-        working-directory: spikes/phase-01
-        run: npm run check
-
   supabase-database:
     name: Supabase schema and RLS
     runs-on: ubuntu-24.04
@@ -122,6 +94,7 @@ jobs:
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/index.ts
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/api/deno.json supabase/functions/api/dependency-errors.test.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/processor.test.ts
       - name: Test local deletion worker completion and retries
         run: npm run supabase:test:worker
@@ -137,7 +110,7 @@ jobs:
           done
           cat /tmp/spendwise-supabase-functions.log
           exit 1
-      - name: Test Supabase API authentication and isolation
+      - name: Test Supabase API limits, errors, authentication, and isolation
         run: npm run supabase:test:api
       - name: Stop local Supabase API
         if: always()

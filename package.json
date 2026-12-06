@@ -6,30 +6,22 @@
     "node": "22"
   },
   "workspaces": [
-    "backend",
     "frontend",
     "packages/contracts",
     "packages/domain"
   ],
-  "overrides": {
-    "@firebase/firestore": {
-      "@grpc/grpc-js": "1.13.6"
-    }
-  },
   "scripts": {
     "prepare": "husky",
     "dev": "npm run dev --workspace=@spendwise/frontend",
     "build": "npm run build --workspaces --if-present",
-    "lint": "biome lint --error-on-warnings api backend frontend/src packages/contracts/src packages/contracts/tests packages/domain/src packages/domain/tests tests scripts",
-    "format": "prettier --write package.json tsconfig.base.json vercel.json api backend/src backend/tests backend/scripts backend/package.json backend/tsconfig.json backend/tsconfig.tests.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json scripts tests playwright.config.ts",
-    "format:check": "prettier --check package.json tsconfig.base.json vercel.json api backend/src backend/tests backend/scripts backend/package.json backend/tsconfig.json backend/tsconfig.tests.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json scripts tests playwright.config.ts",
-    "typecheck": "npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts && npm run typecheck --workspace=@spendwise/backend && npm run typecheck --workspace=@spendwise/frontend && npm run typecheck:vercel",
-    "typecheck:vercel": "npm run build --workspace=@spendwise/backend && tsc --project api/tsconfig.json",
+    "lint": "biome lint --error-on-warnings frontend/src packages/contracts/src packages/contracts/tests packages/domain/src packages/domain/tests tests scripts",
+    "format": "prettier --write package.json tsconfig.base.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json supabase/functions scripts tests playwright.config.ts",
+    "format:check": "prettier --check package.json tsconfig.base.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json supabase/functions scripts tests playwright.config.ts",
+    "typecheck": "npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts && npm run typecheck --workspace=@spendwise/frontend",
     "contracts:generate": "npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts && node scripts/generate-openapi.mjs",
     "contracts:check": "npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts && node scripts/generate-openapi.mjs --check",
     "test:domain": "npm test --workspace=@spendwise/domain",
     "test:contracts": "npm test --workspace=@spendwise/contracts",
-    "test:backend": "npm test --workspace=@spendwise/backend",
     "test:frontend": "npm test --workspace=@spendwise/frontend",
     "test:watch": "npm run test:watch --workspace=@spendwise/frontend",
     "test:e2e": "node scripts/test-supabase-e2e.mjs",
@@ -44,7 +36,7 @@
     "supabase:test:api": "node scripts/test-supabase-api.mjs",
     "supabase:test:auth-email": "node scripts/test-supabase-auth-email.mjs",
     "supabase:test:worker": "node scripts/test-supabase-deletion-worker.mjs",
-    "test": "npm run test:domain && npm run test:contracts && npm run test:backend && npm run test:frontend",
+    "test": "npm run test:domain && npm run test:contracts && npm run test:frontend",
     "check": "npm run lint && npm run format:check && npm run contracts:check && npm run typecheck && npm test && npm run build",
     "check:ci": "npm run lint && npm run format:check && npm run contracts:check && npm run typecheck && npm test && npm run build && npm run test:e2e"
   },
@@ -56,7 +48,6 @@
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.14",
-    "@types/express": "5.0.6",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

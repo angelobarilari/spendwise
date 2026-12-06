@@ -2,11 +2,11 @@
 
 ## Status and release gate
 
-Spendwise is not approved for real financial data or production deployment. Cloudflare Pages Free is selected for the static frontend; Supabase Free is selected for PostgreSQL, Auth, and the Deno Edge Function backend. No hosted Supabase project or Cloudflare Pages site has been provisioned, and the previous Vercel/Firebase attempt is superseded. This runbook records future gates, not evidence that production operations are ready.
+Spendwise is not approved for real financial data or production deployment. Cloudflare Pages Free is selected for the static frontend; Supabase Free is selected for PostgreSQL, Auth, and the Deno Edge Function backend. No hosted Supabase project or Cloudflare Pages site has been provisioned. The owner confirmed there are no Firebase users or production records; legacy provider source/configuration was removed from the repository, without changing any hosted resources. This runbook records future gates, not evidence that production operations are ready.
 
 Remain on Cloudflare Pages Free for static assets and Supabase Free for backend/data; do not add Pages Functions, upgrade plans, add paid add-ons, or provide billing details as a shortcut. Cloudflare's current Pages documentation says static-asset requests are free and unlimited; the Free plan has 500 builds/month (one concurrent), a 20,000-file site limit, and 25 MiB maximum per asset. Cloudflare may change or terminate free services, provides no availability guarantee for them, and prohibits collecting/processing payment-card information on free-served properties. Supabase Free can pause projects after one week of inactivity and does not include managed daily backups. Verify the Supabase project region, quotas, inactivity pause behavior, Auth providers/email limits, privacy/data-processing obligations, access controls, support contact, and incident ownership.
 
-The current deletion tombstones are stored in Firestore with account data and may be absent from an older backup. Phase 6 must design a Supabase-compatible deletion registry/replay process. A restored database must not receive traffic until tombstones are authoritatively replayed or moved outside the restorable backup set and the behavior is verified.
+Deletion tombstones are stored in the Supabase `deletion_tombstones` table. No backup/restore drill has verified tombstone replay. A restored database must not receive traffic until tombstones are authoritatively replayed or moved outside the restorable backup set and the behavior is verified.
 
 ## Release preparation
 
@@ -23,7 +23,7 @@ If any prerequisite is unresolved, stop before provisioning or deployment. Do no
 
 ## Deployment and rollback
 
-Deploy only from the reviewed commit using the verified Supabase migrations/Edge Functions and selected static-host configuration. Do not deploy the provisional Vercel/Firebase scaffolding. Keep privileged keys in Supabase server-side secrets only.
+Deploy only from the reviewed commit using verified Supabase migrations/Edge Functions and the selected static-host configuration. Keep privileged keys in Supabase server-side secrets only.
 
 Before rollout, verify the public frontend, API health endpoint, authentication, account isolation, and a synthetic end-to-end account flow. Do not use real financial data as a smoke test. Keep the prior frontend deployment and backend artifact identifiable until the release is accepted.
 

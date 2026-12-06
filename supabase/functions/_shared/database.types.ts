@@ -37,6 +37,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      api_rate_limit_buckets: {
+        Row: {
+          account_id: string;
+          bucket: string;
+          request_count: number;
+          window_started_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          bucket: string;
+          request_count: number;
+          window_started_at: string;
+        };
+        Update: {
+          account_id?: string;
+          bucket?: string;
+          request_count?: number;
+          window_started_at?: string;
+        };
+        Relationships: [];
+      };
       audit_log: {
         Row: {
           account_id: string;
@@ -457,6 +479,13 @@ export type Database = {
         Returns: {
           account_id: string;
           attempts: number;
+        }[];
+      };
+      consume_api_rate_limit: {
+        Args: { p_bucket: string };
+        Returns: {
+          allowed: boolean;
+          retry_after_seconds: number;
         }[];
       };
       complete_account_deletion: { Args: { p_account_id: string }; Returns: boolean };

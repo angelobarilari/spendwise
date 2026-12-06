@@ -1,11 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
+import { apiErrorResponse } from "./api-error-response.ts";
+import { isTransientServiceError, transientDependencyFault } from "./dependency-errors.ts";
 import {
   accountDeletionRequestSchema,
   accountDeletionResponseSchema,
   accountExportSchema,
   accountImportResultSchema,
   accountImportSchema,
-  apiErrorSchema,
   apiHealthResponseSchema,
   cancelTransactionSchema,
   confirmTransactionSchema,
@@ -61,13 +62,12 @@ class ApiFault extends Error {
     readonly code: string,
     message: string,
     readonly fieldErrors?: Record<string, string[]>,
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = "ApiFault";
   }
 }
-
-type ApiErrorBody = Pick<ApiFault, "status" | "code" | "message" | "fieldErrors">;
 
 function requiredEnvironmentVariable(name: string): string {
   const value = Deno.env.get(name);
@@ -109,6 +109,7 @@ function responseHeaders(requestId: string, origin: string | null): Headers {
     headers.set("access-control-allow-origin", origin);
     headers.set("access-control-allow-methods", "GET, POST, PATCH, DELETE, OPTIONS");
     headers.set("access-control-allow-headers", "Accept, Apikey, Authorization, Content-Type");
+    headers.set("access-control-expose-headers", "Retry-After, X-Request-Id");
     headers.set("access-control-max-age", "600");
   }
 
@@ -127,14 +128,12 @@ function jsonResponse(
   });
 }
 
-function errorResponse(fault: ApiErrorBody, requestId: string, origin: string | null): Response {
-  const body = apiErrorSchema.parse({
-    requestId,
-    code: fault.code,
-    message: fault.message,
-    ...(fault.fieldErrors ? { fieldErrors: fault.fieldErrors } : {}),
-  });
-  return jsonResponse(body, fault.status, requestId, origin);
+function errorResponse(
+  fault: Pick<ApiFault, "status" | "code" | "message" | "fieldErrors" | "retryAfterSeconds">,
+  requestId: string,
+  origin: string | null,
+): Response {
+  return apiErrorResponse(fault, requestId, responseHeaders(requestId, origin));
 }
 
 function apiPath(pathname: string): string {
@@ -374,15 +373,94 @@ function mapTransactionView(row: TransactionRow, timeZone: string, today: string
   });
 }
 
+const maxRequestBodyBytes = 512 * 1024;
+
 async function requestBody(request: Request): Promise<unknown> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null && Number(contentLength) > maxRequestBodyBytes) {
+    throw new ApiFault(413, "request_too_large", "Request body exceeds the allowed size.");
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) {
+    throw new ApiFault(400, "invalid_json", "Request body must contain valid JSON.");
+  }
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
   try {
-    return await request.json();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxRequestBodyBytes) {
+        try {
+          await reader.cancel();
+        } catch (error) {
+          console.warn("Could not cancel oversized API request body", {
+            errorName: error instanceof Error ? error.name : "unknown",
+          });
+        }
+        throw new ApiFault(413, "request_too_large", "Request body exceeds the allowed size.");
+      }
+      chunks.push(value);
+    }
+
+    const body = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
   } catch (error) {
+    if (error instanceof ApiFault) {
+      throw error;
+    }
     if (error instanceof SyntaxError) {
       throw new ApiFault(400, "invalid_json", "Request body must contain valid JSON.");
     }
+    if (error instanceof TypeError) {
+      throw new ApiFault(400, "invalid_json", "Request body must contain valid JSON.");
+    }
     throw error;
+  } finally {
+    reader.releaseLock();
   }
+}
+
+function supabaseFailure(error: unknown, operation: string): Error {
+  const fault = transientDependencyFault(error);
+  if (fault) {
+    return new ApiFault(
+      fault.status,
+      fault.code,
+      fault.message,
+      undefined,
+      fault.retryAfterSeconds,
+    );
+  }
+
+  const code =
+    typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+      ? error.code
+      : "unknown";
+  return new Error(`${operation} (${code}).`);
+}
+
+function isRateLimitDecision(
+  value: unknown,
+): value is { allowed: boolean; retry_after_seconds: number } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "allowed" in value &&
+    typeof value.allowed === "boolean" &&
+    "retry_after_seconds" in value &&
+    typeof value.retry_after_seconds === "number" &&
+    Number.isSafeInteger(value.retry_after_seconds) &&
+    value.retry_after_seconds >= 1
+  );
 }
 
 function parseBody<T>(schema: ZodType<T>, body: unknown): T {
@@ -473,7 +551,7 @@ async function executeMutation(
 ): Promise<Response> {
   const { data, error } = await operation;
   if (error) {
-    throw new Error(`Supabase mutation failed (${error.code}).`);
+    throw supabaseFailure(error, "Supabase mutation failed");
   }
 
   const result = parseOperationResult(data);
@@ -538,14 +616,44 @@ async function authenticatedClient(request: Request, allowPendingDeletion = fals
     global: { headers: { Authorization: `Bearer ${match[1]}` } },
   });
   const { data, error } = await client.auth.getUser(match[1]);
+  if (error && isTransientServiceError(error)) {
+    throw supabaseFailure(error, "Could not verify the authentication token");
+  }
   if (error || !data.user) {
     throw new ApiFault(401, "unauthenticated", "The authentication token is invalid.");
+  }
+
+  const bucket = request.method === "GET" ? "read" : "write";
+  const { data: rateLimit, error: rateLimitError } = await client.rpc("consume_api_rate_limit", {
+    p_bucket: bucket,
+  });
+  if (rateLimitError) {
+    throw supabaseFailure(rateLimitError, "Could not apply the API rate limit");
+  }
+  const decision = Array.isArray(rateLimit) && rateLimit.length === 1 ? rateLimit[0] : undefined;
+  if (!isRateLimitDecision(decision)) {
+    throw new ApiFault(
+      503,
+      "service_unavailable",
+      "A temporary service problem is preventing this request.",
+      undefined,
+      30,
+    );
+  }
+  if (!decision.allowed) {
+    throw new ApiFault(
+      429,
+      "rate_limited",
+      "Too many requests. Retry after the indicated delay.",
+      undefined,
+      decision.retry_after_seconds,
+    );
   }
 
   if (!allowPendingDeletion) {
     const { data: active, error: accessError } = await client.rpc("account_access_is_active");
     if (accessError) {
-      throw new Error(`Could not verify account access (${accessError.code}).`);
+      throw supabaseFailure(accessError, "Could not verify account access");
     }
     if (!active) {
       throw new ApiFault(
@@ -597,7 +705,7 @@ Deno.serve(async (request) => {
     if (request.method === "GET" && path === "/account/export") {
       const { data, error } = await client.rpc("account_export_data");
       if (error) {
-        throw new Error(`Could not export account data (${error.code}).`);
+        throw supabaseFailure(error, "Could not export account data");
       }
       const snapshot = objectRecord(data, "account export");
       if (snapshot.wallet === null) {
@@ -791,7 +899,7 @@ Deno.serve(async (request) => {
     if (request.method === "GET" && path === "/wallet") {
       const { data, error } = await client.from("wallets").select("*").maybeSingle();
       if (error) {
-        throw new Error(`Could not load wallet (${error.code}).`);
+        throw supabaseFailure(error, "Could not load wallet");
       }
       if (!data) {
         return errorResponse(
@@ -810,7 +918,7 @@ Deno.serve(async (request) => {
     if (request.method === "GET" && path === "/financial-overview") {
       const { data, error } = await client.rpc("financial_overview_data");
       if (error) {
-        throw new Error(`Could not load financial overview (${error.code}).`);
+        throw supabaseFailure(error, "Could not load financial overview");
       }
 
       const snapshot = objectRecord(data, "financial overview");
@@ -1079,7 +1187,7 @@ Deno.serve(async (request) => {
     if (request.method === "GET" && path === "/reserve") {
       const { data, error } = await client.from("reserves").select("*").maybeSingle();
       if (error) {
-        throw new Error(`Could not load reserve (${error.code}).`);
+        throw supabaseFailure(error, "Could not load reserve");
       }
       if (!data) {
         return errorResponse(
@@ -1154,7 +1262,7 @@ Deno.serve(async (request) => {
         .select("*", { count: "exact" })
         .limit(400);
       if (error) {
-        throw new Error(`Could not load transactions (${error.code}).`);
+        throw supabaseFailure(error, "Could not load transactions");
       }
       if ((count ?? 0) > 400) {
         throw new ApiFault(
@@ -1193,7 +1301,7 @@ Deno.serve(async (request) => {
         .select("*", { count: "exact" })
         .limit(maxAccountHistory + 1);
       if (error) {
-        throw new Error(`Could not load recurrences (${error.code}).`);
+        throw supabaseFailure(error, "Could not load recurrences");
       }
       if ((count ?? 0) > maxAccountHistory) {
         throw new ApiFault(
@@ -1289,15 +1397,13 @@ Deno.serve(async (request) => {
           .limit(maxAccountHistory + 1),
       ]);
       if (recurrenceResult.error) {
-        throw new Error(`Could not load recurrence (${recurrenceResult.error.code}).`);
+        throw supabaseFailure(recurrenceResult.error, "Could not load recurrence");
       }
       if (walletResult.error) {
-        throw new Error(`Could not load wallet (${walletResult.error.code}).`);
+        throw supabaseFailure(walletResult.error, "Could not load wallet");
       }
       if (transactionResult.error) {
-        throw new Error(
-          `Could not load recurrence transactions (${transactionResult.error.code}).`,
-        );
+        throw supabaseFailure(transactionResult.error, "Could not load recurrence transactions");
       }
       if (!recurrenceResult.data) {
         return errorResponse(
@@ -1444,7 +1550,7 @@ Deno.serve(async (request) => {
           .limit(maxAccountHistory + 1),
       ]);
       if (recurrenceResult.error) {
-        throw new Error(`Could not load recurrence (${recurrenceResult.error.code}).`);
+        throw supabaseFailure(recurrenceResult.error, "Could not load recurrence");
       }
       if (!recurrenceResult.data) {
         return errorResponse(
@@ -1458,7 +1564,7 @@ Deno.serve(async (request) => {
         );
       }
       if (walletResult.error) {
-        throw new Error(`Could not load wallet (${walletResult.error.code}).`);
+        throw supabaseFailure(walletResult.error, "Could not load wallet");
       }
       if (!walletResult.data) {
         return errorResponse(
@@ -1472,9 +1578,7 @@ Deno.serve(async (request) => {
         );
       }
       if (transactionsResult.error) {
-        throw new Error(
-          `Could not load recurrence transactions (${transactionsResult.error.code}).`,
-        );
+        throw supabaseFailure(transactionsResult.error, "Could not load recurrence transactions");
       }
       if ((transactionsResult.count ?? 0) > maxAccountHistory) {
         throw new ApiFault(
@@ -1820,7 +1924,7 @@ Deno.serve(async (request) => {
         .eq("id", transactionId)
         .maybeSingle();
       if (error) {
-        throw new Error(`Could not load transaction (${error.code}).`);
+        throw supabaseFailure(error, "Could not load transaction");
       }
       if (!data) {
         return errorResponse(
@@ -1920,6 +2024,11 @@ Deno.serve(async (request) => {
   } catch (error) {
     if (error instanceof ApiFault) {
       return errorResponse(error, requestId, origin);
+    }
+
+    const dependencyFault = transientDependencyFault(error);
+    if (dependencyFault) {
+      return errorResponse(dependencyFault, requestId, origin);
     }
 
     console.error("Supabase API request failed", {

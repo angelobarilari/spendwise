@@ -98,6 +98,20 @@ try {
   });
   await assertApiError(unauthenticatedResponse, 401, "unauthenticated");
 
+  const malformedJsonResponse = await fetch(`${functionUrl}/wallet`, {
+    method: "POST",
+    headers: { ...clientHeaders, "content-type": "application/json" },
+    body: "{",
+  });
+  await assertApiError(malformedJsonResponse, 400, "invalid_json");
+
+  const oversizedJsonResponse = await fetch(`${functionUrl}/wallet`, {
+    method: "POST",
+    headers: { ...clientHeaders, "content-type": "application/json" },
+    body: " ".repeat(512 * 1024 + 1),
+  });
+  await assertApiError(oversizedJsonResponse, 413, "request_too_large");
+
   const emptyWalletResponse = await fetch(`${functionUrl}/wallet`, {
     headers: clientHeaders,
   });
@@ -889,7 +903,12 @@ try {
     );
   }
 
-  for (const table of ["idempotency_records", "account_deletion_jobs", "deletion_tombstones"]) {
+  for (const table of [
+    "idempotency_records",
+    "account_deletion_jobs",
+    "deletion_tombstones",
+    "api_rate_limit_buckets",
+  ]) {
     const response = await fetch(`${supabaseStatus.REST_URL}/${table}?select=account_id`, {
       headers: importHeaders,
     });
@@ -926,6 +945,35 @@ try {
     headers: { origin: "https://untrusted.example" },
   });
   await assertApiError(disallowedOriginResponse, 403, "origin_not_allowed");
+
+  for (const [bucket, limit, method, path, body] of [
+    ["read", 120, "GET", "/wallet", undefined],
+    ["write", 60, "POST", "/account/deletion", { confirmation: "DELETE" }],
+  ]) {
+    const seedRateLimitResponse = await fetch(
+      `${supabaseStatus.REST_URL}/api_rate_limit_buckets?account_id=eq.${userId}&bucket=eq.${bucket}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...adminHeaders,
+          "content-type": "application/json",
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          window_started_at: new Date().toISOString(),
+          request_count: limit,
+        }),
+      },
+    );
+    assert.ok(seedRateLimitResponse.ok, `Service role should seed the ${bucket} rate limit.`);
+    assert.equal((await readJson(seedRateLimitResponse)).length, 1);
+
+    const rateLimitedResponse = await apiRequest(path, method, body);
+    const rateLimitedError = await assertApiError(rateLimitedResponse, 429, "rate_limited");
+    const retryAfter = Number(rateLimitedResponse.headers.get("retry-after"));
+    assert.ok(Number.isInteger(retryAfter) && retryAfter >= 1 && retryAfter <= 60);
+    assert.equal(typeof rateLimitedError.message, "string");
+  }
 
   const claimJobsResponse = await fetch(
     `${supabaseStatus.REST_URL}/rpc/claim_account_deletion_jobs`,

@@ -1,8 +1,8 @@
 # Spendwise Monorepo Structure
 
-Spendwise has its own independent Git repository. Keep its frontend, backend, and only the genuinely shared packages together; do not combine it with SubTrack or SplitEasy.
+Spendwise has its own independent Git repository. Keep its frontend, Supabase backend, and only the genuinely shared packages together; do not combine it with SubTrack or SplitEasy.
 
-This layout documents the current Firebase/Express implementation. The planned Phase 6 migration replaces its provider-specific backend with Supabase/PostgreSQL/RLS and Deno Edge Functions; see [SUPABASE_MIGRATION_PLAN.md](./docs/SUPABASE_MIGRATION_PLAN.md) before changing the layout.
+This layout documents the active Supabase/PostgreSQL/RLS and Deno Edge Function implementation. See [SUPABASE_MIGRATION_PLAN.md](./docs/SUPABASE_MIGRATION_PLAN.md) for migration history and remaining release gates.
 
 ## Repository layout
 
@@ -26,32 +26,13 @@ spendwise/
         money.ts              # Shared frontend money input/output adapters
         query/                # QueryClient and app-wide query defaults
       mocks/                  # Client HTTP fixtures/handlers
-  backend/
-    src/
-      index.ts                # Firebase Functions exports
-      app.ts                  # Cross-cutting middleware and router mounting
-      middleware/             # Authentication, validation/error boundary
-      config/
-        limits.ts             # Shared server-side account limits
-        schemas/              # Runtime environment validators
-      features/
-        system/
-          routes/             # Health and OpenAPI endpoints
-          system-routes.ts    # Compose system endpoints
-        <feature>/
-          routes/             # One module per HTTP method + path endpoint
-          schemas/            # Private feature validators only, when needed
-          <feature>-routes.ts # Compose and export that feature's routers
-          *-<responsibility>.ts # Cohesive helpers shared by feature routes
-        transactions/
-          transaction-firestore.ts   # Transaction Firestore refs and parsing
-          transaction-validation.ts   # Shared transaction validation
-          transaction-mapping.ts      # Domain and API transaction mappings
-      lib/
-        idempotency/
-          hash.ts             # Canonical request and key hashing
-          run-idempotent.ts   # Idempotent Firestore operation
-      infrastructure/         # Firebase Admin initialization and adapters
+  supabase/
+    functions/
+      api/index.ts            # Authenticated versioned API
+      deletion-worker/        # Resumable account-deletion worker
+      _shared/                # Generated database types
+    migrations/               # Versioned PostgreSQL schema and RPC changes
+    tests/database/           # pgTAP/RLS assertions
   packages/
     contracts/
       src/                    # Shared Zod request/response contracts
@@ -95,20 +76,20 @@ Use a typed `Record<Union, Presentation>` for finite codes or actions that selec
 
 Feature forms should use the shared controls in `components/ui/`, including `Checkbox` and `Textarea`; keep raw controls there. A file input may remain native when its browser file-picker behavior and visually hidden accessibility treatment make the generic input wrapper unsuitable.
 
-## Backend feature organization
+## Supabase backend organization
 
-Keep each HTTP endpoint (one method + path) in its own `features/<feature>/routes/<action>-<resource>.ts` module, including system endpoints such as health and OpenAPI. That module registers exactly one endpoint and owns its HTTP-level parsing and response mapping. `app.ts` installs cross-cutting middleware and mounts routers; each feature's `<feature>-routes.ts` only composes and exports its route routers. Keep helpers shared by multiple routes in responsibility-named feature modules; use `*-common.ts` only when its helpers share one cohesive responsibility, not as a catch-all. Keep a private one-use helper beside its owning operation when extracting it would create an artificial layer. Backend request/response validation uses the canonical schemas from `packages/contracts/`; never copy a public transport schema into `backend/src/features/`. Put genuinely private feature validators in `features/<feature>/schemas/` and runtime environment validation in `config/schemas/`. Keep shared operational limits in `config/limits.ts`, request validation, authenticated request context, and idempotency in their cross-cutting helpers. A feature may add a `repository.ts` when it needs a clear Firestore boundary; do not introduce service/controller layers without a distinct responsibility. Shared authentication middleware and Firebase Admin initialization stay in cross-cutting backend folders. Authorization and persistence remain server-owned.
+Keep HTTP routing, authentication, rate limiting, and error translation in the Deno API Edge Function. Put account-deletion processing in its dedicated worker function. Version schema and security changes as PostgreSQL migrations; use reviewed transactional RPCs for domain-sensitive writes and RLS/grants for exposed account-owned reads. Generate database types from the local schema and keep them checked in. Keep request/response validation in `packages/contracts/` and deterministic financial rules in `packages/domain/`; do not duplicate either in the function layer.
 
 ## Package boundaries
 
 - `packages/contracts` owns all public request and response schemas/DTOs shared across the browser and API, organized by domain file in `src/`. Use Zod 4 and generate OpenAPI from those contracts.
-- `packages/domain` owns only pure, deterministic money, date, projection, and recurrence rules needed by both browser previews and the authoritative backend. It must not import React, Firebase, Express, browser globals, or transport schemas.
-- The current backend validates requests and responses using `contracts`, maps them to domain inputs, runs authoritative rules from `domain`, then persists through Firebase Admin. Phase 6 replaces that adapter with Supabase/PostgreSQL; do not duplicate schemas or provider-specific logic in shared packages.
+- `packages/domain` owns only pure, deterministic money, date, projection, and recurrence rules needed by both browser previews and the authoritative backend. It must not import React, Firebase, Supabase, browser globals, or transport schemas.
+- The Edge Function API validates requests and responses using `contracts`, maps them to domain inputs, runs authoritative rules from `domain`, then persists through Supabase/PostgreSQL; do not duplicate schemas or provider-specific logic in shared packages.
 - The frontend may use `domain` for immediate previews, but displayed persisted results must come from the API. UI form schemas may refine presentation requirements but must not duplicate transport contracts or financial rules.
 - Do not add a package for a single-layer helper, framework wrapper, or speculative future feature. Keep offline/Dexie code out of the initial structure.
 
 ## Testing placement
 
-Keep focused frontend component tests beside behavior-bearing components and shared-package unit tests in that package's `tests/` directory. Backend unit and endpoint-focused tests belong under `backend/tests/features/<feature>/`, separate from `backend/src/`. Current multi-route tests use Firebase Emulator Suite; Phase 6 replaces them with local Supabase/PostgreSQL/Auth/RLS/Edge Function tests. Keep end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production provider projects.
+Keep focused frontend component tests beside behavior-bearing components and shared-package unit tests in that package's `tests/` directory. Keep Edge Function unit tests with their function modules and database/RLS tests under `supabase/tests/`. Keep end-to-end Playwright flows in the repository-level `tests/e2e/`. Use synthetic records; tests must not use production provider projects.
 
-The `frontend/` and `backend/` directories are implemented. P0 calculators run locally in the frontend without an account or API. The frontend now uses Supabase Auth and its local Edge Function API; the legacy Express/Firebase backend and emulator integration suite remain during Phase 6. Do not remove the remaining Firebase implementation until server parity and replacement tests pass.
+The `frontend/` and `supabase/` directories contain the active application. Public calculators run locally in the frontend without an account or API. The owner confirmed no Firebase users or production records exist; legacy Firebase/Express and provisional Vercel code/configuration were removed after the Supabase API/RLS replacement was implemented.

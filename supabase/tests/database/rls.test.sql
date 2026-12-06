@@ -3,7 +3,7 @@ create extension if not exists pgtap with schema extensions;
 begin;
 set local search_path = public, extensions;
 
-select plan(11);
+select plan(16);
 
 insert into auth.users (
   id,
@@ -145,6 +145,19 @@ select ok(
   not has_table_privilege('authenticated', 'public.idempotency_records', 'SELECT'),
   'authenticated clients cannot inspect idempotency records'
 );
+select ok(
+  not has_table_privilege('authenticated', 'public.api_rate_limit_buckets', 'SELECT'),
+  'authenticated clients cannot inspect rate-limit state'
+);
+select ok(
+  not has_function_privilege('anon', 'public.consume_api_rate_limit(text)', 'EXECUTE'),
+  'anonymous clients cannot consume authenticated rate limits'
+);
+select is(
+  (select allowed from public.consume_api_rate_limit('read')),
+  true,
+  'authenticated API requests can consume their own read quota'
+);
 select throws_ok(
   $$insert into public.wallets (
       account_id, id, name, currency, opening_balance_minor, snapshot_local_date, time_zone
@@ -160,6 +173,27 @@ select throws_ok(
   '42501',
   'permission denied for table wallets',
   'wallet writes are not exposed through direct table access'
+);
+
+reset role;
+update public.api_rate_limit_buckets
+set window_started_at = clock_timestamp(), request_count = 120
+where account_id = '00000000-0000-4000-8000-000000000001'
+  and bucket = 'read';
+
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+select is(
+  (select allowed from public.consume_api_rate_limit('read')),
+  false,
+  'requests over the read quota are rejected'
+);
+select ok(
+  (
+    select retry_after_seconds between 1 and 60
+    from public.consume_api_rate_limit('read')
+  ),
+  'rate-limit responses include a bounded retry delay'
 );
 
 reset role;
@@ -186,7 +220,8 @@ select ok(
         'idempotency_records',
         'audit_log',
         'account_deletion_jobs',
-        'deletion_tombstones'
+        'deletion_tombstones',
+        'api_rate_limit_buckets'
       )
   ),
   'row-level security is enabled on all account and operational tables'

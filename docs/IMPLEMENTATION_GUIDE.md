@@ -2,7 +2,7 @@
 
 ## Status and product boundary
 
-The current online-first application is implemented with public calculators, Supabase Auth and Edge Function APIs, PostgreSQL-backed account workflows, transaction and recurrence management, and calendar projections. The frontend and active integration tests use local Supabase; legacy Express/Firebase backend code remains during Phase 6. P0 calculators run locally without accounts or API. Dexie/IndexedDB is deferred; it is not the persistence layer. Projections are estimates from user input, not financial advice or a guarantee.
+The current online-first application is implemented with public calculators, Supabase Auth and Edge Function APIs, PostgreSQL-backed account workflows, transaction and recurrence management, and calendar projections. The frontend and active integration tests use local Supabase; obsolete Firebase/Express and Vercel code has been removed. P0 calculators run locally without accounts or API. Dexie/IndexedDB is deferred; it is not the persistence layer. Projections are estimates from user input, not financial advice or a guarantee.
 
 ## Reading order
 
@@ -16,7 +16,7 @@ The roadmap determines when a tool or gate becomes applicable. The authenticated
 
 ## Shared engineering baseline
 
-Reuse the Video Content Analyst baseline where compatible and the reviewed Jungle Gaming patterns that fit Spendwise: strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared schemas, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, Playwright, and checked-in editor/Git configuration. Also adapt its feature-first organization, thin route composition, shared UI/layout boundaries, and decomposition of complex flows into focused typed components/controllers; do not copy its frontend tree into the backend or create empty abstractions. Legacy backend code still uses Express, Firebase Auth/Firestore, and emulator tooling. The local Phase 6 target is Supabase Auth/PostgreSQL/Data REST plus Deno Edge Functions; the SPA host remains to be chosen. Generate OpenAPI from shared schemas in `packages/contracts/`; place only pure shared financial rules in `packages/domain/`; keep package/runtime boundaries covered by checks. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md) before implementation.
+Reuse the Video Content Analyst baseline where compatible and the reviewed Jungle Gaming patterns that fit Spendwise: strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared schemas, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Lingui, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, Playwright, and checked-in editor/Git configuration. Also adapt its feature-first organization, thin route composition, shared UI/layout boundaries, and decomposition of complex flows into focused typed components/controllers; do not copy its frontend tree into the backend or create empty abstractions. The active implementation is Supabase Auth/PostgreSQL/Data REST plus Deno Edge Functions; Cloudflare Pages Free is selected for the static SPA. Generate OpenAPI from shared schemas in `packages/contracts/`; place only pure shared financial rules in `packages/domain/`; keep package/runtime boundaries covered by checks. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md) before changing architecture.
 
 ## Project status and release gates
 
@@ -30,12 +30,12 @@ Production services and real user records remain blocked until the relevant secu
 
 ## Delivery sequence
 
-Phases 0–5 are complete/accepted as recorded in [ROADMAP.md](./ROADMAP.md). Phase 6 is the provider migration; Phase 7 is release operations after migration; Phase 8 is optional offline support. Do not treat the migration, deployment, or offline mutation queuing as implemented.
+Phases 0–5 are complete/accepted as recorded in [ROADMAP.md](./ROADMAP.md). Phase 6 local implementation is in place; external provider, API hardening validation, and operational release gates remain. Phase 7 is release operations; Phase 8 is optional offline support. Do not treat deployment or offline mutation queuing as implemented.
 
 Keep formulas independent of React, Dexie, and presentation formatting. Store expected and confirmed values as integer minor units; derive projections from a snapshot rather than persisting authoritative-looking totals. A pending movement is forecast-only; a confirmed movement contributes its actual amount/effective date to the actual balance. Resolve overdue state from status, due date, and the user's local `asOfDate`; do not add a daily update job. A recurrence creates dated occurrences with stable identities rather than rewriting history, and confirmation applies to one occurrence.
 
 ## Validation and release rules
 
-Use synthetic accounts and records. Active API/Auth/database integration tests use local Supabase and never call production; the legacy Firebase Emulator integration suite has been replaced with Supabase/PostgreSQL/Auth/RLS/Edge Function tests. Validate API, database, cache, outbox, and import failures explicitly. Do not log or send balances, amounts, categories, dates, notes, or transaction identifiers to analytics. Explain stale/pending data and that the projection is not a promise of future funds.
+Use synthetic accounts and records. API/Auth/database integration tests use local Supabase and never call production. Validate malformed/oversized requests, rate limits, dependency outages, database, cache, outbox, and import failures explicitly. Do not log or send balances, amounts, categories, dates, notes, or transaction identifiers to analytics. Explain stale/pending data and that the projection is not a promise of future funds.
 
 Do not expose a public API until authentication, ownership, conflicts, deletion, backup, and operational responsibilities are reviewed. Do not add a bank connection or payment flow. Update contracts and tests when assumptions change; never label a planned command or test as already executed.

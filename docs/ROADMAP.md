@@ -2,9 +2,9 @@
 
 ## Status and execution rules
 
-This is the implementation roadmap; estimates are not delivery promises. Phases 0–4 are complete, and Phase 5 was accepted by the owner after manual testing. Phase 6 implementation is in progress locally: Supabase schema/RLS, API workflows through export/import and deletion scheduling, the frontend Auth/API migration, and the main application validation suite pass. A 498-record fixture with maximum-length descriptions and notes measured 427,891 bytes and 134.1 ms in the latest local run; the cap remains unchanged. Separate-user raw REST tests now cover all six exposed account-owned tables and deny access to internal tables. External OAuth/email delivery, scheduler, and backup/recovery gates remain open. The deletion worker's served-runtime tests cover an already-missing Auth user and a locally injected transient Auth failure with retry scheduling. The previous Vercel/Firebase attempt is superseded. Production remains blocked by migration, privacy, quota, deletion, and recovery gates. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
+This is the implementation roadmap; estimates are not delivery promises. Phases 0–4 are complete, and Phase 5 was accepted by the owner after manual testing. The Phase 6 implementation is present locally, but final API hardening has not been validated because Docker and Deno are unavailable in the current environment. Earlier Supabase schema/RLS, API workflows through export/import and deletion scheduling, frontend Auth/API migration, and application validation passed before the latest API hardening and provider cleanup. A 498-record fixture with maximum-length descriptions and notes measured 427,891 bytes and 134.1 ms; the cap remains unchanged. Separate-user raw REST tests cover all six exposed account-owned tables and deny access to internal tables. The API now has database-backed per-account rate limits, a 512 KiB request-body cap, and explicit transient-dependency `503` handling, with focused tests added but not yet run. The owner confirmed no Firebase users or production records; legacy Firebase/Express and provisional Vercel source/configuration have been removed from the repository. External OAuth/email delivery, scheduler, backup/recovery, region/privacy review, and hosted staging remain open. Production remains blocked by those release gates. Keep approved rules in [DECISIONS.md](./DECISIONS.md) and update this roadmap when product evidence changes scope.
 
-Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. The frontend now uses Supabase Auth/API locally; legacy Express/Firebase backend code remains, but its Firebase Emulator integration suite has been replaced by Supabase tests. P0 calculators run locally with no account/API. Phase 1 compatibility testing confirmed the original Node 22/Firebase spike, not the future Supabase runtime. This product has its own Spendwise monorepo and must not be combined with the other products' repositories.
+Use the reviewed baseline in [TECH_STACK.md](./TECH_STACK.md): strict TypeScript/ESM, React/Vite, Tailwind CSS 4, TanStack Router/Query, Zod 4 shared contracts, React Hook Form, selected shadcn/Radix primitives, native `fetch`, Temporal for date/calendar operations, native `Intl` for currency/date display, Biome linting, Prettier formatting, Vitest, Testing Library, MSW, and Playwright. Use feature-first frontend modules, thin routes, and shared UI/layout boundaries; keep backend layers server-specific. Place transport contracts in `packages/contracts/` and pure cross-runtime financial rules in `packages/domain/`. The active frontend/API uses Supabase Auth and Deno Edge Functions; historical Firebase compatibility code has been removed. P0 calculators run locally with no account/API. Phase 1 compatibility testing informed the stack; its obsolete standalone spike is removed. This product has its own Spendwise monorepo and must not be combined with the other products' repositories.
 
 ## Phase 0 — Define financial, account, and sync rules
 
@@ -26,7 +26,7 @@ This is the engineering roadmap's Phase 0; it is separate from the product brief
 
 ### Phase 0 exit gate
 
-Phase 0 product decisions and documentation are approved; Phase 0 exits. Phase 1's Firebase/Node 22 compatibility results are historical evidence for the original backend, not validation of Supabase. Supabase Free limits/region, privacy and retention obligations, deletion workflows, and no-cost backup restoration remain gates. No real financial data or production services before the relevant validation gates pass.
+Phase 0 product decisions and documentation are approved; Phase 0 exits. Phase 1's Firebase/Node 22 compatibility results are historical evidence for the original backend, not validation of Supabase. Its standalone spike source has been removed and the historical tests are no longer reproducible from this repository. Supabase Free limits/region, privacy and retention obligations, deletion workflows, and no-cost backup restoration remain gates. No real financial data or production services before the relevant validation gates pass.
 
 ## Phase 1 — Run focused technical spikes
 
@@ -64,7 +64,7 @@ Phase 0 product decisions and documentation are approved; Phase 0 exits. Phase 1
 
 ### Verification and exit gate
 
-Historical Phase 1 spikes are reproducible with synthetic data in Firebase Emulator Suite; they validate only the original Firebase/Node spike and are not evidence for Supabase. Supabase authorization, error handling, deletion, retention, and recovery gates are defined in Phase 6. Keep deployment and real financial data blocked until those gates pass; no billing account or paid feature is permitted.
+Historical Phase 1 emulator results cover only the original Firebase/Node spike and are not evidence for Supabase; the spike source has been removed and cannot be rerun from this repository. Supabase authorization, error handling, deletion, retention, and recovery gates are defined in Phase 6. Keep deployment and real financial data blocked until those gates pass; no billing account or paid feature is permitted.
 
 ## Phase 2 — Establish the project foundation
 
@@ -95,7 +95,7 @@ Historical Phase 1 spikes are reproducible with synthetic data in Firebase Emula
 
 ### Tests and exit gate
 
-The active root workspace is validated from `npm ci` with lint, formatting, types, unit tests, contract/catalog checks, builds, Supabase database/API/RLS tests, and desktop/mobile browser tests using synthetic accounts. The archived Phase 1 spike retains its separate Firebase emulator compatibility checks.
+The active root workspace is validated from `npm ci` with lint, formatting, types, unit tests, contract/catalog checks, builds, Supabase database/API/RLS tests, and desktop/mobile browser tests using synthetic accounts. The removed Phase 1 spike has no separate compatibility checks in CI.
 
 ## Phase 3 — Implement domain and authenticated API
 
@@ -118,7 +118,7 @@ The active root workspace is validated from `npm ci` with lint, formatting, type
 
 ### Tests and exit gate
 
-Domain and contract tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, lifecycle, overdue boundaries, double-count prevention, currency precision, rounding, recurrence identity, timezone changes, and civil-date edge cases. Emulator integration covers wallet/transaction/recurrence ownership, idempotency, rescheduling, stale versions, snapshot rules, recurrence projections and future-only edits, correction/reversal history, export/import round trips, and rejection without data loss. Phase 4 adds recent-auth deletion, immediate access blocking, and a resumable worker. Deletion-tombstone isolation/replay and the production restore drill remain operational gates.
+Domain and contract tests cover approved examples, zero eligible days, deficit, delayed income, expected-versus-confirmed amounts, same-day snapshot acknowledgements, pre-snapshot rejection, corrections/reversals, lifecycle, overdue boundaries, double-count prevention, currency precision, rounding, recurrence identity, timezone changes, and civil-date edge cases. Historical Firebase Emulator integration covered wallet/transaction/recurrence ownership, idempotency, rescheduling, stale versions, snapshot rules, recurrence projections and future-only edits, correction/reversal history, export/import round trips, and rejection without data loss. Active integration tests use local Supabase. Phase 4 adds recent-auth deletion, immediate access blocking, and a resumable worker. Deletion-tombstone isolation/replay and the production restore drill remain operational gates.
 
 ## Phase 4 — Deliver the online product vertical slice
 
@@ -153,7 +153,7 @@ Testing Library covers auth validation, add/edit forms, same-day acknowledgement
 - [ ] Add visual screenshot baselines for stable landing, calculator, and dashboard states.
 - [ ] Verify 200% browser zoom and keyboard/focus behavior manually, and perform a check on a physical mobile browser.
 
-Automated checks use assertions for financial behavior rather than screenshots. Passing emulator and browser tests do not satisfy the separate backup/tombstone restore gate.
+Automated checks use assertions for financial behavior rather than screenshots. Passing local Supabase and browser tests do not satisfy the separate backup/tombstone restore gate.
 
 ## Phase 5 — Validate the online MVP with controlled users
 
@@ -176,20 +176,20 @@ Automated checks use assertions for financial behavior rather than screenshots. 
 
 The owner accepted this phase for progression to Phase 6 based on manual testing. Controlled-user comprehension remains unverified; do not treat this acceptance as evidence that users understand forecast vs actual or server-confirmed data. Resolve any observed confusion before public promotion.
 
-## Phase 6 — Migrate Firebase data, API, and authentication to Supabase Free
+## Phase 6 — Complete the local Supabase cutover and validation
 
-**Objective:** replace the Firebase/Vercel deployment attempt with a documented, locally reproducible Supabase architecture without enabling paid services.
+**Objective:** replace the original Firebase/Vercel proposal with a documented, locally reproducible Supabase architecture without enabling paid services.
 **Dependencies:** Phase 5.
-**Status:** Local implementation is in progress on `phase/06-supabase-migration`. PostgreSQL/RLS migrations apply locally, schema lint passes, all 11 pgTAP assertions pass, and generated database types match the local schema. The Deno Edge Function serves health, authenticated wallet/reserve operations, transaction lifecycle routes, recurrence create/update/list/occurrences, financial overview, export/import, and account-deletion requests. Transaction and recurrence writes are transactional and idempotent; recurrence edits remap or cancel future pending occurrences atomically. Synthetic-user tests cover overview forecasting, recurrence remapping/cancellation, filtering, snapshot rules, concurrent retries, optimistic conflicts, adjustment history, audit records, export/import round-trip, deletion access blocking and idempotent scheduling, job claim/completion, tombstone retention, and CORS. A direct local deletion-worker runtime test rejected an invalid secret and successfully processed a synthetic deletion, removing its Auth user while retaining the tombstone; fault-injection unit tests cover retry scheduling and the already-missing Auth user path. Frontend Auth/session/API now use Supabase; its 64 Vitest tests and 12 desktop/mobile Playwright scenarios passed against local Supabase. Full OAuth/email-verification/recovery provider validation remains open, as do the PostgreSQL import-limit review, scheduler, and backup/restore. Cloudflare Pages Free is selected for the static frontend; Supabase Edge Functions remain the backend. No hosted provisioning, deployment, or data cutover is approved; the previous Vercel + Firebase Spark scaffolding remains provisional.
+**Status:** Local implementation and repository-only Firebase/Express/Vercel cleanup are present. The owner confirmed there are no Firebase users or production records. Core Supabase workflows and the previous 11-assertion RLS suite passed before the latest API hardening. The expanded database/API rate-limit, body-size, and transient dependency-error tests have not been run; local verification is currently blocked because Docker and Deno are unavailable. External provider and operational release gates also remain open. No hosted provisioning, deployment, or data cutover is approved.
 
 Follow the complete inventory, proposed schema, security model, migration sequence, and exit criteria in [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md).
 
 ### Deliverables
 
-- [ ] Confirm no live Firebase users or production records exist; stop and write a separate cutover plan if that assumption is false.
+- [x] Confirm no live Firebase users or production records exist; the owner confirmed none. No external Firebase project or data was changed.
 - [x] Select Supabase Free for PostgreSQL, Auth, REST, and Edge Functions, plus Cloudflare Pages Free for the static SPA; verify the published static-host pricing and limits. Do not use Pages Functions, billing, paid add-ons, or plan upgrades.
-- [ ] Design versioned PostgreSQL migrations for accounts, wallets, transactions, recurrences, adjustments/audit, idempotency, and account deletion; preserve civil-date, timezone, integer-money, and history semantics.
-- [x] Run the checked-in Supabase local schema migration and pgTAP RLS suite; the migration applies, schema lint passes, and all 11 RLS assertions pass. Continue reviewing schema requirements as API workflows are implemented.
+- [x] Design versioned PostgreSQL migrations for wallets, transactions, recurrences, adjustments/audit, idempotency, account deletion, and rate limits; preserve civil-date, timezone, integer-money, and history semantics.
+- [ ] Re-run the expanded Supabase local schema migration, schema lint, pgTAP RLS suite, generated-type drift check, and API integration after the API hardening; the original schema/RLS suite and API gates passed before these changes.
 - [x] Implement and locally test transactional wallet creation/update and reserve update RPCs with idempotency, concurrent replay, request validation, and optimistic version checks.
 - [x] Implement and locally test transaction creation/list/detail, including idempotency, recurrence occurrence identity, snapshot-date rules, and bounded history reads.
 - [x] Implement and locally test transaction editing, confirmation, rescheduling, and cancellation with optimistic versions, idempotency, and an atomic cancellation audit record.
@@ -200,7 +200,7 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Validate email confirmation and password recovery end-to-end through local Supabase Auth/Mailpit with synthetic users; CI repeats both round-trips.
 - [ ] Validate external email delivery and Google OAuth.
 - [x] Prove own-account REST reads and cross-account denial for every exposed account-owned table; confirm operational tables are not exposed.
-- [ ] Port business-sensitive API operations to Deno-compatible Edge Functions and/or reviewed transactional SQL/RPC; preserve API contracts, explicit errors, idempotency, optimistic conflicts, and atomic writes. Normalize malformed-request errors, implement rate-limit responses, and test backend outage/fault-injection behavior.
+- [ ] Verify the completed Deno API hardening: malformed JSON and oversized bodies, persistent rate limits with `Retry-After`, invalid credentials versus temporary Auth/Postgres/PostgREST outages, and safe `503` fault handling.
 - [x] Implement and locally test account export/import round-trip, deletion requests/job RPCs, access blocking, idempotent scheduling, and tombstone retention.
 - [x] Exercise the deletion worker locally: reject an invalid secret and process a synthetic deletion while retaining its tombstone.
 - [x] Remove the frontend Firebase Auth files/dependency and change browser E2E account setup to local Supabase Auth.
@@ -212,8 +212,8 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [ ] Validate an entirely no-cost deletion scheduler and backup/restore approach against the seven-day deletion, 14-day retention, RPO ≤24h, and RTO ≤1 business day requirements; otherwise keep real financial data blocked.
 - [x] Move the frontend Playwright authentication journey to local Supabase with synthetic users; desktop and mobile runs pass.
 - [x] Replace the backend Firebase emulator integration suite with Supabase/PostgreSQL/Auth/RLS integration coverage; CI now runs the Supabase API and RLS suites without Firebase emulators.
-- [ ] Remove or replace Firebase-specific and provisional Vercel code/config only after equivalent behavior and tests pass; preserve reusable domain rules, UI, translations, and contracts.
-- [x] Run a clean `npm ci`, generated-artifact/type checks, unit/integration/RLS tests, build, and desktop/mobile E2E gates with synthetic accounts; local CI checks passed.
+- [x] Remove Firebase-specific and provisional Vercel repository code/config after replacement behavior was implemented; preserve reusable domain rules, UI, translations, contracts, and Supabase tests. No hosted projects were deleted.
+- [x] Run a clean `npm ci`, generated-artifact/type checks, unit/integration/RLS tests, build, and desktop/mobile E2E gates with synthetic accounts before the latest API hardening/provider cleanup; the latest Supabase/Deno gates remain unverified in this environment.
 
 ### Exit gate
 
