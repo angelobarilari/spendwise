@@ -127,7 +127,7 @@ test("confirmed transactions require actual amounts and effective dates", () => 
   assert.equal(result.success, false);
 });
 
-test("imports require explicit confirmation and reject excess history", () => {
+test("imports require explicit confirmation and enforce the aggregate record bound", () => {
   const payload = {
     formatVersion: 1,
     wallet: {
@@ -176,6 +176,44 @@ test("imports require explicit confirmation and reject excess history", () => {
     accountImportSchema.safeParse({
       ...payload,
       transactions: excessiveTransactions,
+    }).success,
+    false,
+  );
+  const maximumTransactions = Array.from({ length: 400 }, (_, index) => ({
+    id: `transaction-${index}`,
+    type: "expense",
+    description: "Expense",
+    expectedAmountMinor: 100,
+    currency: "BRL",
+    dueDate: "2026-12-20",
+    status: "PENDING",
+    version: 1,
+  }));
+  const maximumRecurrences = Array.from({ length: 98 }, (_, index) => ({
+    id: `recurrence-${index}`,
+    type: "expense",
+    description: "Monthly expense",
+    expectedAmountMinor: 100,
+    currency: "BRL",
+    frequency: "MONTHLY",
+    startDate: "2026-12-20",
+    anchorDate: "2026-12-20",
+    status: "ACTIVE",
+    version: 1,
+  }));
+  const maximumCombinedImport = {
+    formatVersion: 2,
+    wallet: payload.wallet,
+    transactions: maximumTransactions,
+    recurrences: maximumRecurrences,
+    adjustments: [],
+    confirmImport: true,
+  };
+  assert.equal(accountImportSchema.safeParse(maximumCombinedImport).success, true);
+  assert.equal(
+    accountImportSchema.safeParse({
+      ...maximumCombinedImport,
+      recurrences: [...maximumRecurrences, { ...maximumRecurrences[0], id: "recurrence-98" }],
     }).success,
     false,
   );

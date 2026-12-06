@@ -10,7 +10,7 @@ There is no production deployment or known real-user financial data to migrate a
 
 ## Target architecture
 
-**Latest local update:** Deno unit tests verify deletion-worker retry scheduling and completion when the Auth user is already missing. Both cases pass locally and run in the Supabase CI job; fault-injecting the served Edge Function remains open. The PostgreSQL import-limit review, real email/OAuth round-trips, no-cost scheduler, and backup/restore also remain open.
+**Latest local update:** Deno unit tests verify deletion-worker retry scheduling and completion when the Auth user is already missing. Both cases pass locally and run in the Supabase CI job; fault-injecting the served Edge Function remains open. The 498-record aggregate limit is retained and contract-tested as a conservative payload/work bound; maximum-size latency measurement, real email/OAuth round-trips, no-cost scheduler, and backup/restore remain open.
 
 ```text
 React/Vite SPA on a separately selected free static host
@@ -55,7 +55,7 @@ Design and review SQL migrations before application code switches providers. The
 
 Use foreign keys, `CHECK` constraints, appropriate composite uniqueness and indexes, and explicit `timestamptz` versus civil-date types. Preserve integer minor-unit money values and do not introduce floating-point currency. Decide whether category/user settings tables are required by the implemented product. Do not persist derived dashboard totals as a second authority.
 
-The current 498-record import ceiling was retained temporarily to preserve compatibility with the still-active Firebase backend and its 500-write transaction limit; it has not yet been reassessed for PostgreSQL. Revisit and document the bound before Firebase removal. Keep an explicit bounded import size to control memory, execution time, and abuse; verify the selected bound with tests and platform limits.
+The 498 combined-record import ceiling is retained as a conservative bound on atomic payload size and work, not as a PostgreSQL write limit; each record collection remains capped at 400. Increase it only after measuring maximum-size payload and import latency. This preserves current behavior while the replacement backend is validated.
 
 ## Authentication and authorization
 
