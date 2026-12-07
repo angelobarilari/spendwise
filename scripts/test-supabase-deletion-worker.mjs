@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 const platformSuffix = {
@@ -55,7 +55,8 @@ const adminHeaders = {
 };
 const functionsUrl = supabaseStatus.FUNCTIONS_URL ?? `${supabaseStatus.API_URL}/functions/v1`;
 const workerUrl = `${functionsUrl}/deletion-worker`;
-const temporaryDirectory = await mkdtemp(join(tmpdir(), "spendwise-worker-test-"));
+const temporaryRoot = await realpath(tmpdir());
+const temporaryDirectory = await mkdtemp(join(temporaryRoot, "spendwise-worker-test-"));
 const envFile = join(temporaryDirectory, ".env");
 let functionServer;
 
@@ -267,7 +268,14 @@ try {
         }
       }
     } finally {
-      await rm(temporaryDirectory, { recursive: true, force: true });
+      const cleanupTarget = await realpath(temporaryDirectory);
+      assert.equal(
+        dirname(cleanupTarget),
+        temporaryRoot,
+        "Cleanup must remain in the test temp root.",
+      );
+      assert.ok(basename(cleanupTarget).startsWith("spendwise-worker-test-"));
+      await rm(cleanupTarget, { recursive: true, force: true });
     }
   }
 }

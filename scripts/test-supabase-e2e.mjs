@@ -32,7 +32,8 @@ const functionServer = spawn(supabaseBinary, ["functions", "serve", "api"], {
 });
 
 try {
-  const healthUrl = `${status.FUNCTIONS_URL}/api/api/v1/health`;
+  const functionsUrl = status.FUNCTIONS_URL ?? `${status.API_URL}/functions/v1`;
+  const healthUrl = `${functionsUrl}/api/api/v1/health`;
   let ready = false;
   let lastHealthError;
   for (let attempt = 0; attempt < 60; attempt += 1) {

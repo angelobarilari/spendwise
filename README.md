@@ -39,6 +39,8 @@ npm run dev
 
 The frontend is served at `http://127.0.0.1:5173` and calls the local Supabase Edge Function. Run `npm run test:e2e` for desktop/mobile browser journeys; the script starts the local stack and API function automatically. Run `npm run supabase:test:api` for synthetic-user API/Auth/RLS integration checks, `npm run supabase:test` for database/RLS tests, and `npm run check:ci` for the full local project check.
 
+Run `npm run supabase:test:recovery` for an isolated encrypted synthetic restore and deletion-replay drill. It requires Docker CLI on PATH and writes ignored `reports/supabase-recovery.json`; it does not configure operational backups or certify hosted recovery. Deno checks can run in the pinned Docker image used by CI without a global Deno installation.
+
 ## Hosting and release gates
 
 Cloudflare Pages Free serves static frontend assets only. Supabase Free hosts PostgreSQL, Auth, the generated REST API, and Deno Edge Functions; no separate backend server or Pages Functions are needed. Free-tier quotas, inactivity pauses, external email/Google OAuth, a no-cost deletion scheduler, backup/restore and tombstone replay, region/privacy review, and a staging validation remain open. Do not enable billing, deploy, or store real financial data until the documented gates pass.

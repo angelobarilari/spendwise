@@ -34,6 +34,17 @@ export function isTransientServiceError(error: unknown): boolean {
     return true;
   }
 
+  // PostgREST serializes a failed fetch as an error envelope, rather than a TypeError.
+  if (
+    code === "" &&
+    typeof message === "string" &&
+    /^TypeError:\s*(failed to fetch|fetch failed|networkerror|network request failed|error sending request)/i.test(
+      message,
+    )
+  ) {
+    return true;
+  }
+
   return (
     name === "TypeError" &&
     typeof message === "string" &&

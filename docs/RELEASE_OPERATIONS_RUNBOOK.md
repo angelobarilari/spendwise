@@ -6,7 +6,7 @@ Spendwise is not approved for real financial data or production deployment. Clou
 
 Remain on Cloudflare Pages Free for static assets and Supabase Free for backend/data; do not add Pages Functions, upgrade plans, add paid add-ons, or provide billing details as a shortcut. Cloudflare's current Pages documentation says static-asset requests are free and unlimited; the Free plan has 500 builds/month (one concurrent), a 20,000-file site limit, and 25 MiB maximum per asset. Cloudflare may change or terminate free services, provides no availability guarantee for them, and prohibits collecting/processing payment-card information on free-served properties. Supabase Free can pause projects after one week of inactivity and does not include managed daily backups. Verify the Supabase project region, quotas, inactivity pause behavior, Auth providers/email limits, privacy/data-processing obligations, access controls, support contact, and incident ownership.
 
-Deletion tombstones are stored in the Supabase `deletion_tombstones` table. No backup/restore drill has verified tombstone replay. A restored database must not receive traffic until tombstones are authoritatively replayed or moved outside the restorable backup set and the behavior is verified.
+Deletion tombstones are stored in the Supabase `deletion_tombstones` table. An isolated synthetic local drill now verifies privileged tombstone replay; external registry durability and operational recovery remain unverified. A restored database must not receive traffic until tombstones are authoritatively replayed or moved outside the restorable backup set and the behavior is verified.
 
 ## Release preparation
 
@@ -33,7 +33,13 @@ For data corruption or suspected exposure, stop affected writes/access, preserve
 
 ## Backup and restore
 
-Supabase Free does not include managed daily backups. Backup configuration and a restore drill are not complete. Under the current zero-spend constraint, do not store real financial data until an approved no-cost backup/recovery solution has been verified. Before any future real-data use:
+`npm run supabase:test:recovery` requires the local Supabase stack and Docker CLI. It creates two temporary databases, copies only managed Auth/extensions schema, applies all application migrations, seeds synthetic accounts, encrypts snapshot and deletion registry separately, restores the older snapshot, and invokes service-role-only `replay_account_deletions`. It proves integrity/tamper rejection, cascade deletion, replay idempotency, and survivor RLS isolation. The developer database is not reset or copied. Only databases created by the drill are dropped.
+
+Evidence: ignored `reports/supabase-recovery.json`; encrypted fixtures under ignored `.data/recovery/`. Keys are intentionally ephemeral and never persisted, so these files are not recoverable operational backups. Managed-role default privileges and Auth login after restore are not certified. External email/Google OAuth, unattended no-cost deletion and backup scheduling, durable external deletion registry and key custody, scheduled 14-day retention, managed-role default privileges, and Auth login after hosted restore remain unverified. The local drill does not establish production RPO/RTO or authorize deployment or real financial data.
+
+For an approved operational restore, supply the authoritative registry entries (`account_id`, `deleted_at`, `retain_until`) through the privileged RPC before reopening traffic. Authenticated/anonymous callers cannot execute it; malformed batches fail atomically and retention is never shortened. No public API endpoint exposes this maintenance operation.
+
+Supabase Free does not include managed daily backups. A synthetic local encrypted restore/replay drill passed on 2026-12-07; operational backup configuration and hosted restore validation are not complete. Under the current zero-spend constraint, do not store real financial data until an approved no-cost backup/recovery solution has been verified. Before any future real-data use:
 
 1. Approve backup mechanism, region, schedule, retention, access controls, free-tier quota impact, and deletion interaction.
 2. Meet the approved daily backup and 14-day retention target, or document and approve a change before launch.

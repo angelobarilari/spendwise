@@ -22,6 +22,12 @@ The foundation command set is `lint`, `format:check`, `typecheck`, `test`, and `
 
 Tests use deterministic synthetic data and do not call banks, payment providers, or production services. Frontend Auth/API browser flows and database integration use local Supabase; Firebase Emulator tests are no longer part of the repository. In-memory repositories do not prove API authorization or database behavior.
 
+## Phase 6 local recovery and failure evidence
+
+Local validation on 2026-12-07 passed the 29-assertion database/RLS suite, schema lint, generated-type drift, 16 Deno API tests, served API integration, deletion-worker completion/retries, Mailpit confirmation/recovery, and desktop/mobile browser journeys. The API now preserves temporary dependency failures as safe 503 responses, including gateway status codes and serialized fetch failures. A synthetic encrypted recovery drill applied all 11 application migrations to an empty schema, restored an older snapshot, replayed deletion tombstones idempotently, and verified survivor ownership isolation.
+
+Handler-level Deno tests mock dependency responses and require no network permission; they complement real Auth/API/REST integration and pgTAP rather than replacing them. CI also runs `supabase:test:recovery` against isolated synthetic databases. External email/Google OAuth, unattended no-cost deletion and backup scheduling, durable external deletion registry and key custody, scheduled 14-day retention, managed-role default privileges, and Auth login after hosted restore remain unverified. The local drill does not establish production RPO/RTO or authorize deployment or real financial data.
+
 ## Test rules
 
 - Test observable outputs, financial invariants, date boundaries, and failure behavior.

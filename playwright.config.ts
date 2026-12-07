@@ -26,7 +26,7 @@ const supabaseStatus = JSON.parse(
 );
 process.env.VITE_SUPABASE_URL = supabaseStatus.API_URL;
 process.env.VITE_SUPABASE_ANON_KEY = supabaseStatus.ANON_KEY;
-process.env.VITE_API_BASE_URL = `${supabaseStatus.FUNCTIONS_URL}/api`;
+process.env.VITE_API_BASE_URL = `${supabaseStatus.FUNCTIONS_URL ?? `${supabaseStatus.API_URL}/functions/v1`}/api`;
 process.env.E2E_SUPABASE_URL = supabaseStatus.API_URL;
 process.env.E2E_SUPABASE_SERVICE_ROLE_KEY = supabaseStatus.SERVICE_ROLE_KEY;
 

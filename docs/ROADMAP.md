@@ -180,7 +180,7 @@ The owner accepted this phase for progression to Phase 6 based on manual testing
 
 **Objective:** replace the original Firebase/Vercel proposal with a documented, locally reproducible Supabase architecture without enabling paid services.
 **Dependencies:** Phase 5.
-**Status:** Local implementation and repository-only Firebase/Express/Vercel cleanup are present. The owner confirmed there are no Firebase users or production records. Core Supabase workflows and the previous 11-assertion RLS suite passed before the latest API hardening. The expanded database/API rate-limit, body-size, and transient dependency-error tests have not been run; local verification is currently blocked because Docker and Deno are unavailable. External provider and operational release gates also remain open. No hosted provisioning, deployment, or data cutover is approved.
+**Status:** Local validation on 2026-12-07 passed the 29-assertion database/RLS suite, schema lint, generated-type drift, 16 Deno API tests, served API integration, deletion-worker completion/retries, Mailpit confirmation/recovery, and desktop/mobile browser journeys. The API now preserves temporary dependency failures as safe 503 responses, including gateway status codes and serialized fetch failures. A synthetic encrypted recovery drill applied all 11 application migrations to an empty schema, restored an older snapshot, replayed deletion tombstones idempotently, and verified survivor ownership isolation. External email/Google OAuth, unattended no-cost deletion and backup scheduling, durable external deletion registry and key custody, scheduled 14-day retention, managed-role default privileges, and Auth login after hosted restore remain unverified. The local drill does not establish production RPO/RTO or authorize deployment or real financial data.
 
 Follow the complete inventory, proposed schema, security model, migration sequence, and exit criteria in [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md).
 
@@ -189,7 +189,7 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Confirm no live Firebase users or production records exist; the owner confirmed none. No external Firebase project or data was changed.
 - [x] Select Supabase Free for PostgreSQL, Auth, REST, and Edge Functions, plus Cloudflare Pages Free for the static SPA; verify the published static-host pricing and limits. Do not use Pages Functions, billing, paid add-ons, or plan upgrades.
 - [x] Design versioned PostgreSQL migrations for wallets, transactions, recurrences, adjustments/audit, idempotency, account deletion, and rate limits; preserve civil-date, timezone, integer-money, and history semantics.
-- [ ] Re-run the expanded Supabase local schema migration, schema lint, pgTAP RLS suite, generated-type drift check, and API integration after the API hardening; the original schema/RLS suite and API gates passed before these changes.
+- [x] Re-run schema migrations, schema lint, the 29-assertion pgTAP suite, generated-type drift, and API integration after hardening.
 - [x] Implement and locally test transactional wallet creation/update and reserve update RPCs with idempotency, concurrent replay, request validation, and optimistic version checks.
 - [x] Implement and locally test transaction creation/list/detail, including idempotency, recurrence occurrence identity, snapshot-date rules, and bounded history reads.
 - [x] Implement and locally test transaction editing, confirmation, rescheduling, and cancellation with optimistic versions, idempotency, and an atomic cancellation audit record.
@@ -200,7 +200,7 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Validate email confirmation and password recovery end-to-end through local Supabase Auth/Mailpit with synthetic users; CI repeats both round-trips.
 - [ ] Validate external email delivery and Google OAuth.
 - [x] Prove own-account REST reads and cross-account denial for every exposed account-owned table; confirm operational tables are not exposed.
-- [ ] Verify the completed Deno API hardening: malformed JSON and oversized bodies, persistent rate limits with `Retry-After`, invalid credentials versus temporary Auth/Postgres/PostgREST outages, and safe `503` fault handling.
+- [x] Verify the completed Deno API hardening: malformed JSON and oversized bodies, persistent rate limits with `Retry-After`, invalid credentials versus temporary Auth/Postgres/PostgREST outages, and safe `503` fault handling.
 - [x] Implement and locally test account export/import round-trip, deletion requests/job RPCs, access blocking, idempotent scheduling, and tombstone retention.
 - [x] Exercise the deletion worker locally: reject an invalid secret and process a synthetic deletion while retaining its tombstone.
 - [x] Remove the frontend Firebase Auth files/dependency and change browser E2E account setup to local Supabase Auth.
@@ -208,12 +208,12 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Exercise the served local worker with a synthetic deletion job whose Auth user is already absent.
 - [x] Inject a transient worker failure through the served local Edge Function and verify its retry state; the injection is restricted to the local Supabase runtime.
 - [x] Retain and contract-test the 498 combined-record limit as a conservative payload/work bound, independent of Firestore's transaction limit.
-- [x] Measure and exercise the 498-record import boundary locally with maximum-length descriptions and notes: 427,891-byte JSON payload and 134.1 ms observed in the latest run; retain the limit pending review before considering an increase.
+- [x] Measure and exercise the 498-record import boundary locally with maximum-length descriptions and notes: 428,087-byte JSON payload and 94.6 ms observed on 2026-12-07; retain the limit pending review before considering an increase.
 - [ ] Validate an entirely no-cost deletion scheduler and backup/restore approach against the seven-day deletion, 14-day retention, RPO ≤24h, and RTO ≤1 business day requirements; otherwise keep real financial data blocked.
 - [x] Move the frontend Playwright authentication journey to local Supabase with synthetic users; desktop and mobile runs pass.
 - [x] Replace the backend Firebase emulator integration suite with Supabase/PostgreSQL/Auth/RLS integration coverage; CI now runs the Supabase API and RLS suites without Firebase emulators.
 - [x] Remove Firebase-specific and provisional Vercel repository code/config after replacement behavior was implemented; preserve reusable domain rules, UI, translations, contracts, and Supabase tests. No hosted projects were deleted.
-- [x] Run a clean `npm ci`, generated-artifact/type checks, unit/integration/RLS tests, build, and desktop/mobile E2E gates with synthetic accounts before the latest API hardening/provider cleanup; the latest Supabase/Deno gates remain unverified in this environment.
+- [x] Run a clean `npm ci`, generated-artifact/type checks, unit/integration/RLS tests, build, and desktop/mobile E2E gates with synthetic accounts before the latest API hardening/provider cleanup; the expanded Supabase/API gates were rerun successfully on 2026-12-07.
 
 ### Exit gate
 

@@ -39,6 +39,26 @@ Deno.test("fetch failures are recognized without classifying unrelated type erro
   }
 });
 
+Deno.test(
+  "serialized PostgREST network failures remain retryable without hiding unrelated errors",
+  () => {
+    for (const message of [
+      "TypeError: Failed to fetch",
+      "TypeError: fetch failed",
+      "TypeError: error sending request for url",
+    ]) {
+      if (!isTransientServiceError({ code: "", message }))
+        throw new Error("Expected a transport failure.");
+    }
+    for (const error of [
+      { code: "", message: "TypeError: Cannot read properties of undefined" },
+      { code: "22023", message: "TypeError: Failed to fetch" },
+    ]) {
+      if (isTransientServiceError(error)) throw new Error("Unrelated errors must remain failures.");
+    }
+  },
+);
+
 Deno.test("transient dependency failures serialize as safe retryable API errors", async () => {
   const requestId = "756b234e-4535-45a6-bc03-66906c51db42";
   const fault = transientDependencyFault(new TypeError("Failed to fetch"));

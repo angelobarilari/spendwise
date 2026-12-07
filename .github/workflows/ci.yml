@@ -88,13 +88,15 @@ jobs:
         run: npm run supabase:lint && npm run supabase:test
       - name: Check generated database types
         run: npm run supabase:types:check
+      - name: Restore isolated synthetic data and replay deletions
+        run: npm run supabase:test:recovery
       - name: Build shared domain and contracts for Edge Functions
         run: npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts
       - name: Type-check Supabase Edge Function with Deno
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/index.ts
-          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/api/deno.json supabase/functions/api/dependency-errors.test.ts
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_PUBLISHABLE_KEY,CORS_ALLOWED_ORIGINS --config supabase/functions/api/deno.json supabase/functions/api/dependency-errors.test.ts supabase/functions/api/request-handler.test.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/processor.test.ts
       - name: Test local deletion worker completion and retries
         run: npm run supabase:test:worker

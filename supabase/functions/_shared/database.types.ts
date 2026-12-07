@@ -481,6 +481,7 @@ export type Database = {
           attempts: number;
         }[];
       };
+      complete_account_deletion: { Args: { p_account_id: string }; Returns: boolean };
       consume_api_rate_limit: {
         Args: { p_bucket: string };
         Returns: {
@@ -488,7 +489,6 @@ export type Database = {
           retry_after_seconds: number;
         }[];
       };
-      complete_account_deletion: { Args: { p_account_id: string }; Returns: boolean };
       financial_overview_data: { Args: Record<PropertyKey, never>; Returns: Json };
       prepare_account_deletion: { Args: { p_account_id: string }; Returns: boolean };
       recurrence_create: {
@@ -527,6 +527,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      replay_account_deletions: { Args: { p_registry: Json }; Returns: number };
       request_account_deletion: {
         Args: { p_audit_id: string; p_request_id: string };
         Returns: Json;

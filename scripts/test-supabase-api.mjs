@@ -78,7 +78,7 @@ try {
     apikey: supabaseStatus.ANON_KEY,
     Authorization: `Bearer ${session.access_token}`,
   };
-  const functionUrl = `${supabaseStatus.FUNCTIONS_URL}/api/api/v1`;
+  const functionUrl = `${supabaseStatus.FUNCTIONS_URL ?? `${supabaseStatus.API_URL}/functions/v1`}/api/api/v1`;
   const apiRequest = (path, method, body) =>
     fetch(`${functionUrl}${path}`, {
       method,
@@ -914,6 +914,13 @@ try {
     });
     assert.ok(!response.ok, `Authenticated REST must not expose internal table ${table}.`);
   }
+
+  const forbiddenReplay = await fetch(`${supabaseStatus.REST_URL}/rpc/replay_account_deletions`, {
+    method: "POST",
+    headers: { ...importHeaders, "content-type": "application/json" },
+    body: JSON.stringify({ p_registry: [] }),
+  });
+  assert.equal(forbiddenReplay.status, 403, "Account clients cannot invoke deletion replay.");
 
   const deleteAccountResponse = await apiRequest("/account/deletion", "POST", {
     confirmation: "DELETE",
