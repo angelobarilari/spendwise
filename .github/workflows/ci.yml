@@ -97,7 +97,11 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_PUBLISHABLE_KEY,CORS_ALLOWED_ORIGINS --config supabase/functions/api/deno.json supabase/functions/api/dependency-errors.test.ts supabase/functions/api/request-handler.test.ts
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/processor.test.ts
       - name: Test local deletion worker completion and retries
-        run: npm run supabase:test:worker
+        run: |
+          # The worker harness starts its own runtime with local fault-injection settings.
+          # Stop only this job's disposable runtime, preserving the harness safety guard.
+          docker stop supabase_edge_runtime_spendwise
+          npm run supabase:test:worker
       - name: Serve local Supabase API
         run: |
           npx supabase functions serve api > /tmp/spendwise-supabase-functions.log 2>&1 &
