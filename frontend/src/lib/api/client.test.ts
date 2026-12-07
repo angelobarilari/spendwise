@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, ApiRequestError, resolveApiUrl } from "./client";
 
 const authMocks = vi.hoisted(() => ({
@@ -15,7 +15,13 @@ vi.mock("../../features/auth/supabase", () => ({
   }),
 }));
 
+beforeEach(() => {
+  vi.stubEnv("VITE_API_BASE_URL", "");
+  vi.stubEnv("VITE_SUPABASE_URL", "");
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });

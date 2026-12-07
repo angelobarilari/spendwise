@@ -703,7 +703,7 @@ msgstr "Nova data de vencimento"
 
 #: src/features/auth/auth-page/AuthPage.tsx
 msgid "New password"
-msgstr ""
+msgstr "Nova senha"
 
 #: src/features/auth/auth-page/AuthPage.tsx
 msgid "New to Spendwise?"

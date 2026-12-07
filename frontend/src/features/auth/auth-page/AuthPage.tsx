@@ -149,6 +149,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               id="email"
               type="email"
               autoComplete="email"
+              readOnly={isPasswordRecovery}
               {...form.register("email")}
               required
             />

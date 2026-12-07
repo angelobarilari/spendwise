@@ -1,6 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { reauthenticateUser, registerWithEmail } from "./auth-service";
+import { reauthenticateUser, registerWithEmail, updatePassword } from "./auth-service";
 
 const authMocks = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -8,6 +8,7 @@ const authMocks = vi.hoisted(() => ({
   signInWithOAuth: vi.fn(),
   signInWithPassword: vi.fn(),
   signUp: vi.fn(),
+  updateUser: vi.fn(),
 }));
 
 vi.mock("./supabase", () => ({
@@ -36,6 +37,14 @@ describe("Supabase auth service", () => {
       password: "password123",
       options: { emailRedirectTo: new URL("/sign-in", window.location.origin).toString() },
     });
+  });
+
+  it("updates only the password of the authenticated recovery session", async () => {
+    authMocks.updateUser.mockResolvedValue({ error: null });
+
+    await updatePassword("new-password123");
+
+    expect(authMocks.updateUser).toHaveBeenCalledExactlyOnceWith({ password: "new-password123" });
   });
 
   it("requires recent Google authentication before continuing account deletion", async () => {
