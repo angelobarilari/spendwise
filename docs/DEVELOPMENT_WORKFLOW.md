@@ -38,6 +38,8 @@ CI currently runs the dependency-free Markdown link check plus the consolidated 
 
 ## Local foundation setup
 
+Keep optional native packages for every supported platform in `package-lock.json`. A lockfile rebuilt from an existing Windows `node_modules` tree can omit Linux binaries even when their parent package lists them. On 2026-12-07 this broke both Supabase CLI startup and Biome in CI. Preserve platform entries when updating dependencies, and verify a clean Linux `npm ci` plus the affected CLI commands before submitting a lockfile repair. Do not work around missing binaries by skipping optional dependencies or CI checks.
+
 The application uses Node.js 22, `npm ci`, the Vite app, and a local Supabase stack for frontend Auth/API flows. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the ignored root `.env`; keep the service-role key server-only. Run `npm run supabase:start`, `npm run supabase:serve:api`, and `npm run dev` in separate terminals. `npm run test:e2e` starts the local Supabase stack and API function before desktop/mobile Playwright tests. The CI Supabase database job runs synthetic API/Auth/REST integration coverage and RLS checks. Supabase local commands require Docker Desktop or another supported container runtime. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md).
 
 Supabase Auth email confirmation is enabled locally. The browser integration tests create already-confirmed synthetic users through the local Auth admin API; manual sign-up verification emails are available in the local Mailpit service. No real account or hosted Auth provider is used.
