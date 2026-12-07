@@ -90,8 +90,6 @@ jobs:
         run: npm run supabase:types:check
       - name: Restore isolated synthetic data and replay deletions
         run: npm run supabase:test:recovery
-      - name: Build shared domain and contracts for Edge Functions
-        run: npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts
       - name: Type-check Supabase Edge Function with Deno
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts

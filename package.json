@@ -25,6 +25,7 @@
     "test:frontend": "npm test --workspace=@spendwise/frontend",
     "test:watch": "npm run test:watch --workspace=@spendwise/frontend",
     "test:e2e": "node scripts/test-supabase-e2e.mjs",
+    "presupabase:start": "npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts",
     "supabase:start": "supabase start",
     "supabase:serve:api": "supabase functions serve api",
     "supabase:stop": "supabase stop",
