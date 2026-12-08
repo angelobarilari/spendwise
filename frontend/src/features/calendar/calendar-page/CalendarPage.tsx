@@ -1,9 +1,11 @@
 import { calendarMonthGrid, shiftCalendarMonth } from "@spendwise/domain";
 import { civilDateSchema, updateRecurrenceSchema, type Recurrence } from "@spendwise/contracts";
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "../../../components/ui/button";
+import { Skeleton } from "../../../components/ui/Skeleton";
 import {
   DialogContent,
   DialogDescription,
@@ -40,7 +42,7 @@ export function CalendarPage() {
   const [editingRecurrence, setEditingRecurrence] = useState<Recurrence | undefined>();
   const [cancelRecurrence, setCancelRecurrence] = useState<Recurrence | undefined>();
   const [serverError, setServerError] = useState("");
-  const uid = user?.uid ?? "";
+  const uid = user?.id ?? "";
   const wallet = useWalletQuery(uid);
   const transactions = useTransactionsQuery(uid);
   const recurrences = useRecurrencesQuery(uid);
@@ -49,9 +51,39 @@ export function CalendarPage() {
   if (!user) return null;
   if (wallet.isPending || transactions.isPending || recurrences.isPending) {
     return (
-      <p role="status" className="rounded-2xl bg-white p-6 text-slate-600">
-        <Trans>Loading calendar…</Trans>
-      </p>
+      <section aria-busy="true" className="space-y-6">
+        <p role="status" className="sr-only">
+          <Trans>Loading calendar…</Trans>
+        </p>
+        <div aria-hidden="true" className="flex items-end justify-between gap-4">
+          <div className="w-full max-w-sm space-y-3">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-9 w-36" />
+            <Skeleton className="h-4 w-full" />
+          </div>
+          <Skeleton className="h-10 w-40" />
+        </div>
+        <div aria-hidden="true" className="grid gap-5 lg:grid-cols-[1.4fr_0.8fr]">
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div className="flex justify-between">
+              <Skeleton className="h-9 w-12" />
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-9 w-12" />
+            </div>
+            <div className="grid grid-cols-7 gap-1">
+              {Array.from({ length: 49 }, (_, index) => `calendar-cell-${index + 1}`).map((key) => (
+                <Skeleton key={key} className="h-16 rounded-xl sm:h-20" />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+            <Skeleton className="h-6 w-40" />
+            {Array.from({ length: 4 }, (_, index) => `event-${index + 1}`).map((key) => (
+              <Skeleton key={key} className="h-14" />
+            ))}
+          </div>
+        </div>
+      </section>
     );
   }
 
@@ -194,13 +226,13 @@ export function CalendarPage() {
               const isCurrentMonth = date.startsWith(month);
               const isSelected = date === selectedDate;
               const accessibilityLabel = [
-                date,
-                dateItems.length ? `${dateItems.length} movements` : "",
+                formatCivilDate(date, locale, { dateStyle: "full" }),
+                dateItems.length ? t`${dateItems.length} movements` : "",
                 totals.incomeMinor > 0
-                  ? `income total ${formatMoney(totals.incomeMinor, wallet.data.currency, locale)}`
+                  ? t`Income total ${formatMoney(totals.incomeMinor, wallet.data.currency, locale)}`
                   : "",
                 totals.expenseMinor > 0
-                  ? `expense total ${formatMoney(totals.expenseMinor, wallet.data.currency, locale)}`
+                  ? t`Expense total ${formatMoney(totals.expenseMinor, wallet.data.currency, locale)}`
                   : "",
               ]
                 .filter(Boolean)

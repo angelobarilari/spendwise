@@ -46,26 +46,30 @@ export function RecurrenceForm({
   const tomorrow = addCivilDays(today, 1);
   const minimumEditableDate =
     recurrence && recurrence.startDate > tomorrow ? recurrence.startDate : tomorrow;
+  const currentNextDate = recurrence ? nextOccurrenceDate(recurrence, today) : undefined;
   const createRecurrence = useCreateRecurrenceMutation(uid);
   const updateRecurrence = useUpdateRecurrenceMutation(uid);
   const form = useForm<RecurrenceFormValues>({
     resolver: zodResolver(
-      createRecurrenceFormSchema({ accountLocalToday: today, isEditing: recurrence !== undefined }),
+      createRecurrenceFormSchema({
+        accountLocalToday: today,
+        isEditing: recurrence !== undefined,
+        currentNextDate,
+      }),
     ),
-    defaultValues: initialValues(recurrence, today),
+    defaultValues: initialValues(recurrence, today, currentNextDate),
   });
   const { reset } = form;
 
   useEffect(() => {
-    if (open) reset(initialValues(recurrence, today));
-  }, [reset, recurrence, open, today]);
+    if (open) reset(initialValues(recurrence, today, currentNextDate));
+  }, [reset, recurrence, open, today, currentNextDate]);
 
   const submit = form.handleSubmit(async (values) => {
     form.clearErrors("root.server");
     try {
       const expectedAmountMinor = parseAmountToMinorUnits(values.expectedAmount);
       if (recurrence) {
-        const currentNextDate = nextOccurrenceDate(recurrence, today);
         const twiceMonthlyDays = [Number(values.firstDay), Number(values.secondDay)] as const;
         await updateRecurrence.mutateAsync({
           id: recurrence.id,
@@ -294,14 +298,18 @@ export function RecurrenceForm({
   );
 }
 
-function initialValues(recurrence: Recurrence | undefined, today: string): RecurrenceFormValues {
+function initialValues(
+  recurrence: Recurrence | undefined,
+  today: string,
+  currentNextDate: string | undefined,
+): RecurrenceFormValues {
   return {
     type: recurrence?.type ?? "expense",
     description: recurrence?.description ?? "",
     expectedAmount: recurrence ? formatMinorUnitsInput(recurrence.expectedAmountMinor) : "",
     frequency: recurrence?.frequency ?? "MONTHLY",
     startDate: recurrence?.startDate ?? today,
-    anchorDate: recurrence ? nextOccurrenceDate(recurrence, today) : today,
+    anchorDate: currentNextDate ?? today,
     firstDay: String(recurrence?.twiceMonthlyDays?.[0] ?? 5),
     secondDay: String(recurrence?.twiceMonthlyDays?.[1] ?? 20),
     endDate: recurrence?.endDate ?? "",

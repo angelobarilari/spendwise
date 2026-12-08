@@ -4,22 +4,26 @@ import { Trans } from "@lingui/react/macro";
 type AuthErrorCode =
   | "email-not-verified"
   | "password-mismatch"
-  | "auth/email-already-in-use"
-  | "auth/weak-password"
-  | "auth/invalid-credential"
-  | "auth/wrong-password"
-  | "auth/too-many-requests";
+  | "email_exists"
+  | "user_already_exists"
+  | "weak_password"
+  | "invalid_credentials"
+  | "email_not_confirmed"
+  | "over_request_rate_limit"
+  | "over_email_send_rate_limit";
 
 const invalidCredentials = <Trans>The email or password is incorrect.</Trans>;
 
 const authErrorMessages: Record<AuthErrorCode, ReactNode> = {
   "email-not-verified": <Trans>Verify your email before signing in.</Trans>,
   "password-mismatch": <Trans>The passwords do not match.</Trans>,
-  "auth/email-already-in-use": <Trans>An account with this email already exists.</Trans>,
-  "auth/weak-password": <Trans>Choose a password with at least eight characters.</Trans>,
-  "auth/invalid-credential": invalidCredentials,
-  "auth/wrong-password": invalidCredentials,
-  "auth/too-many-requests": <Trans>Too many attempts. Wait a little and try again.</Trans>,
+  email_exists: <Trans>An account with this email already exists.</Trans>,
+  user_already_exists: <Trans>An account with this email already exists.</Trans>,
+  weak_password: <Trans>Choose a password with at least eight characters.</Trans>,
+  invalid_credentials: invalidCredentials,
+  email_not_confirmed: <Trans>Verify your email before signing in.</Trans>,
+  over_request_rate_limit: <Trans>Too many attempts. Wait a little and try again.</Trans>,
+  over_email_send_rate_limit: <Trans>Too many attempts. Wait a little and try again.</Trans>,
 };
 
 const fallbackMessage = (

@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Trans } from "@lingui/react/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Wallet } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
@@ -14,30 +14,54 @@ import {
   sendPasswordRecovery,
   signInWithEmail,
   signInWithGoogle,
+  updatePassword,
 } from "../auth-service";
 import { getAuthErrorCode } from "../auth-errors";
 import { AuthErrorMessage } from "../components/auth-error-message/AuthErrorMessage";
+import { useAuthSession } from "../auth-session";
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [notice, setNotice] = useState(false);
   const [busy, setBusy] = useState(false);
+  const authSession = useAuthSession();
+  const isPasswordRecovery = mode === "recovery" && authSession.passwordRecovery;
   const form = useForm<AuthFormValues>({
-    resolver: zodResolver(getAuthFormSchema(mode)),
+    resolver: zodResolver(getAuthFormSchema(mode, isPasswordRecovery)),
     defaultValues: { email: "", password: "", confirmPassword: "" },
   });
   const navigate = useNavigate();
   const email = form.watch("email");
-  const password = form.watch("password");
   const isRecovery = mode === "recovery";
   const isSignUp = mode === "sign-up";
+
+  useEffect(() => {
+    if (isPasswordRecovery && authSession.user?.email) {
+      form.setValue("email", authSession.user.email);
+    }
+  }, [authSession.user?.email, form, isPasswordRecovery]);
+
+  useEffect(() => {
+    if (mode === "sign-in" && authSession.status === "ready" && authSession.user?.id) {
+      void navigate({
+        to: "/app/dashboard",
+        search: (previous) => ({ targetDate: previous.targetDate }),
+      });
+    }
+  }, [authSession.status, authSession.user?.id, mode, navigate]);
 
   const submit = form.handleSubmit(async (values) => {
     setErrorCode(null);
     setNotice(false);
     setBusy(true);
     try {
-      if (mode === "recovery") {
+      if (isPasswordRecovery) {
+        await updatePassword(values.password);
+        await navigate({
+          to: "/app/dashboard",
+          search: (previous) => ({ targetDate: previous.targetDate }),
+        });
+      } else if (mode === "recovery") {
         await sendPasswordRecovery(values.email);
         setNotice(true);
       } else if (mode === "sign-up") {
@@ -52,10 +76,6 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         }
       } else {
         await signInWithEmail(values.email, values.password);
-        await navigate({
-          to: "/app/dashboard",
-          search: (previous) => ({ targetDate: previous.targetDate }),
-        });
       }
     } catch (error) {
       setErrorCode(getAuthErrorCode(error));
@@ -69,10 +89,6 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     setBusy(true);
     try {
       await signInWithGoogle();
-      await navigate({
-        to: "/app/dashboard",
-        search: (previous) => ({ targetDate: previous.targetDate }),
-      });
     } catch (error) {
       setErrorCode(getAuthErrorCode(error));
     } finally {
@@ -85,7 +101,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     setNotice(false);
     setBusy(true);
     try {
-      await resendVerificationEmail(email, password);
+      await resendVerificationEmail(email);
       setNotice(true);
     } catch (error) {
       setErrorCode(getAuthErrorCode(error));
@@ -102,7 +118,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           spendwise
         </Link>
         <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-emerald-950">
-          {isRecovery ? (
+          {isPasswordRecovery ? (
+            <Trans>Choose a new password</Trans>
+          ) : isRecovery ? (
             <Trans>Reset your password</Trans>
           ) : isSignUp ? (
             <Trans>Create your account</Trans>
@@ -111,7 +129,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           )}
         </h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          {isRecovery ? (
+          {isPasswordRecovery ? (
+            <Trans>Choose a new password for your account.</Trans>
+          ) : isRecovery ? (
             <Trans>We will email a password reset link if the account exists.</Trans>
           ) : isSignUp ? (
             <Trans>Save your plan and keep your financial data private.</Trans>
@@ -129,6 +149,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               id="email"
               type="email"
               autoComplete="email"
+              readOnly={isPasswordRecovery}
               {...form.register("email")}
               required
             />
@@ -138,15 +159,15 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               </p>
             )}
           </div>
-          {!isRecovery && (
+          {(!isRecovery || isPasswordRecovery) && (
             <div className="space-y-2">
               <Label htmlFor="password">
-                <Trans>Password</Trans>
+                {isPasswordRecovery ? <Trans>New password</Trans> : <Trans>Password</Trans>}
               </Label>
               <Input
                 id="password"
                 type="password"
-                autoComplete={isSignUp ? "new-password" : "current-password"}
+                autoComplete={isSignUp || isPasswordRecovery ? "new-password" : "current-password"}
                 {...form.register("password")}
                 required
               />
@@ -157,10 +178,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               )}
             </div>
           )}
-          {isSignUp && (
+          {(isSignUp || isPasswordRecovery) && (
             <div className="space-y-2">
               <Label htmlFor="confirm-password">
-                <Trans>Confirm password</Trans>
+                {isPasswordRecovery ? (
+                  <Trans>Confirm new password</Trans>
+                ) : (
+                  <Trans>Confirm password</Trans>
+                )}
               </Label>
               <Input
                 id="confirm-password"
@@ -179,7 +204,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           {errorCode && <AuthErrorMessage code={errorCode} />}
           {notice && (
             <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
-              {isRecovery ? (
+              {isPasswordRecovery ? (
+                <Trans>Your password was updated.</Trans>
+              ) : isRecovery ? (
                 <Trans>If that account exists, a reset link is on its way.</Trans>
               ) : (
                 <Trans>Check your inbox to verify your email before signing in.</Trans>
@@ -187,7 +214,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             </p>
           )}
           <Button type="submit" className="w-full" disabled={busy}>
-            {isRecovery ? (
+            {isPasswordRecovery ? (
+              <Trans>Update password</Trans>
+            ) : isRecovery ? (
               <Trans>Send reset link</Trans>
             ) : isSignUp ? (
               <Trans>Create account</Trans>
@@ -244,7 +273,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               </p>
             </>
           )}
-          {errorCode === "email-not-verified" && (
+          {(errorCode === "email-not-verified" || errorCode === "email_not_confirmed") && (
             <Button
               type="button"
               variant="outline"

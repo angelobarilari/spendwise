@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
-import { signOut, type User } from "firebase/auth";
+import type { User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { ReactNode } from "react";
@@ -23,18 +23,23 @@ import {
   createAccountDeletionFormSchema,
   type AccountDeletionFormValues,
 } from "../../../accounts/schemas/account-deletion-form-schema";
-import { getFirebaseAuth } from "../../../auth/firebase";
-import { reauthenticateUser } from "../../../auth/auth-service";
+import {
+  reauthenticateUser,
+  usesEmailAuth,
+  type ReauthenticationResult,
+} from "../../../auth/auth-service";
+import { getSupabaseClient } from "../../../auth/supabase";
 
 export function AccountDeletionDialog({ user }: { user: User }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reauthenticationPending, setReauthenticationPending] = useState(false);
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<ReactNode>(null);
   const [exportDownloaded, setExportDownloaded] = useState(false);
-  const requiresPassword = user.providerData.some(({ providerId }) => providerId === "password");
+  const requiresPassword = usesEmailAuth(user);
   const form = useForm<AccountDeletionFormValues>({
     resolver: zodResolver(createAccountDeletionFormSchema(requiresPassword)),
     mode: "onChange",
@@ -66,12 +71,26 @@ export function AccountDeletionDialog({ user }: { user: User }) {
     if (open) reset({ currentPassword: "", confirmation: "", confirmed: false });
   }, [open, reset]);
 
+  useEffect(() => {
+    if (window.sessionStorage.getItem("spendwise.deletion-reauth-pending") === "true") {
+      window.sessionStorage.removeItem("spendwise.deletion-reauth-pending");
+      setReauthenticationPending(true);
+    }
+  }, []);
+
   const submitDeletion = form.handleSubmit(async (values) => {
     setBusy(true);
     setError("");
     try {
-      await reauthenticateUser(user, requiresPassword ? values.currentPassword : undefined);
-      await user.getIdToken(true);
+      const reauthentication: ReauthenticationResult = await reauthenticateUser(
+        user,
+        requiresPassword ? values.currentPassword : undefined,
+      );
+      if (reauthentication === "redirecting") {
+        setReauthenticationPending(true);
+        setBusy(false);
+        return;
+      }
       window.sessionStorage.setItem("spendwise.account-deletion-started", "true");
       await startAccountDeletion({ confirmation: "DELETE" });
     } catch (deletionError) {
@@ -83,7 +102,8 @@ export function AccountDeletionDialog({ user }: { user: User }) {
     }
 
     try {
-      await signOut(getFirebaseAuth());
+      const { error: signOutError } = await getSupabaseClient().auth.signOut();
+      if (signOutError) throw signOutError;
       await navigate({ to: "/" });
     } catch (signOutError) {
       setBusy(false);
@@ -115,6 +135,11 @@ export function AccountDeletionDialog({ user }: { user: User }) {
           <Trans>Delete account</Trans>
         </Button>
       </DialogTrigger>
+      {reauthenticationPending && (
+        <p role="status" className="mt-3 text-sm text-emerald-800">
+          <Trans>Sign in again with Google, then reopen this dialog and confirm deletion.</Trans>
+        </p>
+      )}
       <DialogContent onEscapeKeyDown={(event) => busy && event.preventDefault()}>
         <DialogTitle className="text-xl font-bold text-red-900">
           <Trans>Permanently delete your account?</Trans>

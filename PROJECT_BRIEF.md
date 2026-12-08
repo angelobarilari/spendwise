@@ -29,7 +29,7 @@ The product combines forward-looking spending decisions, irregular-income scenar
 
 ### P1 — Authenticated MVP
 
-- Firebase Authentication with Google and email/password sign-in, verification, recovery, persistent sign-in, logout, and account deletion.
+- Supabase Auth provides the local identity implementation for Google and email/password sign-in, verification, recovery, persistent sign-in, logout, and account deletion; external email delivery and Google OAuth remain release gates.
 - Onboarding for currency, starting balance, next expected income or horizon, future commitments, and reserve.
 - One wallet; income, expenses, custom categories, dates, filters, and recurring transactions.
 - Weekly, biweekly, monthly, and one-off income; future and recurring bills; distinguish `PENDING`, `CONFIRMED`, and `CANCELED` records. Show `OVERDUE` as a derived state for pending items whose due date has passed.
@@ -94,7 +94,7 @@ Example: BRL 2,150 balance, BRL 800 commitments, no reserve, and seven days prod
 - **Predictive calendar:** start from actual balance, add expected inflows and subtract unpaid scheduled outflows by date. Distinguish forecast from actual, flag the first negative closing-balance date, and do not imply intraday solvency.
 - Handle overdue unpaid bills explicitly. Avoid double-counting discretionary/essential spending assumptions.
 
-The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. These rules are covered by deterministic domain and emulator tests; production restore and operational gates remain tracked in the roadmap.
+The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. These rules are covered by deterministic domain and Supabase integration tests; production restore and operational gates remain tracked in the roadmap.
 
 ## Product data
 
@@ -112,20 +112,19 @@ Enforce ownership in the backend. Use idempotency for retried writes and recurre
 
 ## Technical direction
 
-- One independent Spendwise monorepo containing `frontend/`, `backend/`, `packages/contracts/`, and `docs/`; do not split the UI and API into separate repositories.
+- One independent Spendwise monorepo containing `frontend/`, `supabase/`, `packages/contracts/`, `packages/domain/`, and `docs/`; do not split the UI and API into separate repositories.
 - React + Vite + strict TypeScript/ESM + Tailwind CSS 4; TanStack Router for typed routes/search state and TanStack Query for remote API state.
 - Selected shadcn/ui components backed by Radix UI, Lucide React icons, and React Hook Form + Zod resolver for complex forms.
-- Firebase Authentication for accounts. The frontend obtains an ID token and calls the HTTPS API; the Functions backend verifies the token with Firebase Admin.
-- Firebase Cloud Functions v2 with Express routing is the authenticated API; Cloud Firestore Standard is authoritative. The browser does not read/write Firestore directly.
+- Current local implementation: Supabase Auth + PostgreSQL + Data REST API and Deno Edge Functions; the browser must not bypass RLS or business rules.
 - Zod 4 schemas in `packages/contracts/` for shared runtime request/response validation and inferred types; generate OpenAPI from those contracts.
 - Native `fetch` behind one typed API client; Axios and Socket.IO are not part of P1 because the API does not need another transport or persistent realtime connection.
 - Dexie/IndexedDB may be added after the online MVP as a local cache/outbox; it is not the source of truth and does not enable offline writes in P1.
 - Lingui for English source (`en`) and Brazilian Portuguese (`pt-BR`); `Intl` formats currency, numbers, and dates. Locale, currency, and timezone are independent.
-- Biome for linting, Prettier for formatting, Vitest, Testing Library, MSW, Firebase Emulator Suite, and Playwright after the main flow.
+- Biome for linting, Prettier for formatting, Vitest, Testing Library, MSW, Playwright, and local Supabase integration/RLS tests.
 - Lighthouse for measured public-page performance/accessibility audits. The application currently uses the Vite SPA shell without custom static prerendering; revisit only if public pages show a measurable SEO/performance need.
-- Vercel for the frontend; Firebase for Functions, Authentication, and Firestore. Use separate Firebase projects per product and environment.
-- The Functions runtime is pinned to Node.js 22 and was verified against Firebase compatibility during Phase 1; do not assume the Video Content Analyst Node.js 26 runtime is deployable here.
-- Firestore backups/PITR and usage beyond free quotas may cost extra. Select region, backup/restore, billing alerts, and spend controls before storing real financial data. Budget alerts do not automatically stop spending.
+- Selected no-billing direction: Cloudflare Pages Free for the static SPA and Supabase Free for Auth, PostgreSQL, REST, and Edge Functions. Hosted provisioning/deployment remain unauthorized.
+- Phase 1 compatibility work informed the application stack; the obsolete standalone Firebase spike and backend have been removed.
+- Supabase Free has quotas, may pause inactive projects, and does not include managed daily backups. Do not enable a paid plan/add-on or store real financial data until quotas, privacy, deletion, and a no-cost backup/restore process are validated.
 
 The technology comparison and adoption rationale are recorded in [TECHNOLOGY_DECISIONS.md](./docs/TECHNOLOGY_DECISIONS.md); the selected versions are pinned in the root workspace lockfile.
 
@@ -147,9 +146,9 @@ Use synthetic or explicitly consented participant-controlled data. Do not invent
 
 1. Confirm financial semantics, currency precision, privacy, and public calculator scope.
 2. Validate four local calculators and P0 accessibility, localization, SEO, metrics, and feedback.
-3. Bootstrap the independent Spendwise monorepo; validate Firebase runtime, emulator, Functions/Auth/Firestore, Vercel deployment, indexes, backups, and cost controls.
-4. Implement Firebase account lifecycle and onboarding with Firestore-backed authenticated API persistence.
-5. Implement frontend add/edit transaction modals and due-date confirmation reminders, backed by API/Firestore create, edit, confirm, reschedule, cancel, and correction operations.
+3. Bootstrap the independent Spendwise monorepo; validate local emulators and the selected no-billing platform constraints.
+4. Implement the account lifecycle and onboarding with the selected authenticated API/database; the local Supabase implementation is in place.
+5. Implement frontend add/edit transaction modals and due-date confirmation reminders, backed by API create, edit, confirm, reschedule, cancel, and correction operations.
 6. Implement recurrence, projections, Dashboard, Planner, export/deletion, and settings.
 7. Test with synthetic/consented data; decide whether P2 offline synchronization or monetization is justified.
 
@@ -158,10 +157,10 @@ The earlier 10–15-day estimate is not a delivery commitment and must be re-est
 ## Security, quality, and open decisions
 
 - Unit-test currency precision, rounding, negative balances, zero-day horizons, payday boundaries, pending/confirmed/canceled transitions, derived overdue state, confirmation amount differences, recurrence duplication, month-end/leap dates, timezone rollover, delays with new commitments, and scenario isolation.
-- Integration-test Firebase Auth token verification, ownership, idempotent confirmation/rescheduling/cancellation, Firestore transactions/indexes, draft import, export, deletion, and failure states using the Firebase Emulator Suite.
-- Firebase Admin bypasses Firestore Security Rules: deny direct client Firestore access and enforce authorization in every API handler.
+- Local Supabase Auth/PostgreSQL/RLS/Edge Function tests cover identity, ownership, idempotent transitions, import/export, deletion, and failures. The expanded API hardening tests must pass before the final API gate is marked complete.
+- Supabase RLS and grants must be enabled and verified for every exposed user-data table; service-role credentials bypass RLS and must remain server-only.
 - Minimize collection; use TLS, secret management, least privilege, redacted logs, backups, restore drills, and defined retention/deletion. Review applicable LGPD/GDPR obligations.
-- Remaining product work includes trademark/domain, verified competitor audit, and visual assets/accessibility audit. Before real data or production provisioning, complete privacy/legal review, backup pricing and restore drill (including deletion-tombstone replay), budget alert/load-limit verification, and the remaining RPO/RTO checks. Region compatibility, Node.js runtime, currency precision, and core financial rules have already been validated.
+- Remaining product work includes trademark/domain, verified competitor audit, and visual assets/accessibility audit. Phase 6 still requires validation of free-tier limits, privacy/legal obligations, function limits, deletion throughput, and a no-cost backup/restore path. Do not use real financial data unless the restore and deletion-tombstone checks pass. Currency precision and core financial rules have been validated.
 - Offline synchronization is deferred; any future Dexie outbox needs idempotency and explicit conflict resolution. Bank access and AI remain out of scope.
 
 Spendwise is a feasible experiment, not a validated business. Start with the smallest public release, learn from usage, then decide whether to build the full authenticated product.

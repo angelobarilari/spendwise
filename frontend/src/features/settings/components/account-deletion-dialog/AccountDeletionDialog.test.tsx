@@ -1,4 +1,4 @@
-import type { User } from "firebase/auth";
+import type { User } from "@supabase/supabase-js";
 import { I18nProvider } from "@lingui/react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -13,7 +13,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 const passwordUser = {
-  providerData: [{ providerId: "password" }],
+  identities: [{ provider: "email" }],
 } as User;
 
 describe("AccountDeletionDialog", () => {

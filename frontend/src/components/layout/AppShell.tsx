@@ -17,12 +17,12 @@ export function AppRouteGate() {
           {session.error.message}
         </p>
         <p className="mt-3 text-sm text-slate-600">
-          <Trans>Check the Firebase settings in your local environment and try again.</Trans>
+          <Trans>Check the Supabase settings in your local environment and try again.</Trans>
         </p>
       </main>
     );
   }
   if (!session.user) return <Navigate to="/sign-in" />;
 
-  return <AuthenticatedApp uid={session.user.uid} email={session.user.email ?? ""} />;
+  return <AuthenticatedApp uid={session.user.id} email={session.user.email ?? ""} />;
 }

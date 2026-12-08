@@ -1,6 +1,5 @@
 import { apiErrorSchema } from "@spendwise/contracts";
-import { signOut } from "firebase/auth";
-import { getFirebaseAuth } from "../../features/auth/firebase";
+import { getSupabaseClient } from "../../features/auth/supabase";
 
 export class ApiRequestError extends Error {
   constructor(
@@ -14,6 +13,36 @@ export class ApiRequestError extends Error {
   }
 }
 
+export function resolveApiUrl(path: `/api/v1/${string}`, baseUrl = getDefaultApiBaseUrl()): string {
+  if (!baseUrl) return path;
+
+  const parsedBaseUrl = new URL(baseUrl);
+  const isLocalHttp =
+    parsedBaseUrl.protocol === "http:" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(parsedBaseUrl.hostname);
+  if (
+    (parsedBaseUrl.protocol !== "https:" && !isLocalHttp) ||
+    parsedBaseUrl.username ||
+    parsedBaseUrl.password ||
+    parsedBaseUrl.search ||
+    parsedBaseUrl.hash
+  ) {
+    throw new Error(
+      "VITE_API_BASE_URL must use HTTPS and cannot include credentials, a query, or a fragment.",
+    );
+  }
+
+  return `${baseUrl.replace(/\/+$/u, "")}${path}`;
+}
+
+function getDefaultApiBaseUrl(): string {
+  const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL;
+  if (configuredBaseUrl) return configuredBaseUrl;
+
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  return supabaseUrl ? `${supabaseUrl.replace(/\/+$/u, "")}/functions/v1/api` : "";
+}
+
 export async function apiRequest<T>(
   path: `/api/v1/${string}`,
   options: RequestInit & { auth?: "none" | "required" } = {},
@@ -22,12 +51,13 @@ export async function apiRequest<T>(
   const { auth = "none", ...requestOptions } = options;
   let authorization: string | undefined;
   if (auth === "required") {
-    const user = getFirebaseAuth().currentUser;
-    if (!user) throw new Error("Sign in is required for this request.");
-    authorization = `Bearer ${await user.getIdToken()}`;
+    const { data, error } = await getSupabaseClient().auth.getSession();
+    if (error) throw error;
+    if (!data.session) throw new Error("Sign in is required for this request.");
+    authorization = `Bearer ${data.session.access_token}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(resolveApiUrl(path), {
     ...requestOptions,
     headers: {
       accept: "application/json",
@@ -41,7 +71,12 @@ export async function apiRequest<T>(
   if (!response.ok) {
     const error = apiErrorSchema.parse(payload);
     if ((response.status === 401 || response.status === 410) && auth === "required") {
-      await signOut(getFirebaseAuth());
+      const { error: signOutError } = await getSupabaseClient().auth.signOut();
+      if (signOutError) {
+        throw new Error(
+          `The API rejected the session and it could not be cleared: ${signOutError.message}`,
+        );
+      }
     }
     throw new ApiRequestError(error.message, response.status, error.code, error.requestId);
   }

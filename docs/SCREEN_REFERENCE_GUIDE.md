@@ -20,7 +20,7 @@ Map the visual badges to the domain model: **Expected** (income) / **Upcoming** 
 ## Planned interaction sequence
 
 1. **Enter the product:** Landing → Free Tools → optional account creation → onboarding → Dashboard.
-2. **Add a movement:** The central add action opens Add Transaction. Select Income or Expense, enter expected amount, category, due date, optional description, and recurrence. Choose whether it is still planned (`PENDING`) or already received/paid (`CONFIRMED`). Save through the authenticated API; the backend validates and persists it in Firestore.
+2. **Add a movement:** The central add action opens Add Transaction. Select Income or Expense, enter expected amount, category, due date, optional description, and recurrence. Choose whether it is still planned (`PENDING`) or already received/paid (`CONFIRMED`). Save through the authenticated API; the Edge Function validates and persists it in PostgreSQL.
 3. **Edit a movement:** Open an item and use Edit Transaction. Pending details can be changed through the API. Correcting a confirmed item requires an explicit correction action and version check; voiding an erroneous confirmation appends a linked compensating reversal. Preserve the original record and audit; never silently rewrite its balance effect.
 4. **Review due items:** On or after the due date, pending items appear in the Dashboard/Transactions “Needs confirmation” area. On app entry, show a dismissible dialog for each due item at most once per transaction per session; dismissed items remain in the list. Income asks “Did you receive this income?”; expense asks “Did you pay this expense?”
 5. **Resolve the prompt:**

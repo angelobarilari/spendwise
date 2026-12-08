@@ -13,13 +13,6 @@ export default defineConfig({
     exclude: ["@lingui/core/macro", "@lingui/react/macro"],
   },
   server: {
-    proxy: {
-      "/api": {
-        target: "http://127.0.0.1:5001",
-        changeOrigin: true,
-        rewrite: (path) => `/demo-spendwise/southamerica-east1/api${path}`,
-      },
-    },
     fs: { allow: [resolve(root, "..")] },
   },
   test: {

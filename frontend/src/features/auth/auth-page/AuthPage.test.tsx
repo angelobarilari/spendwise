@@ -8,7 +8,9 @@ import { AuthPage } from "./AuthPage";
 
 const mocks = vi.hoisted(() => ({
   registerWithEmail: vi.fn(),
+  updatePassword: vi.fn(),
   navigate: vi.fn(),
+  useAuthSession: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -21,8 +23,13 @@ vi.mock("../auth-service", async (importOriginal) => {
   return {
     ...actual,
     registerWithEmail: mocks.registerWithEmail,
+    updatePassword: mocks.updatePassword,
   };
 });
+
+vi.mock("../auth-session", () => ({
+  useAuthSession: mocks.useAuthSession,
+}));
 
 function renderSignUp() {
   return render(
@@ -32,10 +39,24 @@ function renderSignUp() {
   );
 }
 
+function renderPasswordRecovery() {
+  return render(
+    <I18nProvider i18n={i18n}>
+      <AuthPage mode="recovery" />
+    </I18nProvider>,
+  );
+}
+
 describe("AuthPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     i18n.activate("en");
+    mocks.useAuthSession.mockReturnValue({
+      status: "ready",
+      user: null,
+      error: null,
+      passwordRecovery: false,
+    });
   });
 
   it("does not create an account when password confirmation does not match", async () => {
@@ -80,5 +101,28 @@ describe("AuthPage", () => {
 
     expect(mocks.navigate).toHaveBeenCalledWith(expect.objectContaining({ to: "/app/dashboard" }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("updates the password when opened from a Supabase recovery link", async () => {
+    mocks.useAuthSession.mockReturnValue({
+      status: "ready",
+      user: { id: "synthetic-user", email: "person@example.com" },
+      error: null,
+      passwordRecovery: true,
+    });
+    const user = userEvent.setup();
+    renderPasswordRecovery();
+
+    const accountEmail = await screen.findByLabelText("Email address");
+    expect(accountEmail).toHaveValue("person@example.com");
+    expect(accountEmail).toHaveAttribute("readonly");
+    await user.type(accountEmail, "other@example.com");
+    expect(accountEmail).toHaveValue("person@example.com");
+    await user.type(screen.getByLabelText("New password"), "new-password123");
+    await user.type(screen.getByLabelText("Confirm new password"), "new-password123");
+    await user.click(screen.getByRole("button", { name: "Update password" }));
+
+    expect(mocks.updatePassword).toHaveBeenCalledWith("new-password123");
+    expect(mocks.navigate).toHaveBeenCalledWith(expect.objectContaining({ to: "/app/dashboard" }));
   });
 });
