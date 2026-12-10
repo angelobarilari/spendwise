@@ -50,7 +50,9 @@ test("sign-in fields can be reached in order with the keyboard", async ({ page }
   await expect(page.getByLabel("Password")).toBeFocused();
 });
 
-test("public calculator produces a result at the supported responsive widths", async ({ page }) => {
+test("public calculator produces a result and reflows without horizontal overflow", async ({
+  page,
+}) => {
   await page.goto("/tools/daily-budget");
   await expect(page.getByRole("heading", { name: "Daily budget" })).toBeVisible();
   await page.setViewportSize({ width: 375, height: 667 });
@@ -61,11 +63,13 @@ test("public calculator produces a result at the supported responsive widths", a
   await page.getByRole("button", { name: "Calculate" }).click();
   await expect(page.getByRole("heading", { name: "Estimated available per day" })).toBeVisible();
 
-  for (const width of [390, 768, 1440]) {
+  for (const width of [305, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      width,
-    );
+    const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
     await expect(page.getByRole("button", { name: "Calculate" })).toBeVisible();
   }
 });
