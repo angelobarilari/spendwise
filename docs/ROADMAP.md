@@ -247,7 +247,8 @@ All required workflows pass locally and in CI on the documented Supabase archite
 - [ ] Review accessibility, privacy, account deletion/export, retention, session revocation, dependency licenses, secrets, and incidents.
 - [x] Replace generic loading states on authenticated screens with accessible, content-matched skeletons that preserve layout and respect reduced-motion preferences.
 - [x] Confirm PWA support is not retained in the current online-only MVP; reconsider only if a service worker or installable app is later introduced.
-- [ ] Audit `/` and representative public `/tools/*` calculators with reproducible Lighthouse runs; keep authenticated finance pages private/non-indexable and exclude user inputs/results from prerender/cache.
+- [x] Run Lighthouse CLI 13.8.0 on the local production preview for `/` and `/tools/daily-budget`; both scored 100 for performance, accessibility, best practices, and SEO on 2026-12-10. Results and reproduction command are in [RELEASE_OPERATIONS_RUNBOOK.md](./RELEASE_OPERATIONS_RUNBOOK.md). Lighthouse still reports missing source maps for the large first-party bundle.
+- [ ] Verify on the approved deployment that authenticated finance pages are private/non-indexable and user inputs/results are excluded from prerendering and shared caches.
 - [ ] Update [RELEASE_OPERATIONS_RUNBOOK.md](./RELEASE_OPERATIONS_RUNBOOK.md) with the verified Supabase/static-host deployment and rollback evidence.
 
 ### Exit gate

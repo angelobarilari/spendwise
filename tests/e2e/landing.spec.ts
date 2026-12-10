@@ -10,6 +10,16 @@ test("landing page provides a path to the free financial tools", async ({ page }
   await expect(page.getByRole("heading", { name: "Free financial tools" })).toBeVisible();
 });
 
+test("public crawler assets are served without SPA fallback", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBeTruthy();
+  expect(await robots.text()).toContain("Disallow: /app");
+
+  const favicon = await request.get("/favicon.svg");
+  expect(favicon.ok()).toBeTruthy();
+  expect(favicon.headers()["content-type"]).toContain("image/svg+xml");
+});
+
 test("mobile landing page retains a usable tools call to action", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");

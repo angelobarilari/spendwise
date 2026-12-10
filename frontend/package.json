@@ -34,6 +34,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "npm run lingui:compile && vite build",
+    "preview": "vite preview",
     "test": "npm run lingui:compile && vitest run",
     "test:watch": "npm run lingui:compile && vitest",
     "typecheck": "npm run lingui:compile && tsc --noEmit",

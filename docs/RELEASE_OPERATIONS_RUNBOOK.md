@@ -98,6 +98,14 @@ Supabase Free does not include managed daily backups. Synthetic local encrypted 
 
 Never use a production restore as an untested rollback procedure. Do not reopen restored traffic until deletion state has been reconciled and the restore owner has approved the result.
 
+## Local Lighthouse baseline - 2026-12-10
+
+After `npm run build --workspace=@spendwise/frontend`, serve the production build with `npm run preview --workspace=@spendwise/frontend -- --host 127.0.0.1 --port 4175 --strictPort`. Lighthouse CLI 13.8.0 on `/` and `/tools/daily-budget` scored 100 for performance, accessibility, best practices, and SEO on the local preview. Reproduce each route with:
+
+`npx --yes lighthouse@13.8.0 http://127.0.0.1:4175/ --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox"`
+
+The calculator route uses the same command with `/tools/daily-budget`. Lighthouse still reports missing source maps for the large first-party JavaScript bundle, even though the category score is 100; production source maps were not enabled. These local lab results do not replace a hosted audit or verify that authenticated pages are non-indexable and private responses are not cached. `frontend/public/robots.txt` disallows `/app`.
+
 ## Support and incident handling
 
 No public support channel, SLA, or on-call rotation is established. Assign a support contact and incident owner before any controlled pilot. For each report, collect the affected feature, approximate time, app version, and request ID where available; do not request passwords, ID tokens, balances, transaction descriptions, or exported financial data.
