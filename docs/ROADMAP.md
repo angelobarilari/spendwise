@@ -239,7 +239,8 @@ All required workflows pass locally and in CI on the documented Supabase archite
 
 - [ ] Deploy the SPA to Cloudflare Pages and API/database/auth to Supabase Free; verify the exact project, region, environment, secrets, access controls, and no paid-plan/add-on state.
 - [x] Record owner acceptance of region `us-east-1` and owner-reported privacy/LGPD review (2026-12-10); this is not independent legal certification.
-- [ ] Verify free quotas, inactivity pause behavior, Auth email/OAuth setup, rate limits, data-processing settings, and runtime limits using synthetic accounts.
+- [x] Record the published Supabase Free quotas and Auth/Edge Function limits with official sources in the [operations runbook](./RELEASE_OPERATIONS_RUNBOOK.md#published-supabase-free-limits-reviewed-2026-12-10).
+- [ ] Inspect the hosted project's current usage/configuration and test quota exhaustion, inactivity-pause, Auth/OAuth, and runtime failure behavior with synthetic accounts; published limits are not project-specific usage evidence.
 - [ ] Complete an isolated no-cost backup/restore drill and deletion-tombstone replay before any real financial data is considered.
 - [ ] Require CI for formatting, lint, types, unit/API/Supabase integration tests, Lingui catalogs, build, and desktop/mobile E2E with synthetic fixtures.
 - [x] Add dependency/security checks and secret scanning appropriate to the repository; fail PR checks on contract drift, authorization regressions, or committed credentials.
