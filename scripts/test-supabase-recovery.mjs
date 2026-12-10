@@ -63,6 +63,30 @@ function sql(database, statement) {
     .trim();
 }
 
+function omitCronSetupForRecovery(statement) {
+  const extensionPattern = /^[ \t]*create extension if not exists pg_cron;[ \t]*$/gim;
+  const schedulePattern = /^[ \t]*select cron\.schedule\([\s\S]*?^[ \t]*\);[ \t]*$/gim;
+  const extensions = statement.match(extensionPattern) ?? [];
+  const schedules = statement.match(schedulePattern) ?? [];
+  assert.equal(
+    extensions.length,
+    schedules.length,
+    "Recovery migrations must install and schedule pg_cron together.",
+  );
+  assert.ok(
+    extensions.length <= 1,
+    "Recovery drill only supports one pg_cron setup per migration.",
+  );
+  if (extensions.length === 0) return statement;
+  const withoutCron = statement.replace(extensionPattern, "").replace(schedulePattern, "");
+  assert.doesNotMatch(
+    withoutCron,
+    /\bcron\./i,
+    "Unexpected pg_cron dependency in recovery migration.",
+  );
+  return withoutCron;
+}
+
 function seal(bytes, kind) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -149,7 +173,9 @@ try {
     .sort();
   assert.ok(migrations.length > 0, "Versioned application migrations must exist.");
   for (const migration of migrations) {
-    sql(source, await readFile(resolve("supabase/migrations", migration), "utf8"));
+    const migrationSql = await readFile(resolve("supabase/migrations", migration), "utf8");
+    // Isolated recovery databases cannot host the stack's pg_cron worker.
+    sql(source, omitCronSetupForRecovery(migrationSql));
   }
   sql(
     source,
