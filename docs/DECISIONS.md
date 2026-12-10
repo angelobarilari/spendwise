@@ -46,7 +46,8 @@ The product rules and worked examples are approved. The Supabase migration is im
 
 - [x] Compare no-billing options and select Supabase Free for Auth/PostgreSQL/API; do not treat selection as deployment approval.
 - [x] Verify Cloudflare Pages Free static-asset pricing and published build/file limits; the SPA host is selected, and Pages Functions are not part of the architecture.
-- [ ] Verify current Supabase Free quotas, region, Auth email/OAuth limits, and Edge Function/runtime limits using synthetic usage.
+- [x] Record published Supabase Free quotas and Auth/Edge Function limits, and record owner acceptance of the hosted `us-east-1` region (2026-12-10); see the [operations runbook](./RELEASE_OPERATIONS_RUNBOOK.md#published-supabase-free-limits-reviewed-2026-12-10).
+- [ ] Inspect the hosted project's current usage and configured Auth/OAuth limits, then exercise quota/pause failure behavior using synthetic accounts. Published plan limits do not prove project-level usage or runtime behavior.
 - [ ] Review privacy/legal obligations for data residency, account deletion, and the proposed retention periods.
 - [x] Design and test RLS/grants and Edge Function authorization with synthetic users; daily deletion scheduling is configured, while first-run verification and hosted quota-exhaustion behavior remain open.
 - [x] Complete a local isolated synthetic restore drill, including replaying deletion tombstones before restored data is accessible; operational backup scheduling and retention remain open.
