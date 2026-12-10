@@ -67,7 +67,9 @@ The official [Supabase pricing page](https://supabase.com/pricing), [compute and
 - Edge Functions: 256 MB memory per worker, 150-second Free wall-clock duration, 2 seconds CPU time, and 150-second request idle timeout. Free projects allow up to 100 functions; bundle-size limits depend on deployment method (20 MB through local CLI, 5 MB through server-side bundling).
 - Hosted project `jxrxikwtzqelvfogdrxk` reports region `us-east-1`; the owner accepted that region after their privacy/LGPD review on 2026-12-10. This is not independent legal review.
 
-These are published plan limits, not measurements of current project usage or proof that the app behaves safely when a limit is reached. The project usage dashboard, exact Auth/OAuth settings, remaining quotas, inactivity-pause behavior, and quota-exhaustion responses have not been independently recorded or tested. Complete those checks with synthetic accounts; do not trigger quota exhaustion against production or enter billing details.
+A read-only query of `pg_database_size(current_database())` on 2026-12-10 at 09:33 UTC reported approximately 12 MB for the hosted test project's database. No financial rows were read. This is a point-in-time database-size measurement only; it does not report egress, storage, monthly active users, or remaining quota.
+
+Published plan limits are not measurements of current project usage or proof that the app behaves safely when a limit is reached. The full project usage dashboard, exact Auth/OAuth settings, remaining quotas, inactivity-pause behavior, and quota-exhaustion responses have not been independently recorded or tested. Complete those checks with synthetic accounts; do not trigger quota exhaustion against production or enter billing details.
 
 ## Google OAuth manual smoke test - 2026-12-10
 
