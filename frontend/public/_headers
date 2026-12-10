@@ -1,0 +1,7 @@
+/app
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+
+/app/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store

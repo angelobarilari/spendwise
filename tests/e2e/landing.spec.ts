@@ -15,6 +15,15 @@ test("public crawler assets are served without SPA fallback", async ({ request }
   expect(robots.ok()).toBeTruthy();
   expect(await robots.text()).toContain("Disallow: /app");
 
+  const headers = await request.get("/_headers");
+  expect(headers.ok()).toBeTruthy();
+  const rules = await headers.text();
+  for (const route of ["/app", "/app/*"]) {
+    expect(rules).toContain(
+      `${route}\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: private, no-store`,
+    );
+  }
+
   const favicon = await request.get("/favicon.svg");
   expect(favicon.ok()).toBeTruthy();
   expect(favicon.headers()["content-type"]).toContain("image/svg+xml");

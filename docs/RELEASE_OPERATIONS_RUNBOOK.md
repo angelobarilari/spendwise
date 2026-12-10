@@ -104,7 +104,7 @@ After `npm run build --workspace=@spendwise/frontend`, serve the production buil
 
 `npx --yes lighthouse@13.8.0 http://127.0.0.1:4175/ --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox"`
 
-The calculator route uses the same command with `/tools/daily-budget`. Lighthouse still reports missing source maps for the large first-party JavaScript bundle, even though the category score is 100; production source maps were not enabled. These local lab results do not replace a hosted audit or verify that authenticated pages are non-indexable and private responses are not cached. `frontend/public/robots.txt` disallows `/app`.
+The calculator route uses the same command with `/tools/daily-budget`. Lighthouse still reports missing source maps for the large first-party JavaScript bundle, even though the category score is 100; production source maps were not enabled. These local lab results do not replace a hosted audit. `frontend/public/robots.txt` disallows `/app`, and `frontend/public/_headers` configures Cloudflare Pages to send `X-Robots-Tag: noindex, nofollow` and `Cache-Control: private, no-store` for `/app` and `/app/*`. Verify the deployed response headers and private-response cache behavior after an approved Pages deployment; local Vite preview does not apply Cloudflare Pages header rules.
 
 ## Support and incident handling
 
