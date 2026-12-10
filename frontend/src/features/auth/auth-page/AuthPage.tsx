@@ -36,12 +36,6 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const isSignUp = mode === "sign-up";
 
   useEffect(() => {
-    if (isPasswordRecovery && authSession.user?.email) {
-      form.setValue("email", authSession.user.email);
-    }
-  }, [authSession.user?.email, form, isPasswordRecovery]);
-
-  useEffect(() => {
     if (mode === "sign-in" && authSession.status === "ready" && authSession.user?.id) {
       void navigate({
         to: "/app/dashboard",
@@ -141,24 +135,25 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">
-              <Trans>Email address</Trans>
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              readOnly={isPasswordRecovery}
-              {...form.register("email")}
-              required
-            />
-            {form.formState.errors.email && (
-              <p role="alert" className="text-sm text-red-700">
-                <Trans>Enter a valid email address.</Trans>
-              </p>
-            )}
-          </div>
+          {!isPasswordRecovery && (
+            <div className="space-y-2">
+              <Label htmlFor="email">
+                <Trans>Email address</Trans>
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                {...form.register("email")}
+                required
+              />
+              {form.formState.errors.email && (
+                <p role="alert" className="text-sm text-red-700">
+                  <Trans>Enter a valid email address.</Trans>
+                </p>
+              )}
+            </div>
+          )}
           {(!isRecovery || isPasswordRecovery) && (
             <div className="space-y-2">
               <Label htmlFor="password">

@@ -8,6 +8,7 @@ import { defineConfig } from "vitest/config";
 const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  envDir: resolve(root, ".."),
   plugins: [react(), lingui({ macroTransform: true }), tailwindcss()],
   optimizeDeps: {
     exclude: ["@lingui/core/macro", "@lingui/react/macro"],
