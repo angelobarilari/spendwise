@@ -48,13 +48,13 @@ The product rules and worked examples are approved. The Supabase migration is im
 - [x] Verify Cloudflare Pages Free static-asset pricing and published build/file limits; the SPA host is selected, and Pages Functions are not part of the architecture.
 - [ ] Verify current Supabase Free quotas, region, Auth email/OAuth limits, and Edge Function/runtime limits using synthetic usage.
 - [ ] Review privacy/legal obligations for data residency, account deletion, and the proposed retention periods.
-- [x] Design and test RLS/grants and Edge Function authorization with synthetic users; no-cost deletion scheduling and hosted quota-exhaustion behavior remain open.
-- [ ] Complete an isolated restore drill, including replaying deletion tombstones before restored data is accessible.
+- [x] Design and test RLS/grants and Edge Function authorization with synthetic users; daily deletion scheduling is configured, while first-run verification and hosted quota-exhaustion behavior remain open.
+- [x] Complete a local isolated synthetic restore drill, including replaying deletion tombstones before restored data is accessible; operational backup scheduling and retention remain open.
 - [x] Prove the same-day snapshot acknowledgement, idempotent retry, correction, and compensating-reversal rules with synthetic Supabase integration tests.
 
 These are implementation/operations checks, not unresolved product choices. Production provisioning and real-user data remain blocked until the relevant checks pass.
 
-The local Supabase implementation stores deletion tombstones in PostgreSQL, but no backup/restore drill has verified tombstone replay. Keep real data blocked until a no-cost recovery process proves that tombstones are authoritative and reapplied before restored traffic is enabled.
+The local synthetic recovery drill now verifies idempotent tombstone replay before restored traffic is enabled. It does not configure unattended backups, durable external registry/key custody, or certify operational RPO/RTO. Keep real data blocked until a no-cost operational recovery process proves that tombstones are authoritative and reapplied before restored traffic is enabled.
 
 ## Deferred or excluded from P1
 
