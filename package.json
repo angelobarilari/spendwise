@@ -30,7 +30,7 @@
     "supabase:serve:api": "supabase functions serve api",
     "supabase:stop": "supabase stop",
     "supabase:reset": "supabase db reset",
-    "supabase:lint": "supabase db lint --fail-on warning",
+    "supabase:lint": "supabase db lint --schema public --fail-on warning",
     "supabase:test": "supabase test db",
     "supabase:types": "node scripts/generate-supabase-types.mjs",
     "supabase:types:check": "node scripts/generate-supabase-types.mjs --check",

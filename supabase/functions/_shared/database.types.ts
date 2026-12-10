@@ -481,6 +481,7 @@ export type Database = {
           attempts: number;
         }[];
       };
+      cleanup_expired_deletion_tombstones: { Args: Record<PropertyKey, never>; Returns: number };
       complete_account_deletion: { Args: { p_account_id: string }; Returns: boolean };
       consume_api_rate_limit: {
         Args: { p_bucket: string };

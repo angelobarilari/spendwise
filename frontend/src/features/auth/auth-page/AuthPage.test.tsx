@@ -113,11 +113,8 @@ describe("AuthPage", () => {
     const user = userEvent.setup();
     renderPasswordRecovery();
 
-    const accountEmail = await screen.findByLabelText("Email address");
-    expect(accountEmail).toHaveValue("person@example.com");
-    expect(accountEmail).toHaveAttribute("readonly");
-    await user.type(accountEmail, "other@example.com");
-    expect(accountEmail).toHaveValue("person@example.com");
+    expect(await screen.findByRole("heading", { name: "Choose a new password" })).toBeVisible();
+    expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("New password"), "new-password123");
     await user.type(screen.getByLabelText("Confirm new password"), "new-password123");
     await user.click(screen.getByRole("button", { name: "Update password" }));

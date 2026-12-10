@@ -5,7 +5,7 @@ export type AuthMode = "sign-in" | "sign-up" | "recovery";
 export function getAuthFormSchema(mode: AuthMode, isPasswordRecovery = false) {
   return z
     .object({
-      email: z.string().email(),
+      email: isPasswordRecovery ? z.string() : z.string().email(),
       password: z.string(),
       confirmPassword: z.string(),
     })
