@@ -75,6 +75,8 @@ A read-only query of `pg_database_size(current_database())` on 2026-12-10 at 09:
 
 **Public hosted Auth configuration flags - 2026-12-11 08:04 UTC:** A read-only request to the project's public `/auth/v1/settings` endpoint reported signup enabled (`disable_signup=false`), email provider enabled, email auto-confirm disabled, Google provider enabled, phone provider disabled, and SAML/passkeys disabled. These public flags do not verify provider credentials or redirect allowlists, SMTP delivery/rate limits, real Google sign-in, or quota behavior. No secrets were retrieved or changed.
 
+**Aggregate API activity - 2026-12-11 08:24 UTC:** The read-only Supabase Management API `usage.api-counts` endpoint with `interval=7day` returned five daily buckets from Dec 7 through the partial Dec 11 bucket: 469 Auth, 1,439 REST, 0 Realtime, and 0 Storage requests. The separate `usage.api-requests-count` endpoint returned 1,931 in one bucket without a timestamp/range, so it is not directly comparable. These request counters do not measure egress/storage bytes, monthly active users, or remaining quotas and are not billing evidence. No request logs or financial data were queried.
+
 Published plan limits are not measurements of current project usage or proof that the app behaves safely when a limit is reached. Public Auth flags were recorded above, but the full project usage dashboard, provider credentials/redirects, SMTP limits, remaining quotas, inactivity-pause behavior, and quota-exhaustion responses have not been independently recorded or tested. Complete these checks with synthetic accounts; do not trigger quota exhaustion against production or enter billing details.
 
 ## Google OAuth manual smoke test - 2026-12-10
