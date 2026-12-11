@@ -244,6 +244,7 @@ All required workflows pass locally and in CI on the documented Supabase archite
 - [x] Record the published Supabase Free quotas and Auth/Edge Function limits with official sources in the [operations runbook](./RELEASE_OPERATIONS_RUNBOOK.md#published-supabase-free-limits-reviewed-2026-12-10).
 - [x] Record a read-only hosted database-size and Auth-user-count snapshot (2026-12-11); the exact Auth count is 2, while a Metrics API user-count metric is explicitly estimated and differs. Quotas and project configuration remain unverified.
 - [x] Record public hosted Auth configuration flags (2026-12-11); signup, email, and Google are enabled, while email auto-confirm is disabled. Credentials, redirect allowlists, delivery, and runtime limits remain unverified.
+- [x] Record aggregate Management API request counters (2026-12-11); they are activity data only and do not establish egress/storage usage, monthly active users, or remaining quotas.
 - [ ] Inspect the hosted project's current usage/configuration and test quota exhaustion, inactivity-pause, Auth/OAuth, and runtime failure behavior with synthetic accounts; published limits are not project-specific usage evidence.
 - [ ] Complete an isolated no-cost backup/restore drill and deletion-tombstone replay before any real financial data is considered.
 - [ ] Require CI for formatting, lint, types, unit/API/Supabase integration tests, Lingui catalogs, build, and desktop/mobile E2E with synthetic fixtures.
