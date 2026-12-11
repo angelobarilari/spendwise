@@ -47,7 +47,7 @@ Phase 0 product decisions and documentation are approved; Phase 0 exits. Phase 1
 - [x] Use two independent Firebase identities to test owner-only reads/writes for implemented wallet and transaction routes, including cross-account edits and guessed IDs; Firestore direct access is denied.
 - [x] Add and test owner-only export/import routes before expanding cross-account coverage to those paths.
 - [x] Test UID-scoped cache cleanup, late-response protection, revoked tokens, and emulator authorization behavior.
-- [ ] Test the complete browser logout/account-switch flow after authenticated app screens exist.
+- [x] Test browser logout/account switching with two local synthetic users; each account's wallet remains isolated after switching (2026-12-11).
 - [x] Verify stable safe error envelopes for invalid contracts, authentication, ownership, snapshot-boundary, and version/idempotency conflicts without exposing internal details.
 - [x] Prototype pending transaction create/edit forms, income/expense-specific confirmation amounts, and confirm/not-yet/reschedule/cancel reminder outcomes; API create/edit operations are version-checked and idempotent.
 - [x] Prototype atomic API transitions for confirm, reschedule, cancel, and correction; verify idempotency, version checks, and account ownership in the Emulator Suite.
