@@ -95,7 +95,10 @@ test("a verified user can manage due movements and see the authoritative balance
   await expect(page.getByRole("heading", { name: "Void this confirmation?" })).toBeVisible();
   await page.getByLabel("Reason for voiding").fill("Duplicate entry in the test");
   await page.getByRole("dialog").getByRole("button", { name: "Void confirmation" }).click();
-  await page.getByRole("link", { name: "Overview" }).click();
+  await page
+    .getByRole("navigation", { name: "Account navigation" })
+    .getByRole("link", { name: "Overview" })
+    .click();
   await expect(page.getByRole("heading", { name: "Current balance" }).locator("..")).toContainText(
     "1,000",
   );
@@ -117,7 +120,10 @@ test("a verified user can manage due movements and see the authoritative balance
   await page.getByRole("button", { name: "Save movement" }).click();
   await expect(page.getByText("E2E edited bill")).toBeVisible();
 
-  await page.getByRole("link", { name: "Overview" }).click();
+  await page
+    .getByRole("navigation", { name: "Account navigation" })
+    .getByRole("link", { name: "Overview" })
+    .click();
   const tomorrow = await page.evaluate(() => {
     const date = new Date();
     date.setDate(date.getDate() + 1);
@@ -149,7 +155,10 @@ test("a verified user can manage due movements and see the authoritative balance
   const canceledBill = page.getByRole("listitem").filter({ hasText: "E2E canceled bill" });
   await expect(canceledBill.getByText("Canceled", { exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Overview" }).click();
+  await page
+    .getByRole("navigation", { name: "Account navigation" })
+    .getByRole("link", { name: "Overview" })
+    .click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Your plan" })).toBeVisible();
   await expect(
