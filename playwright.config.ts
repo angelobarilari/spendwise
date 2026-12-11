@@ -1,10 +1,34 @@
 import { defineConfig, devices } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 
-process.env.VITE_FIREBASE_API_KEY = "demo-api-key";
-process.env.VITE_FIREBASE_AUTH_DOMAIN = "127.0.0.1";
-process.env.VITE_FIREBASE_PROJECT_ID = "demo-spendwise";
-process.env.VITE_FIREBASE_APP_ID = "demo-app-id";
-process.env.VITE_FIREBASE_USE_EMULATORS = "true";
+const platformSuffix = {
+  win32: "windows-x64",
+  linux: "linux-x64",
+  darwin: "darwin-x64",
+}[process.platform];
+if (!platformSuffix) {
+  throw new Error(`The Supabase CLI is not configured for ${process.platform}.`);
+}
+
+const supabaseBinary = resolve(
+  `node_modules/@supabase/cli-${platformSuffix}/bin/supabase${process.platform === "win32" ? ".exe" : ""}`,
+);
+if (!existsSync(supabaseBinary)) {
+  throw new Error("Install the project dependencies before running the Supabase browser tests.");
+}
+const supabaseStatus = JSON.parse(
+  execFileSync(supabaseBinary, ["status", "-o", "json"], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+  }),
+);
+process.env.VITE_SUPABASE_URL = supabaseStatus.API_URL;
+process.env.VITE_SUPABASE_ANON_KEY = supabaseStatus.ANON_KEY;
+process.env.VITE_API_BASE_URL = `${supabaseStatus.FUNCTIONS_URL ?? `${supabaseStatus.API_URL}/functions/v1`}/api`;
+process.env.E2E_SUPABASE_URL = supabaseStatus.API_URL;
+process.env.E2E_SUPABASE_SERVICE_ROLE_KEY = supabaseStatus.SERVICE_ROLE_KEY;
 
 export default defineConfig({
   testDir: "./tests/e2e",

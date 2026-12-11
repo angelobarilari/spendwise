@@ -1,0 +1,9 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
+    "@spendwise/contracts": "../../../packages/contracts/.build/index.js",
+    "@spendwise/domain": "../../../packages/domain/.build/index.mjs",
+    "@js-temporal/polyfill": "npm:@js-temporal/polyfill@0.5.1",
+    "zod": "npm:zod@4.6.7"
+  }
+}

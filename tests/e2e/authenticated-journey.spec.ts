@@ -1,50 +1,48 @@
 import { expect, test, type Page } from "@playwright/test";
+import { z } from "zod";
 
-const authEmulatorUrl = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1";
-const apiKey = "demo-api-key";
+const supabaseUrl = process.env.E2E_SUPABASE_URL;
+const serviceRoleKey = process.env.E2E_SUPABASE_SERVICE_ROLE_KEY;
+let syntheticUserId: string | undefined;
+
+const createUserResponseSchema = z.object({
+  id: z.string().optional(),
+  user: z.object({ id: z.string() }).optional(),
+});
+
+test.afterEach(async ({ request }) => {
+  if (!syntheticUserId || !supabaseUrl || !serviceRoleKey) return;
+  const cleanup = await request.delete(`${supabaseUrl}/auth/v1/admin/users/${syntheticUserId}`, {
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+    },
+  });
+  expect(cleanup.ok()).toBe(true);
+  syntheticUserId = undefined;
+});
 
 test("a verified user can manage due movements and see the authoritative balance", async ({
   page,
 }) => {
   test.setTimeout(60_000);
 
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error("Local Supabase credentials were not loaded for the browser test.");
+  }
   const email = `phase4-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
   const password = "Spendwise-e2e-password";
-  const createUser = await page.request.post(`${authEmulatorUrl}/accounts:signUp?key=${apiKey}`, {
-    data: { email, password, returnSecureToken: true },
+  const createUser = await page.request.post(`${supabaseUrl}/auth/v1/admin/users`, {
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+    },
+    data: { email, password, email_confirm: true },
   });
   expect(createUser.ok()).toBe(true);
-  const { idToken } = (await createUser.json()) as { idToken: string };
-  const verificationEmail = await page.request.post(
-    `${authEmulatorUrl}/accounts:sendOobCode?key=${apiKey}`,
-    {
-      data: { requestType: "VERIFY_EMAIL", idToken },
-    },
-  );
-  expect(verificationEmail.ok()).toBe(true);
-  const pendingCodes = await page.request.get(
-    "http://127.0.0.1:9099/emulator/v1/projects/demo-spendwise/oobCodes",
-  );
-  const { oobCodes } = (await pendingCodes.json()) as {
-    oobCodes: Array<{ email: string; oobLink: string; requestType: string }>;
-  };
-  const verificationCode = oobCodes.find(
-    (code) => code.email === email && code.requestType === "VERIFY_EMAIL",
-  );
-  if (!verificationCode)
-    throw new Error("The Auth Emulator did not create an email verification code.");
-  const verifyUser = await page.request.get(verificationCode.oobLink);
-  expect(verifyUser.ok()).toBe(true);
-  const accountLookup = await page.request.post(
-    `${authEmulatorUrl}/accounts:lookup?key=${apiKey}`,
-    {
-      data: { idToken },
-    },
-  );
-  const { users } = (await accountLookup.json()) as {
-    users: Array<{ emailVerified: boolean }>;
-  };
-  expect(users[0]?.emailVerified).toBe(true);
+  const createdBody = createUserResponseSchema.parse(await createUser.json());
+  syntheticUserId = createdBody.user?.id ?? createdBody.id;
+  if (!syntheticUserId) throw new Error("Supabase Auth did not return the synthetic user ID.");
 
   await page.goto("/sign-in");
   await page.getByLabel("Email address").fill(email);

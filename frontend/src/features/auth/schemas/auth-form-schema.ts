@@ -2,22 +2,25 @@ import { z } from "zod";
 
 export type AuthMode = "sign-in" | "sign-up" | "recovery";
 
-export function getAuthFormSchema(mode: AuthMode) {
+export function getAuthFormSchema(mode: AuthMode, isPasswordRecovery = false) {
   return z
     .object({
-      email: z.string().email(),
+      email: isPasswordRecovery ? z.string() : z.string().email(),
       password: z.string(),
       confirmPassword: z.string(),
     })
     .superRefine((values, context) => {
-      if (mode === "sign-up" && values.password.length < 8) {
+      if ((mode === "sign-up" || isPasswordRecovery) && values.password.length < 8) {
         context.addIssue({
           code: "custom",
           message: "Choose a password with at least eight characters.",
           path: ["password"],
         });
       }
-      if (mode === "sign-up" && values.password !== values.confirmPassword) {
+      if (
+        (mode === "sign-up" || isPasswordRecovery) &&
+        values.password !== values.confirmPassword
+      ) {
         context.addIssue({
           code: "custom",
           message: "The passwords do not match.",

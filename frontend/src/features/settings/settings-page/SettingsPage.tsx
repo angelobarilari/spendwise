@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { Skeleton } from "../../../components/ui/Skeleton";
 import { useAuthSession } from "../../auth/auth-session";
 import { useReserveQuery, useWalletQuery } from "../../wallets/api";
 import { WalletSetup } from "../../wallets/wallet-setup/WalletSetup";
@@ -6,9 +7,53 @@ import { AccountDataControls } from "../components/account-data-controls/Account
 import { AccountDeletionDialog } from "../components/account-deletion-dialog/AccountDeletionDialog";
 import { WalletPreferencesForm } from "../components/wallet-preferences/WalletPreferencesForm";
 
+function SettingsLoadingSkeleton() {
+  return (
+    <main aria-busy="true" className="mx-auto max-w-6xl space-y-7 px-5 py-8 sm:px-8 sm:py-12">
+      <p role="status" className="sr-only">
+        <Trans>Loading settings…</Trans>
+      </p>
+      <div aria-hidden="true" className="flex items-end justify-between gap-5">
+        <div className="w-full max-w-sm space-y-3">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-9 w-36" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+        <Skeleton className="h-10 w-32" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5"
+      >
+        <Skeleton className="h-6 w-44" />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+        </div>
+        <Skeleton className="h-10 w-32" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5"
+      >
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-14" />
+        <Skeleton className="h-10 w-32" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
+      >
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-10 w-36" />
+      </div>
+    </main>
+  );
+}
+
 export function SettingsPage() {
   const { user } = useAuthSession();
-  const uid = user?.uid ?? "";
+  const uid = user?.id ?? "";
   const wallet = useWalletQuery(uid);
   const reserve = useReserveQuery(uid);
 
@@ -21,11 +66,7 @@ export function SettingsPage() {
   }
 
   if (wallet.isPending) {
-    return (
-      <p className="p-8 text-slate-700" role="status">
-        <Trans>Loading settings…</Trans>
-      </p>
-    );
+    return <SettingsLoadingSkeleton />;
   }
 
   if (wallet.isError) {
@@ -39,11 +80,7 @@ export function SettingsPage() {
   if (!wallet.data) return <WalletSetup uid={uid} />;
 
   if (reserve.isPending) {
-    return (
-      <p className="p-8 text-slate-700" role="status">
-        <Trans>Loading settings…</Trans>
-      </p>
-    );
+    return <SettingsLoadingSkeleton />;
   }
 
   if (reserve.isError) {

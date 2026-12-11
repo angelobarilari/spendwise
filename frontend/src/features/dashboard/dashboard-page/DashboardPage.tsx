@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
+import { Skeleton } from "../../../components/ui/Skeleton";
 import { useAuthSession } from "../../auth/auth-session";
 import { useTransactionsQuery } from "../../transactions/api";
 import { TransactionActionDialog } from "../../transactions/components/transaction-action-dialog/TransactionActionDialog";
@@ -29,7 +30,7 @@ export function DashboardPage() {
   const [runwayError, setRunwayError] = useState(false);
   const [action, setAction] = useState<TransactionAction | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
-  const uid = user?.uid ?? "";
+  const uid = user?.id ?? "";
   const wallet = useWalletQuery(uid);
   const overview = useOverviewQuery(uid, targetDate);
   const transactions = useTransactionsQuery(uid);
@@ -38,9 +39,36 @@ export function DashboardPage() {
   if (!user) return null;
   if (wallet.isPending || overview.isPending || transactions.isPending || recurrences.isPending) {
     return (
-      <p role="status" className="rounded-2xl bg-white p-6 text-slate-600">
-        <Trans>Loading your plan…</Trans>
-      </p>
+      <section aria-busy="true" className="space-y-6">
+        <p role="status" className="sr-only">
+          <Trans>Loading your plan…</Trans>
+        </p>
+        <div
+          aria-hidden="true"
+          className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+        >
+          <div className="w-full max-w-sm space-y-3">
+            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-9 w-44" />
+            <Skeleton className="h-4 w-full" />
+          </div>
+          <Skeleton className="h-11 w-36" />
+        </div>
+        <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {Array.from({ length: 5 }, (_, index) => `metric-${index + 1}`).map((key) => (
+            <Skeleton key={key} className="h-24 rounded-2xl" />
+          ))}
+        </div>
+        <div aria-hidden="true" className="space-y-5">
+          <Skeleton className="h-36 rounded-2xl" />
+          <Skeleton className="h-64 rounded-2xl" />
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+            {Array.from({ length: 3 }, (_, index) => `transaction-${index + 1}`).map((key) => (
+              <Skeleton key={key} className="h-14" />
+            ))}
+          </div>
+        </div>
+      </section>
     );
   }
   const error = wallet.error ?? overview.error ?? transactions.error ?? recurrences.error;

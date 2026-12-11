@@ -7,17 +7,15 @@ import { AuthErrorMessage } from "./AuthErrorMessage";
 const authErrorCases = [
   { code: "email-not-verified", message: "Verify your email before signing in." },
   { code: "password-mismatch", message: "The passwords do not match." },
+  { code: "email_exists", message: "An account with this email already exists." },
+  { code: "user_already_exists", message: "An account with this email already exists." },
+  { code: "weak_password", message: "Choose a password with at least eight characters." },
+  { code: "invalid_credentials", message: "The email or password is incorrect." },
+  { code: "email_not_confirmed", message: "Verify your email before signing in." },
   {
-    code: "auth/email-already-in-use",
-    message: "An account with this email already exists.",
+    code: "over_request_rate_limit",
+    message: "Too many attempts. Wait a little and try again.",
   },
-  {
-    code: "auth/weak-password",
-    message: "Choose a password with at least eight characters.",
-  },
-  { code: "auth/invalid-credential", message: "The email or password is incorrect." },
-  { code: "auth/wrong-password", message: "The email or password is incorrect." },
-  { code: "auth/too-many-requests", message: "Too many attempts. Wait a little and try again." },
 ];
 
 function renderMessage(code: string) {

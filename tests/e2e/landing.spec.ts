@@ -10,6 +10,25 @@ test("landing page provides a path to the free financial tools", async ({ page }
   await expect(page.getByRole("heading", { name: "Free financial tools" })).toBeVisible();
 });
 
+test("public crawler assets are served without SPA fallback", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBeTruthy();
+  expect(await robots.text()).toContain("Disallow: /app");
+
+  const headers = await request.get("/_headers");
+  expect(headers.ok()).toBeTruthy();
+  const rules = await headers.text();
+  for (const route of ["/app", "/app/*"]) {
+    expect(rules).toContain(
+      `${route}\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: private, no-store`,
+    );
+  }
+
+  const favicon = await request.get("/favicon.svg");
+  expect(favicon.ok()).toBeTruthy();
+  expect(favicon.headers()["content-type"]).toContain("image/svg+xml");
+});
+
 test("mobile landing page retains a usable tools call to action", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
@@ -50,7 +69,9 @@ test("sign-in fields can be reached in order with the keyboard", async ({ page }
   await expect(page.getByLabel("Password")).toBeFocused();
 });
 
-test("public calculator produces a result at the supported responsive widths", async ({ page }) => {
+test("public calculator produces a result and reflows without horizontal overflow", async ({
+  page,
+}) => {
   await page.goto("/tools/daily-budget");
   await expect(page.getByRole("heading", { name: "Daily budget" })).toBeVisible();
   await page.setViewportSize({ width: 375, height: 667 });
@@ -61,11 +82,13 @@ test("public calculator produces a result at the supported responsive widths", a
   await page.getByRole("button", { name: "Calculate" }).click();
   await expect(page.getByRole("heading", { name: "Estimated available per day" })).toBeVisible();
 
-  for (const width of [390, 768, 1440]) {
+  for (const width of [305, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      width,
-    );
+    const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
     await expect(page.getByRole("button", { name: "Calculate" })).toBeVisible();
   }
 });

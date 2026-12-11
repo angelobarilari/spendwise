@@ -47,17 +47,14 @@ jobs:
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
       - name: Install dependencies
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         run: npm ci
-      - name: Set up Java
+      - name: Audit production dependencies
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
-        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
-        with:
-          distribution: temurin
-          java-version: '21'
+        run: npm audit --omit=dev --audit-level=high
       - name: Install Playwright browser
         if: needs.documentation-and-contracts.outputs.has_app == 'true'
         run: npx playwright install --with-deps chromium
@@ -68,8 +65,8 @@ jobs:
         if: needs.documentation-and-contracts.outputs.has_app != 'true'
         run: echo "Application workspace not bootstrapped; application checks will activate when package-lock.json is added."
 
-  phase-01-spike:
-    name: Phase 1 spike checks
+  supabase-database:
+    name: Supabase schema and RLS
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
@@ -77,21 +74,53 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: '22'
+          node-version: "22"
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            spikes/phase-01/package-lock.json
-      - name: Set up Java
-        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Install root workspace dependencies
+      - name: Install dependencies
         run: npm ci
-      - name: Install Phase 1 dependencies
-        working-directory: spikes/phase-01
-        run: npm ci
-      - name: Run required project checks
-        working-directory: spikes/phase-01
-        run: npm run check
+      - name: Start local Supabase
+        run: npm run supabase:start
+      - name: Reset local schema
+        run: npm run supabase:reset
+      - name: Test local email confirmation and password recovery
+        run: npm run supabase:test:auth-email
+      - name: Lint migrations and run RLS tests
+        run: npm run supabase:lint && npm run supabase:test
+      - name: Check generated database types
+        run: npm run supabase:types:check
+      - name: Restore isolated synthetic data and replay deletions
+        run: npm run supabase:test:recovery
+      - name: Type-check Supabase Edge Function with Deno
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno check --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/index.ts
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_PUBLISHABLE_KEY,CORS_ALLOWED_ORIGINS --config supabase/functions/api/deno.json supabase/functions/api/dependency-errors.test.ts supabase/functions/api/request-handler.test.ts
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace denoland/deno@sha256:bbbc64e254c4fbd928da597faae8633e2302c630386f3469595444c0b29e14d6 deno test --config supabase/functions/deletion-worker/deno.json supabase/functions/deletion-worker/processor.test.ts
+      - name: Test local deletion worker completion and retries
+        run: |
+          # The worker harness starts its own runtime with local fault-injection settings.
+          # Stop only this job's disposable runtime, preserving the harness safety guard.
+          docker stop supabase_edge_runtime_spendwise
+          npm run supabase:test:worker
+      - name: Serve local Supabase API
+        run: |
+          npx supabase functions serve api > /tmp/spendwise-supabase-functions.log 2>&1 &
+          echo $! > /tmp/spendwise-supabase-functions.pid
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:54321/functions/v1/api/api/v1/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/spendwise-supabase-functions.log
+          exit 1
+      - name: Test Supabase API limits, errors, authentication, and isolation
+        run: npm run supabase:test:api
+      - name: Stop local Supabase API
+        if: always()
+        continue-on-error: true
+        run: kill "$(cat /tmp/spendwise-supabase-functions.pid)" 2>/dev/null || true
+      - name: Stop local Supabase
+        if: always()
+        continue-on-error: true
+        run: npm run supabase:stop

@@ -1,0 +1,51 @@
+project_id = "spendwise"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 400
+
+[db]
+port = 54322
+shadow_port = 54320
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:5173"
+additional_redirect_urls = [
+  "http://localhost:5173/**",
+  "http://127.0.0.1:5173/**",
+  "http://127.0.0.1:4173/**",
+]
+enable_signup = true
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+
+[db.seed]
+enabled = false
+
+[functions.api]
+enabled = true
+verify_jwt = false
+import_map = "./functions/api/deno.json"
+# Uncomment to specify a custom file path to the entrypoint.
+# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
+entrypoint = "./functions/api/index.ts"
+
+[functions.deletion-worker]
+enabled = true
+verify_jwt = false
+import_map = "./functions/deletion-worker/deno.json"
+entrypoint = "./functions/deletion-worker/index.ts"
+# Specifies static files to be bundled with the function. Supports glob patterns.
+# For example, if you want to serve static HTML pages in your function:
+# static_files = [ "./functions/api/*.html" ]

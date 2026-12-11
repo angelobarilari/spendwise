@@ -8,8 +8,8 @@ describe("getAuthErrorCode", () => {
     );
   });
 
-  it("returns a string code from an external auth error", () => {
-    expect(getAuthErrorCode({ code: "auth/invalid-credential" })).toBe("auth/invalid-credential");
+  it("returns a string code from a Supabase auth error", () => {
+    expect(getAuthErrorCode({ code: "invalid_credentials" })).toBe("invalid_credentials");
   });
 
   it("uses the unknown code when the error has no usable code", () => {

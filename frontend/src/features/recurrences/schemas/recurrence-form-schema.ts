@@ -4,9 +4,11 @@ import { z } from "zod";
 export function createRecurrenceFormSchema({
   accountLocalToday,
   isEditing,
+  currentNextDate,
 }: {
   accountLocalToday: string;
   isEditing: boolean;
+  currentNextDate: string | undefined;
 }) {
   return z
     .object({
@@ -46,6 +48,17 @@ export function createRecurrenceFormSchema({
           context.addIssue({
             code: "custom",
             message: "Choose an end date on or after the start date.",
+            path: ["endDate"],
+          });
+        }
+        if (
+          isEditing &&
+          values.anchorDate !== currentNextDate &&
+          values.anchorDate > values.endDate
+        ) {
+          context.addIssue({
+            code: "custom",
+            message: "The next occurrence must be on or before the end date.",
             path: ["endDate"],
           });
         }

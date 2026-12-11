@@ -8,18 +8,12 @@ import { defineConfig } from "vitest/config";
 const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  envDir: resolve(root, ".."),
   plugins: [react(), lingui({ macroTransform: true }), tailwindcss()],
   optimizeDeps: {
     exclude: ["@lingui/core/macro", "@lingui/react/macro"],
   },
   server: {
-    proxy: {
-      "/api": {
-        target: "http://127.0.0.1:5001",
-        changeOrigin: true,
-        rewrite: (path) => `/demo-spendwise/southamerica-east1/api${path}`,
-      },
-    },
     fs: { allow: [resolve(root, "..")] },
   },
   test: {

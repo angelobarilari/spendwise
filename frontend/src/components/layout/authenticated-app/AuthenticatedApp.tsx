@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { Link, Outlet } from "@tanstack/react-router";
-import { signOut } from "firebase/auth";
 import { LogOut, WalletCards } from "lucide-react";
 import { Button } from "../../ui/button";
 import { LocaleSwitcher } from "../../../features/localization/LocaleSwitcher";
-import { getFirebaseAuth } from "../../../features/auth/firebase";
+import { getSupabaseClient } from "../../../features/auth/supabase";
 import { ApiRequestError } from "../../../lib/api/client";
 import { useWalletQuery } from "../../../features/wallets/api";
 import { WalletSetup } from "../../../features/wallets/wallet-setup/WalletSetup";
@@ -40,7 +39,8 @@ export function AuthenticatedApp({ uid, email }: { uid: string; email: string })
   async function handleSignOut() {
     setSignOutError(false);
     try {
-      await signOut(getFirebaseAuth());
+      const { error } = await getSupabaseClient().auth.signOut();
+      if (error) throw error;
     } catch {
       setSignOutError(true);
     }

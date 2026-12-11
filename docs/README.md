@@ -7,6 +7,7 @@
 - [Decisions and open questions](./DECISIONS.md)
 - [Financial rules and worked examples](./FINANCIAL_RULES.md)
 - [Roadmap](./ROADMAP.md)
+- [Supabase migration plan](./SUPABASE_MIGRATION_PLAN.md) — Phase 6 provider migration scope and gates.
 - [Research and feasibility](./RESEARCH.md)
 - [Technology decisions and Jungle Gaming comparison](./TECHNOLOGY_DECISIONS.md)
 
@@ -31,4 +32,4 @@
 - [Performance and audits](./PERFORMANCE.md)
 - [Test scenarios](./TEST_SCENARIOS.md)
 
-These documents describe the current implementation, established engineering conventions, product decisions, and remaining roadmap work. Use the roadmap for phase status and [TECH_STACK.md](./TECH_STACK.md), [PROJECT_CONVENTIONS.md](./PROJECT_CONVENTIONS.md), and [QUALITY.md](./QUALITY.md) for the active implementation standards and validation gates.
+These documents describe the current local Supabase implementation, remaining migration/release gates, established engineering conventions, and product decisions. Local implementation is not evidence of hosted provisioning or data cutover. Use the roadmap for phase status and [TECH_STACK.md](./TECH_STACK.md), [PROJECT_CONVENTIONS.md](./PROJECT_CONVENTIONS.md), and [QUALITY.md](./QUALITY.md) for the active implementation standards and validation gates.

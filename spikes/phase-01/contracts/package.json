@@ -1,9 +1,0 @@
-{
-  "name": "@spendwise/phase-01-contracts",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "@spendwise/domain": "file:../../../packages/domain",
-    "zod": "4.6.7"
-  }
-}
