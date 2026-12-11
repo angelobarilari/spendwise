@@ -151,6 +151,7 @@ Domain and contract tests cover approved examples, zero eligible days, deficit, 
 Testing Library covers auth validation, add/edit forms, same-day acknowledgement, every transaction action, and account-deletion prompts. Supabase local integration covers API state transitions, ownership/RLS, import/export, and deletion. Desktop and mobile Playwright runs exercise verified sign-in, wallet setup, due income confirmation with a changed actual amount, correction/reversal, not-yet dismissal, editing, rescheduling, cancellation, reload, and the resulting authoritative balance. Responsive calculator checks cover 305/390/768/1440 CSS-pixel widths without horizontal overflow; keyboard order is tested, and the locale switch is covered in both languages.
 
 - [ ] Add visual screenshot baselines for stable landing, calculator, and dashboard states.
+- [x] Add automated WCAG 2.1 A/AA checks for landing, calculator, sign-in, and authenticated dashboard in desktop/mobile Playwright runs (2026-12-11); this does not replace manual zoom, assistive-technology, or physical-device checks.
 - [ ] Verify 200% browser zoom and keyboard/focus behavior manually, and perform a check on a physical mobile browser.
 
 Automated checks use assertions for financial behavior rather than screenshots. Passing local Supabase and browser tests do not satisfy the separate backup/tombstone restore gate.
