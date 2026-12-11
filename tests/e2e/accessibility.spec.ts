@@ -69,6 +69,20 @@ test("authenticated dashboard has no WCAG 2.1 A/AA accessibility violations", as
   await expect(page.getByRole("heading", { name: "Your plan" })).toBeVisible();
 
   await expectNoAccessibilityViolations(page, "authenticated dashboard");
+
+  for (const screen of [
+    { name: "transactions", label: "Transactions", path: "/app/transactions" },
+    { name: "calendar", label: "Calendar", path: "/app/calendar" },
+    { name: "settings", label: "Settings", path: "/app/settings" },
+  ]) {
+    await page
+      .getByRole("navigation", { name: "Account navigation" })
+      .getByRole("link", { name: screen.label })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${screen.path}$`));
+    await expect(page.getByRole("heading", { name: screen.label, exact: true })).toBeVisible();
+    await expectNoAccessibilityViolations(page, `authenticated ${screen.name}`);
+  }
 });
 
 async function expectNoAccessibilityViolations(page: Page, name: string): Promise<void> {
