@@ -186,6 +186,8 @@ The owner accepted this phase for progression to Phase 6 based on manual testing
 
 **Expired tombstone cleanup automation (2026-12-10):** Migration `20261210000500_deletion_tombstone_cleanup.sql` added a restricted cleanup function and active daily Cron job (ID 2) at 03:15 UTC (00:15 UTC-3). Each run deletes at most 500 rows where `retain_until <= now()`; anonymous and authenticated users cannot invoke it. The migration was first recorded in Git at 07:57 UTC and applied to the hosted project before PR #23 merged at 08:19 UTC, after the 03:15 UTC slot on Dec 10; the first expected scheduled run is therefore Dec 11 at 03:15 UTC. Read-only production verification at 09:33 UTC found the job active with UTC timezone, zero expired tombstones, 2 still within retention, and no run record yet, as expected before its first scheduled slot. The five-minute worker job (ID 1) has successful recent run records. No cleanup was triggered manually; verify a scheduled execution and its result after the Dec 11 slot. Local database tests passed all 39 pgTAP assertions and public-schema lint.
 
+**First scheduled tombstone-cleanup invocation verified (2026-12-11):** A read-only check at 07:55 UTC confirmed job ID 2 remained active (`15 3 * * *`) and its first invocation completed with status `succeeded` at 03:15:00 UTC. The run returned `1 row`; the Cron log does not expose the function's returned deletion count. No cleanup was run manually and no financial rows were queried. Continue routine monitoring.
+
 Follow the complete inventory, proposed schema, security model, migration sequence, and exit criteria in [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md).
 
 ### Deliverables
@@ -219,7 +221,7 @@ Follow the complete inventory, proposed schema, security model, migration sequen
 - [x] Configure and verify the hosted deletion worker on the owner-authorized production branch: enable `pg_net`, store the worker credential in Vault, and activate a five-minute Cron job. Scheduled invocations at 07:00 and 07:05 UTC returned HTTP 200; an isolated missing-Auth-user job then completed and created a 14-day tombstone without creating or deleting an Auth user.
 - [x] Verify an owner-requested synthetic Auth-user deletion in the hosted project: the job completed on its first attempt, removed only the test user, and created a tombstone with a 14-day retention window.
 - [x] Add a restricted, bounded cleanup function for expired tombstones and schedule it daily in production.
-- [ ] Verify the first scheduled cleanup run after its first expected slot on 2026-12-11 at 03:15 UTC and confirm its outcome.
+- [x] Verify the first scheduled tombstone-cleanup invocation after its first expected slot on 2026-12-11 at 03:15 UTC; `cron.job_run_details` recorded `succeeded` (read-only verification, no manual execution).
 - [ ] Validate the hosted deletion scheduler against the seven-day completion deadline and 14-day tombstone retention requirement. Backup/restore validation is explicitly deferred by the owner and remains a separate release gate before real financial data is used.
 - [x] Move the frontend Playwright authentication journey to local Supabase with synthetic users; desktop and mobile runs pass.
 - [x] Replace the backend Firebase emulator integration suite with Supabase/PostgreSQL/Auth/RLS integration coverage; CI now runs the Supabase API and RLS suites without Firebase emulators.
