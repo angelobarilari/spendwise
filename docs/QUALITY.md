@@ -32,6 +32,7 @@ Handler-level Deno tests mock dependency responses and require no network permis
 
 - Test observable outputs, financial invariants, date boundaries, and failure behavior.
 - Keep unit/domain, MSW HTTP, Supabase local-stack/RLS, and Playwright evidence distinguishable. Keep tests in TypeScript/TSX; use screenshots only for visual regressions, not as proof of business behavior; do not introduce a global coverage threshold without a stable, meaningful scope.
+- Run automated WCAG 2.1 A/AA checks on stable public and authenticated screens in desktop/mobile Playwright; these checks do not replace manual zoom, assistive-technology, or physical-device validation.
 - Cover income dates, past/today/future commitments, expenses already reflected in balance, negative balances, recurrence edits, duplicate occurrences, and rounding.
 - Cover due-today versus overdue at local-date boundaries, confirmation with equal/different actual amount, “not yet”, reschedule, cancellation, repeated confirm, stale-version conflicts, and income/expense parity.
 - Keep actual transactions distinct from forecasts; never count expected income as available balance unless that rule is explicitly approved.
