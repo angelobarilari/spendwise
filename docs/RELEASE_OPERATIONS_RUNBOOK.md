@@ -71,6 +71,8 @@ The official [Supabase pricing page](https://supabase.com/pricing), [compute and
 
 A read-only query of `pg_database_size(current_database())` on 2026-12-10 at 09:33 UTC reported approximately 12 MB for the hosted test project's database. No financial rows were read. This is a point-in-time database-size measurement only; it does not report egress, storage, monthly active users, or remaining quota.
 
+**Hosted usage snapshot - 2026-12-11 08:03 UTC:** A read-only query of `pg_database_size(current_database())` reported 13,252,275 bytes (12.64 MiB) for `postgres`; a separate count query found 2 rows in `auth.users` and read no user fields or financial tables. The Supabase Metrics API scrape at the same time reported `pg_database_size_mb=27.355` without a database label and `auth_users_user_count=3`, explicitly an estimate. These API metrics are not reconciled to the direct database-specific size and exact Auth count; do not use them as quota/accounting evidence. Egress, storage, monthly active users, remaining quota, project-level Auth/OAuth configuration, and quota/pause failure behavior remain unverified. No configuration or hosted data was changed.
+
 Published plan limits are not measurements of current project usage or proof that the app behaves safely when a limit is reached. The full project usage dashboard, exact Auth/OAuth settings, remaining quotas, inactivity-pause behavior, and quota-exhaustion responses have not been independently recorded or tested. Complete those checks with synthetic accounts; do not trigger quota exhaustion against production or enter billing details.
 
 ## Google OAuth manual smoke test - 2026-12-10
