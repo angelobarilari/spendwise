@@ -248,7 +248,7 @@ All required workflows pass locally and in CI on the documented Supabase archite
 - [x] Record aggregate Management API request counters (2026-12-11); they are activity data only and do not establish egress/storage usage, monthly active users, or remaining quotas.
 - [ ] Inspect the hosted project's current usage/configuration and test quota exhaustion, inactivity-pause, Auth/OAuth, and runtime failure behavior with synthetic accounts; published limits are not project-specific usage evidence.
 - [ ] Complete an isolated no-cost backup/restore drill and deletion-tombstone replay before any real financial data is considered.
-- [ ] Require CI for formatting, lint, types, unit/API/Supabase integration tests, Lingui catalogs, build, and desktop/mobile E2E with synthetic fixtures.
+- [x] Require CI for formatting, lint, types, unit/API/Supabase integration tests, Lingui catalogs, build, and desktop/mobile E2E with synthetic fixtures (verified by passing CI on 2026-12-11).
 - [x] Add dependency/security checks and secret scanning appropriate to the repository; fail PR checks on contract drift, authorization regressions, or committed credentials.
 - [ ] Review accessibility, privacy, account deletion/export, retention, session revocation, dependency licenses, secrets, and incidents.
 - [x] Replace generic loading states on authenticated screens with accessible, content-matched skeletons that preserve layout and respect reduced-motion preferences.
