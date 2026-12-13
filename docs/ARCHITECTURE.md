@@ -8,7 +8,7 @@ The MVP does not connect to banks, verify balances against institutions, or send
 
 ## Package and feature responsibilities
 
-Use the feature-oriented organization documented in [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md). The pattern is informed by Jungle Gaming's `features/` slices, thin route modules, shared UI/layout boundaries, and focused controllers, but adapted to the separate frontend/backend and strict data-ownership requirements of Spendwise.
+Use the feature-oriented organization documented in [MONOREPO_STRUCTURE.md](./MONOREPO_STRUCTURE.md). The pattern is informed by Jungle Gaming's `features/` slices, thin route modules, shared UI/layout boundaries, and focused controllers, but adapted to the separate frontend/backend and strict data-ownership requirements of Spendwise.
 
 | Boundary                            | Responsibility                                                                                                                                                       |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,6 +1,6 @@
 # Spendwise — Financial Planning for Unpredictable Income
 
-Status: product brief and original scope proposal. Consult the current [frontend routes](./docs/FRONTEND.md) and [roadmap](./docs/ROADMAP.md) for implemented behavior and delivery status. Spendwise is a working brand, not a cleared trademark or verified domain.
+Status: product brief and original scope proposal. Consult the current [frontend routes](./FRONTEND.md) and [roadmap](./ROADMAP.md) for implemented behavior and delivery status. Spendwise is a working brand, not a cleared trademark or verified domain.
 
 ## Vision and positioning
 
@@ -55,11 +55,11 @@ Savings goals, multiple wallets, multiple currencies per account, CSV import, ad
 
 This list reflects the current route tree; it does not imply a separate onboarding, reports, or planner route.
 
-The Transactions screen provides an **Add transaction** modal with Income/Expense modes and an **Edit transaction** modal. On narrow screens these may become full-screen dialogs/sheets. Planned movements stay pending until confirmed; due and overdue items surface an in-app reminder asking whether income arrived or an expense was paid. Public calculator results remain usable without registration. Offer “Create account & save my budget” only when saving is implemented. Authenticated screens are private and non-indexable. Mobile uses bottom navigation with a central add-transaction action; desktop uses a sidebar. Loading, error, empty, confirmation, and responsive states are additional design work. See the [screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md) for the PNG flow and overlap between the overview images.
+The Transactions screen provides an **Add transaction** modal with Income/Expense modes and an **Edit transaction** modal. On narrow screens these may become full-screen dialogs/sheets. Planned movements stay pending until confirmed; due and overdue items surface an in-app reminder asking whether income arrived or an expense was paid. Public calculator results remain usable without registration. Offer “Create account & save my budget” only when saving is implemented. Authenticated screens are private and non-indexable. Mobile uses bottom navigation with a central add-transaction action; desktop uses a sidebar. Loading, error, empty, confirmation, and responsive states are additional design work. See the [screen reference guide](./SCREEN_REFERENCE_GUIDE.md) for the PNG flow and overlap between the overview images.
 
 ## Financial calculation rules
 
-Approved rules and worked examples are in [FINANCIAL_RULES.md](./docs/FINANCIAL_RULES.md). Phase 0 is closed; technical and operational validation remains in the roadmap before real financial data or production services are used.
+Approved rules and worked examples are in [FINANCIAL_RULES.md](./FINANCIAL_RULES.md). Phase 0 is closed; technical and operational validation remains in the roadmap before real financial data or production services are used.
 
 ### Shared conventions
 
@@ -94,7 +94,7 @@ Example: BRL 2,150 balance, BRL 800 commitments, no reserve, and seven days prod
 - **Predictive calendar:** start from actual balance, add expected inflows and subtract unpaid scheduled outflows by date. Distinguish forecast from actual, flag the first negative closing-balance date, and do not imply intraday solvency.
 - Handle overdue unpaid bills explicitly. Avoid double-counting discretionary/essential spending assumptions.
 
-The [Phase 0 financial rules](./docs/FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. These rules are covered by deterministic domain and Supabase integration tests; production restore and operational gates remain tracked in the roadmap.
+The [Phase 0 financial rules](./FINANCIAL_RULES.md) define approved date rollover, biweekly/twice-monthly recurrence, month-end, leap-year, future-only series edits, correction, and reversal behavior. These rules are covered by deterministic domain and Supabase integration tests; production restore and operational gates remain tracked in the roadmap.
 
 ## Product data
 
@@ -126,11 +126,11 @@ Enforce ownership in the backend. Use idempotency for retried writes and recurre
 - Phase 1 compatibility work informed the application stack; the obsolete standalone Firebase spike and backend have been removed.
 - Supabase Free has quotas, may pause inactive projects, and does not include managed daily backups. Do not enable a paid plan/add-on or store real financial data until quotas, privacy, deletion, and a no-cost backup/restore process are validated.
 
-The technology comparison and adoption rationale are recorded in [TECHNOLOGY_DECISIONS.md](./docs/TECHNOLOGY_DECISIONS.md); the selected versions are pinned in the root workspace lockfile.
+The technology comparison and adoption rationale are recorded in [TECHNOLOGY_DECISIONS.md](./TECHNOLOGY_DECISIONS.md); the selected versions are pinned in the root workspace lockfile.
 
 ## Visual identity and localization
 
-Working wordmark: `spendwise.`. Proposed direction: calm, approachable fintech rather than a bank or spreadsheet. Proposed tokens: forest `#123C32`, emerald `#16805A`, mint `#DDF5E9`, off-white `#F7F8F4`, white surface `#FFFFFF`, charcoal `#17231F`, muted `#74817B`, border `#E4EAE5`, negative `#DC5050`, and warning `#D99B29`. Use Plus Jakarta Sans for headings, Inter for interface/tabular figures, and Lucide icons. These are design proposals, not an accessibility audit. Verify WCAG AA contrast, keyboard focus, touch targets, and non-color status cues. See the [screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md) for which visual assets remain in use.
+Working wordmark: `spendwise.`. Proposed direction: calm, approachable fintech rather than a bank or spreadsheet. Proposed tokens: forest `#123C32`, emerald `#16805A`, mint `#DDF5E9`, off-white `#F7F8F4`, white surface `#FFFFFF`, charcoal `#17231F`, muted `#74817B`, border `#E4EAE5`, negative `#DC5050`, and warning `#D99B29`. Use Plus Jakarta Sans for headings, Inter for interface/tabular figures, and Lucide icons. These are design proposals, not an accessibility audit. Verify WCAG AA contrast, keyboard focus, touch targets, and non-color status cues. See the [screen reference guide](./SCREEN_REFERENCE_GUIDE.md) for which visual assets remain in use.
 
 English is the source and initial international marketing language; Brazilian Portuguese is available at launch. Use Lingui; keep locale, currency, and timezone independent. Default currency suggestions may follow locale, but confirm with the user. No currency conversion in MVP. Consider Spanish and localized branding only after evidence of demand.
 

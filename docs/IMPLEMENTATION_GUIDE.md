@@ -6,7 +6,7 @@ The current online-first application is implemented with public calculators, Sup
 
 ## Reading order
 
-1. [Product brief](../PROJECT_BRIEF.md), [approved decisions](./DECISIONS.md), [financial rules](./FINANCIAL_RULES.md), and [technology decisions](./TECHNOLOGY_DECISIONS.md).
+1. [Product brief](./PROJECT_BRIEF.md), [approved decisions](./DECISIONS.md), [financial rules](./FINANCIAL_RULES.md), and [technology decisions](./TECHNOLOGY_DECISIONS.md).
 2. [Tech stack](./TECH_STACK.md), [architecture](./ARCHITECTURE.md), [data model](./DATA_MODEL.md), and [storage](./STORAGE.md).
 3. [Localization](./LOCALIZATION.md), [security](./SECURITY.md), and [API/persistence contracts](./API_CONTRACTS.md).
 4. [Test scenarios](./TEST_SCENARIOS.md), [quality](./QUALITY.md), and [roadmap](./ROADMAP.md).

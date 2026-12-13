@@ -2,7 +2,7 @@
 
 Spendwise has its own independent Git repository. Keep its frontend, Supabase backend, and only the genuinely shared packages together; do not combine it with SubTrack or SplitEasy.
 
-This layout documents the active Supabase/PostgreSQL/RLS and Deno Edge Function implementation. See [SUPABASE_MIGRATION_PLAN.md](./docs/SUPABASE_MIGRATION_PLAN.md) for migration history and remaining release gates.
+This layout documents the active Supabase/PostgreSQL/RLS and Deno Edge Function implementation. See [SUPABASE_MIGRATION_PLAN.md](./SUPABASE_MIGRATION_PLAN.md) for migration history and remaining release gates.
 
 ## Repository layout
 

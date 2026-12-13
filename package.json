@@ -13,7 +13,7 @@
   "scripts": {
     "prepare": "husky",
     "dev": "npm run dev --workspace=@spendwise/frontend",
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts && npm run build --workspace=@spendwise/frontend",
     "lint": "biome lint --error-on-warnings frontend/src packages/contracts/src packages/contracts/tests packages/domain/src packages/domain/tests tests scripts",
     "format": "prettier --write package.json tsconfig.base.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json supabase/functions scripts tests playwright.config.ts",
     "format:check": "prettier --check package.json tsconfig.base.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json supabase/functions scripts tests playwright.config.ts",

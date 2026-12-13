@@ -2,7 +2,8 @@
 
 ## Product and decisions
 
-- [Product brief](../PROJECT_BRIEF.md)
+- [Project guide](./AI-PROJECT-GUIDE.md)
+- [Product brief](./PROJECT_BRIEF.md)
 - [Implementation guide](./IMPLEMENTATION_GUIDE.md)
 - [Decisions and open questions](./DECISIONS.md)
 - [Financial rules and worked examples](./FINANCIAL_RULES.md)
@@ -15,7 +16,7 @@
 
 - [Tech stack](./TECH_STACK.md)
 - [Architecture](./ARCHITECTURE.md)
-- [Monorepo structure](../MONOREPO_STRUCTURE.md)
+- [Monorepo structure](./MONOREPO_STRUCTURE.md)
 - [Data model](./DATA_MODEL.md)
 - [Frontend](./FRONTEND.md)
 - [Screen reference guide](./SCREEN_REFERENCE_GUIDE.md)
