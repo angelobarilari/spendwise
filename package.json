@@ -14,6 +14,8 @@
     "prepare": "husky",
     "dev": "npm run dev --workspace=@spendwise/frontend",
     "build": "npm run build --workspace=@spendwise/domain && npm run build --workspace=@spendwise/contracts && npm run build --workspace=@spendwise/frontend",
+    "preview:cloudflare": "npm run build && wrangler dev --ip 127.0.0.1 --port 8787",
+    "deploy:cloudflare": "wrangler deploy",
     "lint": "biome lint --error-on-warnings frontend/src packages/contracts/src packages/contracts/tests packages/domain/src packages/domain/tests tests scripts",
     "format": "prettier --write package.json tsconfig.base.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json supabase/functions scripts tests playwright.config.ts",
     "format:check": "prettier --check package.json tsconfig.base.json frontend/src frontend/index.html frontend/vite.config.ts frontend/lingui.config.js frontend/tsconfig.json frontend/package.json packages/contracts/src packages/contracts/tests packages/contracts/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.tests.json packages/contracts/openapi.json packages/domain/src packages/domain/tests packages/domain/package.json packages/domain/tsconfig.json packages/domain/tsconfig.tests.json supabase/functions scripts tests playwright.config.ts",
@@ -59,6 +61,7 @@
     "prettier": "3.10.2",
     "supabase": "3.5.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
   }
 }
