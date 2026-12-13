@@ -2,9 +2,9 @@
 
 Spendwise is an online-first niche finance manager. The React/Vite frontend uses Supabase Auth and a Deno Edge Function API backed by PostgreSQL. The local implementation includes authenticated wallet and transaction workflows, recurrences, account import/export, and deletion. The API also enforces persistent per-account rate limits and bounded JSON request bodies. Cloudflare Pages Free is selected for the static frontend; Supabase Free provides the database, Auth, REST API, and Edge Functions. No hosted resources have been provisioned and production use remains blocked on the release gates.
 
-- [Project guide](./AI-PROJECT-GUIDE.md) — stack, conventions, and implementation entry point.
-- [Monorepo structure](./MONOREPO_STRUCTURE.md) — frontend, Supabase functions, and shared packages.
-- [Product brief](./PROJECT_BRIEF.md)
+- [Project guide](./docs/AI-PROJECT-GUIDE.md) — stack, conventions, and implementation entry point.
+- [Monorepo structure](./docs/MONOREPO_STRUCTURE.md) — frontend, Supabase functions, and shared packages.
+- [Product brief](./docs/PROJECT_BRIEF.md)
 - [Development workflow](./docs/DEVELOPMENT_WORKFLOW.md)
 - [Implementation guide](./docs/IMPLEMENTATION_GUIDE.md)
 - [Tech stack](./docs/TECH_STACK.md) · [Architecture](./docs/ARCHITECTURE.md) · [Decisions](./docs/DECISIONS.md)
