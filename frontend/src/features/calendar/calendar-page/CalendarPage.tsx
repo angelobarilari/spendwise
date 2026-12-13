@@ -252,7 +252,7 @@ export function CalendarPage() {
                     isSelected
                       ? "border-emerald-700 bg-emerald-50"
                       : "border-transparent hover:border-slate-200 hover:bg-slate-50"
-                  } ${isCurrentMonth ? "text-slate-900" : "text-slate-400"}`}
+                  } ${isCurrentMonth ? "text-slate-900" : "text-slate-500"}`}
                 >
                   <span className="font-semibold">{Number(date.slice(-2))}</span>
                   {totals.incomeMinor > 0 && (

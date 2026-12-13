@@ -47,7 +47,7 @@ Phase 0 product decisions and documentation are approved; Phase 0 exits. Phase 1
 - [x] Use two independent Firebase identities to test owner-only reads/writes for implemented wallet and transaction routes, including cross-account edits and guessed IDs; Firestore direct access is denied.
 - [x] Add and test owner-only export/import routes before expanding cross-account coverage to those paths.
 - [x] Test UID-scoped cache cleanup, late-response protection, revoked tokens, and emulator authorization behavior.
-- [ ] Test the complete browser logout/account-switch flow after authenticated app screens exist.
+- [x] Test browser logout/account switching with two local synthetic users; each account's wallet remains isolated after switching (2026-12-11).
 - [x] Verify stable safe error envelopes for invalid contracts, authentication, ownership, snapshot-boundary, and version/idempotency conflicts without exposing internal details.
 - [x] Prototype pending transaction create/edit forms, income/expense-specific confirmation amounts, and confirm/not-yet/reschedule/cancel reminder outcomes; API create/edit operations are version-checked and idempotent.
 - [x] Prototype atomic API transitions for confirm, reschedule, cancel, and correction; verify idempotency, version checks, and account ownership in the Emulator Suite.
@@ -151,6 +151,7 @@ Domain and contract tests cover approved examples, zero eligible days, deficit, 
 Testing Library covers auth validation, add/edit forms, same-day acknowledgement, every transaction action, and account-deletion prompts. Supabase local integration covers API state transitions, ownership/RLS, import/export, and deletion. Desktop and mobile Playwright runs exercise verified sign-in, wallet setup, due income confirmation with a changed actual amount, correction/reversal, not-yet dismissal, editing, rescheduling, cancellation, reload, and the resulting authoritative balance. Responsive calculator checks cover 305/390/768/1440 CSS-pixel widths without horizontal overflow; keyboard order is tested, and the locale switch is covered in both languages.
 
 - [ ] Add visual screenshot baselines for stable landing, calculator, and dashboard states.
+- [x] Add automated WCAG 2.1 A/AA checks for landing, calculator, sign-in, dashboard, transactions, calendar, and settings in desktop/mobile Playwright runs (2026-12-11); this does not replace manual zoom, assistive-technology, or physical-device checks.
 - [ ] Verify 200% browser zoom and keyboard/focus behavior manually, and perform a check on a physical mobile browser.
 
 Automated checks use assertions for financial behavior rather than screenshots. Passing local Supabase and browser tests do not satisfy the separate backup/tombstone restore gate.
@@ -242,9 +243,12 @@ All required workflows pass locally and in CI on the documented Supabase archite
 - [ ] Deploy the SPA to Cloudflare Pages and API/database/auth to Supabase Free; verify the exact project, region, environment, secrets, access controls, and no paid-plan/add-on state.
 - [x] Record owner acceptance of region `us-east-1` and owner-reported privacy/LGPD review (2026-12-10); this is not independent legal certification.
 - [x] Record the published Supabase Free quotas and Auth/Edge Function limits with official sources in the [operations runbook](./RELEASE_OPERATIONS_RUNBOOK.md#published-supabase-free-limits-reviewed-2026-12-10).
+- [x] Record a read-only hosted database-size and Auth-user-count snapshot (2026-12-11); the exact Auth count is 2, while a Metrics API user-count metric is explicitly estimated and differs. Quotas and project configuration remain unverified.
+- [x] Record public hosted Auth configuration flags (2026-12-11); signup, email, and Google are enabled, while email auto-confirm is disabled. Credentials, redirect allowlists, delivery, and runtime limits remain unverified.
+- [x] Record aggregate Management API request counters (2026-12-11); they are activity data only and do not establish egress/storage usage, monthly active users, or remaining quotas.
 - [ ] Inspect the hosted project's current usage/configuration and test quota exhaustion, inactivity-pause, Auth/OAuth, and runtime failure behavior with synthetic accounts; published limits are not project-specific usage evidence.
 - [ ] Complete an isolated no-cost backup/restore drill and deletion-tombstone replay before any real financial data is considered.
-- [ ] Require CI for formatting, lint, types, unit/API/Supabase integration tests, Lingui catalogs, build, and desktop/mobile E2E with synthetic fixtures.
+- [x] Require CI for formatting, lint, types, unit/API/Supabase integration tests, Lingui catalogs, build, and desktop/mobile E2E with synthetic fixtures (verified by passing CI on 2026-12-11).
 - [x] Add dependency/security checks and secret scanning appropriate to the repository; fail PR checks on contract drift, authorization regressions, or committed credentials.
 - [ ] Review accessibility, privacy, account deletion/export, retention, session revocation, dependency licenses, secrets, and incidents.
 - [x] Replace generic loading states on authenticated screens with accessible, content-matched skeletons that preserve layout and respect reduced-motion preferences.

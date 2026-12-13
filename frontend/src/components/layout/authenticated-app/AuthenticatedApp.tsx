@@ -56,6 +56,9 @@ export function AuthenticatedApp({ uid, email }: { uid: string; email: string })
             className="flex shrink-0 items-center gap-2 font-extrabold text-emerald-950"
           >
             <WalletCards aria-hidden="true" className="size-5 text-emerald-700" />
+            <span className="sr-only sm:hidden">
+              <Trans>Overview</Trans>
+            </span>
             <span className="hidden sm:inline">spendwise</span>
           </Link>
           <AccountNavigation />
