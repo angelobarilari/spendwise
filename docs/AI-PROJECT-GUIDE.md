@@ -5,17 +5,17 @@ This is the Spendwise implementation entry point. Product scope, financial seman
 ## Source documents
 
 - [Product brief](./PROJECT_BRIEF.md)
-- [Development workflow](./docs/DEVELOPMENT_WORKFLOW.md)
+- [Development workflow](./DEVELOPMENT_WORKFLOW.md)
 - [Monorepo structure](./MONOREPO_STRUCTURE.md)
-- [Implementation guide](./docs/IMPLEMENTATION_GUIDE.md)
-- [Stack](./docs/TECH_STACK.md), [architecture](./docs/ARCHITECTURE.md), and [decisions](./docs/DECISIONS.md)
-- [Technology decisions](./docs/TECHNOLOGY_DECISIONS.md)
-- [Roadmap](./docs/ROADMAP.md), [security](./docs/SECURITY.md), and [data model](./docs/DATA_MODEL.md)
-- [Supabase migration plan](./docs/SUPABASE_MIGRATION_PLAN.md)
-- [Financial rules and examples](./docs/FINANCIAL_RULES.md)
-- [Frontend](./docs/FRONTEND.md), [API contract](./docs/API_CONTRACTS.md), and [localization](./docs/LOCALIZATION.md)
-- [Screen reference guide](./docs/SCREEN_REFERENCE_GUIDE.md)
-- [Quality](./docs/QUALITY.md), [mocking](./docs/MOCKING.md), [performance](./docs/PERFORMANCE.md), and [test scenarios](./docs/TEST_SCENARIOS.md)
+- [Implementation guide](./IMPLEMENTATION_GUIDE.md)
+- [Stack](./TECH_STACK.md), [architecture](./ARCHITECTURE.md), and [decisions](./DECISIONS.md)
+- [Technology decisions](./TECHNOLOGY_DECISIONS.md)
+- [Roadmap](./ROADMAP.md), [security](./SECURITY.md), and [data model](./DATA_MODEL.md)
+- [Supabase migration plan](./SUPABASE_MIGRATION_PLAN.md)
+- [Financial rules and examples](./FINANCIAL_RULES.md)
+- [Frontend](./FRONTEND.md), [API contract](./API_CONTRACTS.md), and [localization](./LOCALIZATION.md)
+- [Screen reference guide](./SCREEN_REFERENCE_GUIDE.md)
+- [Quality](./QUALITY.md), [mocking](./MOCKING.md), [performance](./PERFORMANCE.md), and [test scenarios](./TEST_SCENARIOS.md)
 
 ## Stack and boundaries
 
@@ -37,4 +37,4 @@ Manage dependencies through the root npm workspace and keep versions pinned in t
 
 ## Required instructions for AI contributors
 
-Follow [the development workflow](./docs/DEVELOPMENT_WORKFLOW.md) for every roadmap phase: branch from `develop`, isolate one phase per branch, keep frontend/API contracts/docs/tests consistent, run and report the applicable checks, then open a PR to `develop`. Never work directly on `main` or `develop`, bypass CI, or claim unrun checks passed. Prove cross-account API authorization with separate synthetic Supabase identities; UI hiding is not authorization.
+Follow [the development workflow](./DEVELOPMENT_WORKFLOW.md) for every roadmap phase: branch from `develop`, isolate one phase per branch, keep frontend/API contracts/docs/tests consistent, run and report the applicable checks, then open a PR to `develop`. Never work directly on `main` or `develop`, bypass CI, or claim unrun checks passed. Prove cross-account API authorization with separate synthetic Supabase identities; UI hiding is not authorization.

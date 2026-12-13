@@ -74,7 +74,7 @@ Historical Phase 1 emulator results cover only the original Firebase/Node spike 
 ### Deliverables
 
 - [x] Create an independent Spendwise monorepo containing `frontend/`, `backend/`, and `packages/contracts/`; keep other products in their own repositories.
-- [x] Establish feature-oriented module boundaries from [MONOREPO_STRUCTURE.md](../MONOREPO_STRUCTURE.md): thin route composition, feature-owned screens/API/query hooks, generic UI/layout separation, backend middleware/use cases/persistence ownership, and no empty template layers.
+- [x] Establish feature-oriented module boundaries from [MONOREPO_STRUCTURE.md](./MONOREPO_STRUCTURE.md): thin route composition, feature-owned screens/API/query hooks, generic UI/layout separation, backend middleware/use cases/persistence ownership, and no empty template layers.
 - [x] Create `packages/domain/` for deterministic, side-effect-free money/date/projection/recurrence rules shared by local previews and the authoritative backend; prove both frontend and backend API can consume it without platform-specific imports.
 - [x] Pin the newest Firebase-supported Node runtime, npm workspaces, strict TypeScript/ESM, and compatible dependencies in one root lockfile.
 - [x] Configure React + Vite + Tailwind CSS 4, TanStack Router/Query, selected shadcn/Radix primitives, and a typed native `fetch` adapter; configure the frontend to call the local Functions Emulator.
