@@ -24,5 +24,7 @@ tmp/
 ui-debug.log
 playwright-report/
 test-results/
+.wrangler/
+.wrangler-preview/
 .DS_Store
 Thumbs.db
